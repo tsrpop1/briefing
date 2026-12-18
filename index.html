@@ -30,9 +30,6 @@ a{color:inherit}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="pin" viewBox="0 0 64 72"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 8h30l8 8v50l-19-11-19 11z"/><path d="M42 8v8h8"/><path d="M18 8V3h8v9"/><circle cx="24" cy="30" r="1.8" fill="currentColor"/><circle cx="36" cy="30" r="1.8" fill="currentColor"/><path d="M26 38q4 3 8 0"/><circle cx="52" cy="40" r="7"/><path d="M57 45l5 5"/></g></symbol>
-</svg>
 
 <style>
 .mast{background:var(--navy);color:#f3f5f2;position:relative;overflow:hidden;padding-top:20px;padding-bottom:24px}
@@ -92,10 +89,10 @@ a{color:inherit}
 .nums div:last-child{border-right:0}
 .nums b{display:block;font-size:18px;font-weight:800;white-space:nowrap}
 .nums span{font-size:12px;color:var(--sub);line-height:1.4;display:block;margin-top:2px}
-.note{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
-.note svg{flex:none;width:34px;height:38px;color:var(--tt)}
+.note{display:flex;gap:14px;align-items:center;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.note img{flex:none;width:68px;height:auto}
 .note p{margin:0;font-size:14.5px;color:var(--sub)}
-.note b{color:var(--ink)}
+.note b{display:block;color:var(--tt);font-size:13px;margin-bottom:2px}
 </style>
 <section class="band pay">
  <div class="in">
@@ -111,7 +108,7 @@ a{color:inherit}
    <div><b>1,400원</b><span>임상결과 분석·관리료 신설(회당)</span></div>
   </div>
   <div class="src" style="margin-top:8px">위탁검사관리료(10%)는 폐지. 분석·관리료는 회당 1,400원, 환자당 연 4회. 1,614억 원은 분석·관리료 등을 합한 규모(의협 12.17 브리핑). 출처 <a href="https://www.doctorsnews.co.kr/news/articleView.html?idxno=200634">의협신문 12.17</a> · <a href="https://dailymedi.com/news/news_view.php?wr_id=943307">데일리메디</a> · <a href="https://www.medigatenews.com/news/1764325924">메디게이트뉴스</a></div>
-  <div class="note"><svg viewBox="0 0 64 72" role="img" aria-label="돋보기를 든 책갈피 캐릭터 메디핀"><use href="#pin"/></svg><p><b>메디핀 노트</b> · 심평원이 심사기준을 AI가 읽을 수 있는 형태로 공개하기 시작했습니다. 청구·심사 점검이 점점 자동화되는 흐름이라, 비급여 주사·수액도 차트 기록과 처방 근거를 지금부터 일관되게 남겨 두시길 권합니다. (에이치메디톡 의견)</p></div>
+  <div class="note"><img src="medipin.webp" width="68" height="95" alt="돋보기를 든 책갈피 캐릭터 메디핀"><p><b>메디핀 노트</b>심평원이 심사기준을 AI가 읽을 수 있는 형태로 공개하기 시작했습니다. 청구·심사 점검이 점점 자동화되는 흐름이라, 비급여 주사·수액도 차트 기록과 처방 근거를 지금부터 일관되게 남겨 두시길 권합니다. (에이치메디톡 의견)</p></div>
  </div>
 </section>
 
