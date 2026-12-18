@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>에이치메디톡 진료실 브리핑</title>
-<meta name="description" content="진료 전 1분, 원장님의 아침 노트 · 에이치메디톡">
-<meta property="og:title" content="에이치메디톡 진료실 브리핑">
-<meta property="og:description" content="진료 전 1분, 원장님의 아침 노트">
+<title>에디핀의 아침노트 | 에이치메디톡</title>
+<meta name="description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑 · 에이치메디톡">
+<meta property="og:title" content="오늘의 H메디톡 – 에디핀의 아침노트">
+<meta property="og:description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑">
 <meta property="og:url" content="https://briefing.hmedit.com/">
 <meta property="og:type" content="website">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -14,10 +14,11 @@
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"56bc7003-098f-4cc8-bd9c-2ea3afdd8e53",safari_web_id:"web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b",notifyButton:{enable:false}});});
 </script>
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=edipin1">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#102438">
-<link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="apple-mobile-web-app-title" content="진료실 브리핑">
+<link rel="apple-touch-icon" href="/icon-180.png?v=edipin1">
+<meta name="apple-mobile-web-app-title" content="에디핀">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
@@ -53,9 +54,10 @@ a{color:inherit}
 .art{position:absolute;right:-6px;bottom:-4px;width:250px;height:auto;opacity:.12;color:#fff}
 @media(max-width:520px){.art{width:190px;opacity:.1}}
 </style>
+<style>.mast .nm{display:flex;align-items:center;gap:12px}.mast .identity{line-height:1.2}.mast .nm .imprint{display:block;color:#76e0d0;font-size:13px;font-weight:700;letter-spacing:.015em;margin:0 0 4px}.mast .nm strong{font-size:clamp(22px,5.9vw,26px);letter-spacing:-.035em;color:#fff;font-weight:800}.edipin-face{flex:none;border-radius:15px;display:block}.mast .row{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;row-gap:9px;justify-content:space-between;border-bottom:1px solid #344a60;padding-bottom:15px;position:relative;z-index:1}.mast .row .subtitle{flex:1 0 100%;font-size:clamp(13px,3.45vw,14.5px);line-height:1.5;color:#d1deec;letter-spacing:-.025em}.mast .dt{font-size:12.5px;line-height:1.4;color:#bbcbda}.mast .row .nm{border:0;padding:0}.mast .art{pointer-events:none}@media(max-width:425px){.mast .row{column-gap:6px}.mast .row .dt{font-size:11.5px}.mast .nm{gap:9px}.mast .nm strong{font-size:clamp(18px,5.5vw,22px)}.edipin-face{width:44px;height:44px;border-radius:12px}}</style>
 <header class="band mast">
  <div class="in" style="position:relative">
-  <div class="row"><div class="nm">에이치메디톡 진료실 브리핑<span>진료 전 1분, 원장님의 아침 노트</span></div><div class="dt">2026. 12. 18 금요일</div></div>
+  <div class="row"><div class="nm"><img class="edipin-face" src="/edipin.webp" alt="" width="54" height="54"><div class="identity"><span class="imprint">오늘의 H메디톡</span><strong>에디핀의 아침노트</strong></div></div><div class="dt">2026. 12. 18 금요일</div><div class="subtitle">진료 전 1분, 원장님을 위한 의료계 핵심 브리핑</div></div>
   <h1 class="serif">검체검사 위·수탁 개편, 1월 1일 시행</h1>
   <div class="lv"><span><i></i>오늘의 리스크 · 높음</span><span>계약 등록 마감까지 13일</span><span>시행까지 14일</span></div>
  </div>
@@ -94,7 +96,7 @@ a{color:inherit}
  }
  if(ios&&!standalone){
   btn.textContent='방법 보기';
-  btn.onclick=function(){say('아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다. 사파리 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"를 누른 뒤, 홈 화면의 "진료실 브리핑" 아이콘으로 열어 이 버튼을 다시 눌러 주세요.');};
+  btn.onclick=function(){say('아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다. 사파리 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"를 누른 뒤, 홈 화면의 "에디핀" 아이콘으로 열어 이 버튼을 다시 눌러 주세요.');};
   return;
  }
  if(!('Notification' in window)){btn.hidden=true;say('이 화면에서는 알림을 켤 수 없습니다. 크롬·삼성 인터넷(아이폰은 사파리)으로 열어 주세요.');return;}
@@ -157,7 +159,7 @@ a{color:inherit}
 .nums b{display:block;font-size:18px;font-weight:800;white-space:nowrap}
 .nums span{font-size:12px;color:var(--sub);line-height:1.4;display:block;margin-top:2px}
 .note{display:flex;gap:14px;align-items:center;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.note img{flex:none;width:68px;height:auto}
+.note img{border-radius:18px;flex:none;width:68px;height:auto}
 .note p{margin:0;font-size:14.5px;color:var(--sub)}
 .note b{display:block;color:var(--tt);font-size:13px;margin-bottom:2px}
 </style>
@@ -175,7 +177,7 @@ a{color:inherit}
    <div><b>1,400원</b><span>임상결과 분석·관리료 신설(회당)</span></div>
   </div>
   <div class="src" style="margin-top:8px">위탁검사관리료(10%)는 폐지. 분석·관리료는 회당 1,400원, 환자당 연 4회. 1,614억 원은 분석·관리료 등을 합한 규모(의협 12.17 브리핑). 출처 <a href="https://www.doctorsnews.co.kr/news/articleView.html?idxno=200634">의협신문 12.17</a> · <a href="https://dailymedi.com/news/news_view.php?wr_id=943307">데일리메디</a> · <a href="https://www.medigatenews.com/news/1764325924">메디게이트뉴스</a></div>
-  <div class="note"><img src="/medipin.webp" width="68" height="95" alt="돋보기를 든 책갈피 캐릭터 메디핀"><p><b>메디핀 노트</b>심평원이 심사기준을 AI가 읽을 수 있는 형태로 공개하기 시작했습니다. 청구·심사 점검이 점점 자동화되는 흐름이라, 비급여 주사·수액도 차트 기록과 처방 근거를 지금부터 일관되게 남겨 두시길 권합니다.</p></div>
+  <div class="note"><img src="/edipin.webp" width="68" height="68" alt="돋보기를 든 책갈피 캐릭터 에디핀"><p><b>에디핀의 핵심노트</b>심평원이 심사기준을 AI가 읽을 수 있는 형태로 공개하기 시작했습니다. 청구·심사 점검이 점점 자동화되는 흐름이라, 비급여 주사·수액도 차트 기록과 처방 근거를 지금부터 일관되게 남겨 두시길 권합니다.</p></div>
  </div>
 </section>
 
@@ -289,11 +291,11 @@ a{color:inherit}
 </style>
 <footer class="band foot">
  <div class="in">
-  <a class="arc" href="/archive/"><span>지난 브리핑 모아보기</span><span aria-hidden="true">→</span></a>
+  <a class="arc" href="/archive/"><span>지난 아침노트 모아보기</span><span aria-hidden="true">→</span></a>
   <div class="ct"><b>치료적 비급여 실손 대응이 필요하시면</b><a class="btn" href="https://hmeditalk.com">에이치메디톡 상담</a></div>
   <p>에이치메디톡 · 치료적 비급여 실손보험 컨설팅 (IVNT 수액 중심) · hmeditalk.com</p>
-  <p>모든 기사는 원문 확인 후 요약했으며 날짜는 보도일 기준입니다. 메디핀 노트와 직원 응대 예시는 회사 의견이며, 실손 지급 여부는 각 보험사 약관과 심사에 따릅니다.</p>
-  <p>진료실 브리핑 · 에이치메디톡</p>
+  <p>모든 기사는 원문 확인 후 요약했으며 날짜는 보도일 기준입니다. 에디핀의 핵심노트와 직원 응대 예시는 회사 의견이며, 실손 지급 여부는 각 보험사 약관과 심사에 따릅니다.</p>
+  <p>에디핀의 아침노트 · 에이치메디톡</p>
  </div>
 </footer>
 <script>
