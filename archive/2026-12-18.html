@@ -296,5 +296,10 @@ a{color:inherit}
   <p>진료실 브리핑 · 에이치메디톡</p>
  </div>
 </footer>
+<script>
+(function(){function clr(){try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.getNotifications)r.getNotifications().then(function(ns){ns.forEach(function(n){n.close();});});});});}catch(e){}}
+clr();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')clr();});})();
+</script>
 </body>
 </html>
