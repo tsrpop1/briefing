@@ -32,6 +32,7 @@ a{color:inherit}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="pin" viewBox="0 0 64 72"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 8h30l8 8v50l-19-11-19 11z"/><path d="M42 8v8h8"/><path d="M18 8V3h8v9"/><circle cx="24" cy="30" r="1.8" fill="currentColor"/><circle cx="36" cy="30" r="1.8" fill="currentColor"/><path d="M26 38q4 3 8 0"/><circle cx="52" cy="40" r="7"/><path d="M57 45l5 5"/></g></symbol>
+<symbol id="nurse" viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M17 25l2-11h20l2 11"/><path d="M29 15v7M25.5 18.5h7"/><path d="M17 25q12 4 24 0"/><circle cx="29" cy="35" r="11"/><circle cx="25" cy="34" r="1.6" fill="currentColor"/><circle cx="33" cy="34" r="1.6" fill="currentColor"/><path d="M25 39.5q4 3 8 0"/><path d="M10 78q0-24 19-24t19 24"/><path d="M29 54v8"/><path d="M41 60l14-6"/><path d="M55 54h12"/><path d="M55 54q-2 3 1 5h5"/></g></symbol>
 </svg>
 
 <style>
@@ -121,10 +122,14 @@ a{color:inherit}
 .it .c{font-size:12.5px;font-weight:700;color:var(--tt)}
 .it h3{font-size:17px;font-weight:700;margin:4px 0 6px}
 .it p{margin:0 0 6px;font-size:15px;color:var(--sub)}
-.more{margin-top:18px}
-.mh{font-size:15px;font-weight:700;margin:0 0 8px}
-.more ul{margin:0;padding-left:18px;font-size:14.5px;color:var(--sub)}
-.more li{margin-bottom:10px}
+.more{background:var(--bg);border-top:1px solid var(--line)}
+.more h2{margin-bottom:14px}
+.mi{padding:16px 0;border-top:2px solid var(--ink)}
+.mi:last-child{padding-bottom:0}
+.mi .c{font-size:12.5px;font-weight:700;color:var(--tt)}
+.mi h3{font-size:16.5px;font-weight:800;margin:3px 0 4px}
+.mi p{margin:0;font-size:14.5px;color:var(--sub)}
+.mi p a{color:var(--sub)}
 </style>
 <section class="band news">
  <div class="in">
@@ -134,18 +139,20 @@ a{color:inherit}
   <div class="it"><div class="c"><span class="new">NEW</span>정책 · 법사위 통과, 본회의 대기</div><h3>건보공단 특사경법, 본회의 앞두고 의료계 총력 대응</h3><p>12월 8일 법사위를 통과했고, 9·10일 본회의에서는 상정이 보류됐습니다. 수사 대상은 사무장병원·면허대여 약국이며, 일반 의료기관의 부당청구는 빠졌습니다. 의협·치협은 20일 대표자대회, 내년 1월 17일 전국의사총궐기대회를 예고했습니다.</p><div class="src"><a href="https://www.dailian.co.kr/news/view/1728741/%EC%9D%98%ED%98%91-%EC%B2%9C%EB%A7%89%EB%86%8D%EC%84%B1%EC%9E%A5-%EC%B0%BE%EC%9D%80-%EA%B5%AD%EB%AF%BC%EC%9D%98%ED%9E%98-%ED%8A%B9%EC%82%AC%EA%B2%BD-2026">데일리안 · 12.17</a> · <a href="https://www.segye.com/newsView/20261211512695">세계일보 · 12.13</a> · <a href="https://supple.kr/news/cmxh63upy7rd7gl1gxsx2j7oy">머니투데이 · 12.10</a></div></div>
   <div class="it"><div class="c">영상검사 · 12.24 시행 예정</div><h3>MRI 촬영 전, 최근 1년 촬영 이력 확인</h3><p>요양급여내역 확인시스템에서 촬영 일자·횟수·부위를 확인하고, 촬영 직후 정보를 제출합니다. 고시 제정안은 21일까지 행정예고 중이며, CT는 추후 급여기준 논의 예정입니다.</p><div class="src"><a href="https://kbmaeil.com/article/20261213500015">연합뉴스·경북매일 · 12.13</a></div></div>
   <div class="it"><div class="c"><span class="new">NEW</span>실손보험 · 4세대 차등제 시행 중 · 미청구 찾기 2027년 1분기 도입 예정</div><h3>4세대 실손, 비급여 수령액 100만 원부터 보험료 할증</h3><p>4세대는 2024년 7월부터 직전 1년 비급여 보험금에 따라 비급여 특약 보험료를 조정합니다. 0원이면 5% 안팎 할인, 100만 원 이상 100%, 150만 원 이상 200%, 300만 원 이상 300% 할증입니다. 금융위는 내년 1분기 '실손24'에 최근 3년 미청구 보험금 찾기 기능을 넣을 예정이고, 할증 가능성 팝업 안내는 검토 중입니다.</p><div class="src"><a href="https://www.seoul.co.kr/news/economy/finance/2026/12/17/20261217031009">서울신문 · 12.17</a></div></div>
-  <div class="more">
-   <h3 class="mh">그 밖의 소식 7건</h3>
-   <ul>
-    <li><span class="new">NEW</span>복지부, 12월 15일 '의료행위 재평가 및 재분류 추진단' 발족. 재평가에서 권고 수준이 낮은 의료행위의 보상수준 조정 방안을 마련할 계획(추진 단계, 시행일 미정). <a href="https://supple.kr/news/cmxo45v0ecp1svrxhfr90eyyo">머니투데이 12.15</a></li>
-    <li>5세대 실손(5월 6일 출시)은 비중증 비급여 특약에서 도수·체외충격파·증식 등 근골격계 치료와 비급여 주사제를 보장하지 않음. 10월 손보사 9곳 가입 94,237건. <a href="https://www.fsc.go.kr/no010101/86831">금융위원회</a> · <a href="https://www.consumernews.co.kr/news/articleView.html?idxno=770096">소비자가만드는신문</a></li>
-    <li><span class="new">NEW</span>심평원, 12월 17일부터 심사기준 17개 항목을 AI가 읽을 수 있는 마크다운 파일로 함께 공개(요양기관업무포털 '심사기준 허브'). 2027년부터 새 고시·행정해석·심사지침으로 확대 추진. <a href="https://www.fnnews.com/news/202612161444562202">파이낸셜뉴스 12.16</a></li>
-    <li><span class="new">NEW</span>서울시의사회, 개원의 294명 설문에서 86.1%가 별도 조직 필요 응답. '개원의 노동조합'은 검토 단계. <a href="https://www.doctorsnews.co.kr/news/articleView.html?idxno=200621">의협신문 12.17</a></li>
-    <li>대한뉴팜 사메주·펜타비타주 등 주사제 5개 품목 장기 품절, 재입고 일정 미정(11월 공지 기준). <a href="https://www.dailypharm.com/user/news/344546">데일리팜</a></li>
-    <li>체외충격파, 7월부터 부위별 최대 6회·연간 최대 12회 권고. 기준을 넘긴 치료는 실손 보상에서 제외될 수 있음. <a href="https://www.rapportian.com/news/articleView.html?idxno=237190">라포르시안 6.17</a></li>
-    <li>2027년 비급여 보고 1,723개·가격 공개 896개로 확대 추진. <a href="https://www.kpanews.co.kr/news/articleView.html?idxno=550017">약사공론 11.26</a></li>
-   </ul>
   </div>
+</section>
+
+<section class="band more">
+ <div class="in">
+  <div class="k">그 밖의 브리핑</div>
+  <h2>치료·검사·실손 동향</h2>
+  <div class="mi"><div class="c"><span class="new">NEW</span>정책</div><h3>복지부, '의료행위 재평가 및 재분류 추진단' 발족</h3><p>12월 15일 발족. 권고 수준이 낮은 의료행위의 보상수준 조정 방안을 마련할 계획(추진 단계, 시행일 미정). <a href="https://supple.kr/news/cmxo45v0ecp1svrxhfr90eyyo">머니투데이 12.15</a></p></div>
+  <div class="mi"><div class="c">실손보험</div><h3>5세대 실손, 근골격계 치료·비급여 주사제 보장 제외</h3><p>비중증 비급여 특약 기준(5월 6일 출시). 10월 손보사 9곳 가입 94,237건. <a href="https://www.fsc.go.kr/no010101/86831">금융위원회</a> · <a href="https://www.consumernews.co.kr/news/articleView.html?idxno=770096">소비자가만드는신문</a></p></div>
+  <div class="mi"><div class="c"><span class="new">NEW</span>심사</div><h3>심평원, 심사기준 17개 항목 AI용 파일로 공개</h3><p>12월 17일부터 요양기관업무포털 '심사기준 허브'. 2027년부터 새 고시·행정해석·심사지침으로 확대 추진. <a href="https://www.fnnews.com/news/202612161444562202">파이낸셜뉴스 12.16</a></p></div>
+  <div class="mi"><div class="c"><span class="new">NEW</span>의료계</div><h3>서울시의사회 설문, 개원의 86.1% "별도 조직 필요"</h3><p>개원의 294명 응답. '개원의 노동조합'은 검토 단계. <a href="https://www.doctorsnews.co.kr/news/articleView.html?idxno=200621">의협신문 12.17</a></p></div>
+  <div class="mi"><div class="c">제약</div><h3>대한뉴팜 주사제 5개 품목 장기 품절</h3><p>사메주·펜타비타주 등, 재입고 일정 미정(11월 공지 기준). <a href="https://www.dailypharm.com/user/news/344546">데일리팜</a></p></div>
+  <div class="mi"><div class="c">근골격계</div><h3>체외충격파 부위별 6회·연 12회 권고</h3><p>7월부터, 기준 초과 시 실손 보상에서 제외될 수 있음. <a href="https://www.rapportian.com/news/articleView.html?idxno=237190">라포르시안 6.17</a></p></div>
+  <div class="mi"><div class="c">비급여 관리</div><h3>2027년 비급여 보고 1,723개 확대 추진</h3><p>가격 공개 896개. <a href="https://www.kpanews.co.kr/news/articleView.html?idxno=550017">약사공론 11.26</a></p></div>
  </div>
 </section>
 
@@ -174,9 +181,6 @@ a{color:inherit}
 .cl{list-style:none;margin:12px 0 0;padding:0}
 .cl label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15.5px;cursor:pointer}
 .cl input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:#087f78}
-.talk{margin-top:20px;border-left:2px solid var(--teal);padding:2px 0 2px 16px}
-.talk p{margin:0 0 6px;font-size:15px}
-.talk .w{font-size:12.5px;color:var(--sub);font-weight:700;display:block}
 </style>
 <section class="band chk">
  <div class="in">
@@ -188,12 +192,25 @@ a{color:inherit}
    <li><label><input type="checkbox"><span>영상검사 담당 직원에게 24일부터의 MRI 이력 확인 절차 안내</span></label></li>
    <li><label><input type="checkbox"><span>수액 약속처방에 장기 품절 주사제가 들어 있는지</span></label></li>
   </ul>
-  <div class="talk">
-   <p><span class="w">직원 응대 예시 · 환자 질문</span>"실손 청구하면 보험료가 오른다던데요?"</p>
-   <p><span class="w">권장 답변 (예시)</span>"가입하신 실손 종류에 따라 달라요. 4세대는 1년 동안 받은 비급여 보험금 액수에 따라 보험료가 달라질 수 있어서, 정확한 내용은 보험사에 확인해 보시는 게 좋아요."</p>
-   <p><span class="w">직원 응대 예시 · 환자 질문</span>"다음 주부터 비대면으로 처음 진료받아도 약을 길게 받을 수 있나요?"</p>
-   <p><span class="w">권장 답변 (예시)</span>"처음 비대면으로 진료받으실 때는 처방 기간에 제한이 있을 수 있어요. 세부 기준은 아직 정리 중이라, 원장님이 진료하시면서 정확히 안내해 드릴 거예요."</p>
-  </div>
+ </div>
+</section>
+
+<style>
+.talk{background:var(--navy);color:#f3f5f2}
+.th{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.th svg{flex:none;width:64px;height:64px;color:#5cc7bf}
+.th .k{color:#5cc7bf;margin:0;font-size:15px}
+.th small{display:block;font-size:12.5px;color:#a9b7c6;font-weight:500}
+.qa{padding:14px 0;border-top:1px solid #2b3f55}
+.qa .w{display:block;font-size:12.5px;font-weight:700;color:#a9b7c6;margin-top:6px}
+.qa .w:first-child{margin-top:0}
+.qa p{margin:2px 0 0;font-size:16px;line-height:1.6}
+</style>
+<section class="band talk">
+ <div class="in">
+  <div class="th"><svg viewBox="0 0 80 80" role="img" aria-label="손가락으로 가리키는 간호사 캐릭터"><use href="#nurse"/></svg><div><div class="k">직원 응대 한마디</div><small>데스크에서 바로 쓰는 예시 답변 (에이치메디톡 의견)</small></div></div>
+  <div class="qa"><span class="w">환자</span><p>"실손 청구하면 보험료가 오른다던데요?"</p><span class="w">데스크</span><p>"가입하신 실손 종류에 따라 달라요. 4세대는 1년 동안 받은 비급여 보험금 액수에 따라 보험료가 달라질 수 있어서, 정확한 내용은 보험사에 확인해 보시는 게 좋아요."</p></div>
+  <div class="qa"><span class="w">환자</span><p>"다음 주부터 비대면으로 처음 진료받아도 약을 길게 받을 수 있나요?"</p><span class="w">데스크</span><p>"처음 비대면으로 진료받으실 때는 처방 기간에 제한이 있을 수 있어요. 세부 기준은 아직 정리 중이라, 원장님이 진료하시면서 정확히 안내해 드릴 거예요."</p></div>
  </div>
 </section>
 
