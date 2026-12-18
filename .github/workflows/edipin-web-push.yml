@@ -1,0 +1,193 @@
+name: Edipin web push
+on:
+  schedule:
+    # UTC, for Seoul 07:46, 07:56 and 08:04. OneSignal handles the 08:10 slot.
+    - cron: '46,56 22 * * *'
+    - cron: '4 23 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'archive/*.html'
+      - '.github/workflows/edipin-web-push.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: edipin-daily-web-push
+  cancel-in-progress: false
+
+jobs:
+  verify-and-schedule:
+    if: github.repository == 'tsrpop1/briefing' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check published edition and schedule web push
+        env:
+          PUSH_MODE: ${{ github.event_name != 'workflow_dispatch' && vars.EDIPIN_PUSH_ENABLED == 'true' && 'live' || 'preview' }}
+          APP_KEY: ${{ github.event_name != 'workflow_dispatch' && vars.EDIPIN_PUSH_ENABLED == 'true' && secrets.EDIPIN_ONESIGNAL_APP_KEY || '' }}
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          """Schedule one Korean web notification per Seoul edition. No credentials in the site."""
+          import datetime as dt
+          import html
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import sys
+          import time
+          from urllib import request, error
+          import uuid
+
+          SEOUL = dt.timezone(dt.timedelta(hours=9))
+          SITE = "https://briefing.hmedit.com"
+          APP = "56bc7003-098f-4cc8-bd9c-2ea3afdd8e53"
+          API = "https://api.onesignal.com/notifications"
+          TITLE = "에디핀의 아침노트"
+
+
+          def check(ok, message):
+              if not ok:
+                  raise ValueError(message)
+
+
+          def now():
+              return dt.datetime.now(SEOUL)
+
+
+          class NoRedirect(request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+
+          def read(url, key=None, payload=None):
+              headers = {"Cache-Control": "no-cache", "User-Agent": "EdipinWebPush/1"}
+              data = None
+              if key:
+                  check(url.startswith(API + "?"), "Invalid API origin")
+                  headers["Authorization"] = "Key " + key
+              if payload:
+                  check(key and url == API + "?c=push", "Invalid endpoint")
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(payload).encode()
+              req = request.Request(url, data=data, headers=headers)
+              with request.build_opener(NoRedirect).open(req, timeout=10) as res:
+                  check(res.status == 200, "Unexpected HTTP response")
+                  raw = res.read(3_000_001)
+                  check(len(raw) <= 3_000_000, "Response too large")
+                  return json.loads(raw) if key else raw
+
+
+          def single(pattern, source):
+              hits = re.findall(pattern, source, re.S)
+              check(len(hits) == 1, "Unexpected edition format")
+              return html.unescape(hits[0]).strip()
+
+
+          def edition(day):
+              target = f"archive/{day}.html"
+              home = Path("index.html").read_bytes()
+              listing = Path("archive/index.html").read_bytes()
+              page = home.decode()
+              mast, = re.findall(r'<header class="band mast">(.*?)</header>', page, re.S)
+              date = day.strftime("%Y. %m. %d ") + "월화수목금토일"[day.weekday()] + "요일"
+              if single(r'<div class="dt">([^<>]+)</div>', mast) != date:
+                  return None
+              headline = single(r'<h1[^>]*>([^<>]+)</h1>', mast)
+              check(6 <= len(headline) <= 85 and not re.search(
+                  r'[\x00-\x1f\x7f{}\u202a-\u202e\u2066-\u2069]|https?://|\[모의\]|\[테스트\]|테스트 원고|가상 기사|시험용|모의 테스트|TODO',
+                  headline, re.I), "Invalid headline")
+              check(TITLE in mast and APP in page and "오늘의 결정" in page and "직원 응대 한마디" in page
+                    and re.search(r'<section class="band news">.*?<h3>[^<]+</h3>.*?href="https://', page, re.S),
+                    "Incomplete edition")
+              rows = re.findall(r'<li><a href="(/archive/[0-9-]+\.html)"><span class="d">([^<]+)</span><span class="h">([^<]+)</span></a></li>', listing.decode())
+              check(rows and rows[0][:2] == ("/" + target, date) and html.unescape(rows[0][2]) == headline
+                    and sum(row[0] == "/" + target for row in rows) == 1, "Archive listing mismatch")
+              check(home == Path(target).read_bytes(), "Archived issue differs")
+              return headline, {"/": home, "/archive/": listing, "/" + target: home}
+
+
+          def message(day, headline, send_at):
+              body = f"원장님, 좋은 아침입니다.\n{headline}\n오늘의 의료계 핵심 소식을 확인하세요."
+              return dict(app_id=APP, name=f"EDIPIN-{day}", target_channel="push",
+                          included_segments=["Subscribed Users"], isAnyWeb=True,
+                          headings={"en": TITLE, "ko": TITLE}, contents={"en": body, "ko": body},
+                          web_url=f"{SITE}/archive/{day}.html", chrome_web_icon=SITE + "/icon-192.png",
+                          send_after=send_at.astimezone(dt.timezone.utc).isoformat(), ttl=14400,
+                          idempotency_key=str(uuid.uuid5(uuid.UUID(APP), f"morning-note:{day}")))
+
+
+          def already_booked(day, key):
+              # Include dashboard, API and automated sends. Stop on incomplete history.
+              for offset in range(0, 500, 50):
+                  batch = read(f"{API}?app_id={APP}&limit=50&offset={offset}", key)
+                  rows = batch["notifications"]
+                  check(isinstance(rows, list), "Unknown history response")
+                  for item in rows:
+                      check(item.get("app_id", APP) == APP, "Wrong app")
+                      when = item.get("send_after") or item.get("queued_at")
+                      check(isinstance(when, (int, float)) and 0 < when < 10**10, "Unknown send time")
+                      if dt.datetime.fromtimestamp(when, SEOUL).date() == day or item.get("name") == f"EDIPIN-{day}":
+                          return True
+                  if offset + len(rows) >= batch["total_count"]:
+                      return False
+                  check(rows, "Incomplete message history")
+                  if all(0 < item["queued_at"] < (dt.datetime.combine(day, dt.time(), SEOUL) -
+                                                dt.timedelta(days=31)).timestamp() for item in rows):
+                      return False
+              raise ValueError("History check incomplete")
+
+
+          def main():
+              clock = now()
+              day = clock.date()
+              delivery = clock.replace(hour=8, minute=10, second=0, microsecond=0)
+              start = delivery - dt.timedelta(minutes=40)
+              cutoff = delivery - dt.timedelta(seconds=30)
+              edition_data = edition(day)
+              if not edition_data:
+                  print("No current Seoul issue. No request sent.")
+                  return
+              headline, files = edition_data
+              payload = message(day, headline, delivery)
+              print(json.dumps([TITLE, payload["contents"]["ko"], payload["web_url"]], ensure_ascii=False))
+              if os.getenv("PUSH_MODE") != "live" or not (start <= clock < cutoff):
+                  print("Preview only.")
+                  return
+              key = os.getenv("APP_KEY", "").strip()
+              check(key, "Missing Actions secret for OneSignal")
+              if already_booked(day, key):
+                  print("Existing reservation or send. Skipped.")
+                  return
+              for attempt in range(5):
+                  try:
+                      if all(read(SITE + path) == expected for path, expected in files.items()):
+                          break
+                  except (error.URLError, TimeoutError):
+                      pass
+                  check(attempt < 4 and now() < cutoff, "Public pages do not match")
+                  time.sleep(18)
+              if already_booked(day, key):
+                  print("Already handled. Skipped.")
+                  return
+              check(start <= now() < cutoff, "Missed scheduling window")
+              response = read(API + "?c=push", key, payload)
+              check(response.get("id") and not response.get("errors"), "OneSignal did not accept delivery")
+              print("Reservation accepted. Delivery not yet confirmed.")
+
+
+          if __name__ == "__main__":
+              try:
+                  main()
+              except error.HTTPError as exc:
+                  sys.exit(f"HTTP {exc.code}. Check delivery history before retry.")
+              except Exception as exc:
+                  sys.exit(f"Stopped safely ({type(exc).__name__}). Check issue, time, credential and history.")
+          PY
