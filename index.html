@@ -9,6 +9,11 @@
 <meta property="og:description" content="진료 전 1분, 원장님의 아침 노트">
 <meta property="og:url" content="https://briefing.hmedit.com/">
 <meta property="og:type" content="website">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"56bc7003-098f-4cc8-bd9c-2ea3afdd8e53",safari_web_id:"web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b",notifyButton:{enable:false}});});
+</script>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#102438">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -56,6 +61,55 @@ a{color:inherit}
  </div>
  <svg class="art" viewBox="0 0 260 170" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4 168h252"/><path d="M14 168V78h80v90M94 168V44h72v124"/><path d="M122 64h16M130 56v16"/><path d="M28 94h14v12H28zM54 94h14v12H54zM28 122h14v12H28zM54 122h14v12H54zM108 94h14v12h-14zM138 94h14v12h-14zM108 122h14v12h-14zM138 122h14v12h-14z"/><path d="M120 168v-22h20v22"/><path d="M186 168V96a6 6 0 0 1 12 0v72M190 110h4"/><path d="M206 168v-58a6 6 0 0 1 12 0v58M210 124h4"/><path d="M228 78q0 26 14 26t14-26M228 78v-10M256 78v-10M242 104v26a10 10 0 0 1-20 0"/><circle cx="222" cy="140" r="5"/><path d="M180 56l14-12 12 8 16-18 18 10"/><circle cx="240" cy="44" r="2" fill="currentColor"/></g></svg>
 </header>
+
+<style>
+.push{padding-top:14px;padding-bottom:14px;background:var(--card);border-bottom:1px solid var(--line)}
+.pb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pb .t{font-size:14.5px;font-weight:700}
+.pb .t small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
+.pb button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--teal);color:#fff;font:700 14px Pretendard,sans-serif;cursor:pointer}
+.pb button[disabled]{background:var(--line);color:var(--sub);cursor:default}
+#pushHelp{margin:10px 0 0;font-size:13.5px;color:var(--sub);line-height:1.6}
+</style>
+<section class="band push" id="push">
+ <div class="in">
+  <div class="pb"><div class="t">매일 아침 새 브리핑 알림<small>휴대폰으로 도착 알림을 받아 보세요</small></div><button type="button" id="pushBtn">알림 받기</button></div>
+  <p id="pushHelp" hidden></p>
+ </div>
+</section>
+<script>
+(function(){
+ var btn=document.getElementById('pushBtn'),help=document.getElementById('pushHelp');
+ var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ function say(t){help.textContent=t;help.hidden=!t;}
+ if(ios&&!standalone){
+  btn.textContent='방법 보기';
+  btn.onclick=function(){say('아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다. 사파리 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"를 누른 뒤, 홈 화면의 "진료실 브리핑" 아이콘으로 열어 이 버튼을 다시 눌러 주세요.');};
+  return;
+ }
+ if(!('Notification' in window)){btn.hidden=true;say('이 브라우저는 알림을 지원하지 않습니다. 크롬이나 사파리에서 열어 주세요.');return;}
+ window.OneSignalDeferred=window.OneSignalDeferred||[];
+ OneSignalDeferred.push(function(OneSignal){
+  function update(){
+   var on=OneSignal.User.PushSubscription.optedIn;
+   if(on){btn.textContent='알림 받는 중 ✓';btn.disabled=true;say('');}
+   else if(Notification.permission==='denied'){btn.textContent='알림 받기';btn.disabled=false;say('알림이 차단되어 있습니다. 브라우저 설정 → 사이트 설정 → 알림에서 briefing.hmedit.com을 허용해 주세요.');}
+   else{btn.textContent='알림 받기';btn.disabled=false;}
+  }
+  update();
+  OneSignal.User.PushSubscription.addEventListener('change',update);
+  btn.onclick=async function(){
+   try{
+    if(Notification.permission!=='granted'){await OneSignal.Notifications.requestPermission();}
+    if(Notification.permission==='granted'&&!OneSignal.User.PushSubscription.optedIn){await OneSignal.User.PushSubscription.optIn();}
+   }catch(e){}
+   update();
+  };
+ });
+})();
+</script>
+
 
 <style>
 .dec{background:var(--card);border-bottom:1px solid var(--line)}
