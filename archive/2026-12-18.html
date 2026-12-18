@@ -43,19 +43,20 @@ a{color:inherit}
 
 <style>
 .mast{padding:20px max(6vw,24px) 22px;color:#f3f5f2;background:linear-gradient(112deg,#0c2236,#072637 53%,#031e2b)}
-.mast .in{max-width:640px}
+.mast .in{max-width:640px;--photo:min(50vw,356px)}
 .mast .edipin-face{margin-right:clamp(8px,2.2vw,12px)}
-.mast .row .subtitle{margin-top:9px}
-.mast .lead{position:relative;--photo:min(37.8vw,274px)}
-.mast .lead::before{
+.mast .lead{position:relative}
+.mast .in .row .dt{color:#f5f8fa;font-weight:600;text-shadow:0 1px 4px #001b2b}
+.mast .in .row .subtitle{margin-top:9px;color:#e0edf4;text-shadow:0 1px 4px #021622,0 0 9px #062336}
+.mast .in::before{
  content:"";pointer-events:none;position:absolute;
- width:var(--photo);height:var(--photo);top:0;right:-5.2%;
- background:url(/edipin-sunlit-note.webp) center/contain no-repeat;
- --edges:linear-gradient(to right,transparent,#000 9%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 90%,transparent);
+ width:var(--photo);height:var(--photo);top:12px;right:-6.1%;opacity:.95;
+ background:radial-gradient(ellipse 116px 41px at calc(100% - clamp(42px,100vw - 280px,190px)) 54px, #062336ae,transparent 100%),url(/edipin-sunlit-note.webp) center/contain no-repeat;
+ --edges:linear-gradient(to right,transparent 1%,#0001 22%,#000c 34%,#000 53%,#000 94%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent 100%);
  -webkit-mask-image:var(--edges);-webkit-mask-composite:source-in;
  mask-image:var(--edges);mask-composite:intersect
 }
-.mast h1{display:grid;align-items:center;position:relative;min-height:var(--photo);width:63.5%;padding:14px 0;color:#fffdf9;font-size:clamp(18.5px,5.78vw,41px);line-height:1.38;font-weight:700;letter-spacing:-.043em;text-wrap:pretty;overflow-wrap:anywhere}
+.mast h1{display:grid;align-items:center;position:relative;min-height:max(31vw,calc(var(--photo) - 84px));width:63.5%;padding:14px 0;color:#fffdf9;font-size:clamp(18.5px,5.78vw,41px);line-height:1.38;font-weight:700;letter-spacing:-.043em;text-wrap:pretty;overflow-wrap:anywhere}
 .mast .lv>span:not(.milestone){display:none}
 .mast .lv{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 0;color:#dfebf1;font-size:clamp(13px,3.6vw,16px);line-height:1.55;font-weight:500;letter-spacing:-.028em;overflow-wrap:anywhere}
 .mast .lv span+span::before{content:"";display:inline-block;vertical-align:-.04em;background:#83a8b4aa;width:1px;height:.86em;margin:0 1em}
@@ -65,15 +66,16 @@ a{color:inherit}
  .mast .in .row .dt{font-size:11px}
  .mast .edipin-face{width:39px;height:39px}
  .mast .lv span+span::before{margin:0 .68em}
+ .mast .in::before{right:-5.7%}
 }
 @media(min-width:630px){
  .mast{padding-top:24px;padding-bottom:20px}
- .mast .lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--photo) - 32px)}
- .mast .lead::before{top:50%;transform:translateY(-50%);right:-5.3%}
+ .mast .lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--photo) - 110px)}
+ .mast .in::before{top:-20px;right:-5.5%;background:url(/edipin-sunlit-note.webp) center/contain no-repeat}
  .mast h1{min-height:0;padding:0;line-height:1.34;width:64%}
  .mast .lv{width:62%}
 }
-.mast .lv.with-dates{margin-top:4px;padding-top:13px;border-top:1px solid #8cd6d34f}
+.mast .lv.with-dates{margin-top:8px;padding-top:13px;border-top:1px solid #8cd6d34f}
 @media(min-width:630px){.mast .lv.with-dates{margin-top:21px;padding-top:16px}}
 </style>
 <style>.mast .nm{display:flex;align-items:center}.mast .identity{line-height:1.2}.mast .nm .imprint{display:block;color:#76e0d0;font-size:13px;font-weight:700;letter-spacing:.015em;margin:0 0 4px}.mast .nm strong{font-size:clamp(22px,5.9vw,26px);letter-spacing:-.035em;color:#fff;font-weight:800}.edipin-face{flex:none;border-radius:15px;display:block}.mast .row{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;justify-content:space-between;padding-bottom:15px;position:relative;z-index:1}.mast .row .subtitle{flex:1 0 100%;font-size:clamp(13px,3.45vw,14.5px);line-height:1.5;color:#d1deec;letter-spacing:-.025em}.mast .dt{font-size:12.5px;line-height:1.4;color:#bbcbda}.mast .row .nm{border:0;padding:0}@media(max-width:425px){.mast .row{column-gap:6px}.mast .row .dt{font-size:11.5px}.mast .nm strong{font-size:clamp(18px,5.5vw,22px)}.edipin-face{width:44px;height:44px;border-radius:12px}}</style>
