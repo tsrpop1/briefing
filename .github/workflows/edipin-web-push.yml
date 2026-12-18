@@ -117,7 +117,7 @@ jobs:
           def message(day, headline, send_at):
               body = f"원장님, 좋은 아침입니다.\n{headline}\n오늘의 의료계 핵심 소식을 확인하세요."
               return dict(app_id=APP, name=f"EDIPIN-{day}", target_channel="push",
-                          included_segments=["Subscribed Users"], isAnyWeb=True,
+                          included_segments=["Total Users"], isAnyWeb=True,
                           headings={"en": TITLE, "ko": TITLE}, contents={"en": body, "ko": body},
                           web_url=f"{SITE}/archive/{day}.html", chrome_web_icon=SITE + "/icon-192.png",
                           send_after=send_at.astimezone(dt.timezone.utc).isoformat(), ttl=14400,
