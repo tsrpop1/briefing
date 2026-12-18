@@ -29,8 +29,8 @@ jobs:
           persist-credentials: false
       - name: Check published edition and schedule web push
         env:
-          PUSH_MODE: ${{ github.event_name != 'workflow_dispatch' && vars.EDIPIN_PUSH_ENABLED == 'true' && 'live' || 'preview' }}
-          APP_KEY: ${{ github.event_name != 'workflow_dispatch' && vars.EDIPIN_PUSH_ENABLED == 'true' && secrets.EDIPIN_ONESIGNAL_APP_KEY || '' }}
+          PUSH_MODE: ${{ (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[verify-web-push]')) && 'check' || vars.EDIPIN_PUSH_ENABLED == 'true' && 'live' || 'preview' }}
+          APP_KEY: ${{ (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[verify-web-push]') || vars.EDIPIN_PUSH_ENABLED == 'true') && secrets.EDIPIN_ONESIGNAL_APP_KEY || '' }}
         shell: bash
         run: |
           python3 -I - <<'PY'
@@ -152,6 +152,11 @@ jobs:
           def main():
               clock = now()
               day = clock.date()
+              if os.getenv("PUSH_MODE") == "check":
+                  key = os.getenv("APP_KEY", "").strip()
+                  check(key, "Missing credential")
+                  already_booked(day, key)
+                  print("OneSignal history check succeeded (read-only).")
               delivery = clock.replace(hour=8, minute=10, second=0, microsecond=0)
               start = delivery - dt.timedelta(minutes=40)
               cutoff = delivery - dt.timedelta(seconds=30)
