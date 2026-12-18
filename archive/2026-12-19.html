@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에디핀의 아침노트 | 에이치메디톡</title>
+<meta name="description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑 · 에이치메디톡">
+<meta property="og:title" content="오늘의 H메디톡 – 에디핀의 아침노트">
+<meta property="og:description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑">
+<meta property="og:url" content="https://briefing.hmedit.com/">
+<meta property="og:type" content="website">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"56bc7003-098f-4cc8-bd9c-2ea3afdd8e53",safari_web_id:"web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b",notifyButton:{enable:false}});});
+</script>
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=edipin1">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#102438">
+<link rel="apple-touch-icon" href="/icon-180.png?v=edipin1">
+<meta name="apple-mobile-web-app-title" content="에디핀">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f9f7,#0b1520);--card:light-dark(#ffffff,#101d2b);--ink:light-dark(#102438,#e8edf2);--sub:light-dark(#5b6876,#9eabb8);--navy:#102438;--teal:#087f78;--tt:light-dark(#087f78,#5cc7bf);--line:light-dark(#e3e6e2,#1f3042)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;font-variant-numeric:tabular-nums}
+.band{padding:30px max(6vw,24px)}
+.in{max-width:640px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.25}
+h2{font-size:20px;font-weight:800}
+.serif{font-family:"Noto Serif KR",serif}
+.k{font-size:13px;font-weight:700;color:var(--tt);margin-bottom:8px}
+a{color:inherit}
+.src{font-size:12.5px;color:var(--sub)}
+.src a{text-decoration-color:var(--line)}
+.new{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--tt);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-right:6px;vertical-align:1px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{overflow:hidden;--gutter:max(6vw,24px);padding:20px var(--gutter) 22px;color:#f3f5f2;background:linear-gradient(112deg,#0c2236,#072637 53%,#031e2b)}
+.mast .in{max-width:640px;--photo:min(50vw,356px)}
+.mast .edipin-face{margin-right:clamp(8px,2.2vw,12px)}
+.mast .lead{position:relative}
+.mast .in .row .dt{color:#f5f8fa;font-weight:600;text-shadow:0 1px 4px #001b2b}
+.mast .in .row .subtitle{margin-top:9px;color:#e0edf4;text-shadow:0 1px 4px #021622,0 0 9px #062336}
+.mast .in::before{
+ content:"";pointer-events:none;position:absolute;
+ width:var(--photo);height:var(--photo);top:12px;right:calc(0px - var(--gutter) - min(14vw,100px));opacity:.95;
+ background:radial-gradient(ellipse 116px 41px at calc(100% - clamp(42px,100vw - 280px,190px)) 54px, #062336ae,transparent 100%),url(/edipin-sunlit-note.webp) center/contain no-repeat;
+ --edges:linear-gradient(to right,transparent,#0008 7%,#000 18%,#000 94%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent 100%);
+ -webkit-mask-image:var(--edges);-webkit-mask-composite:source-in;
+ mask-image:var(--edges);mask-composite:intersect
+}
+.mast h1{display:grid;align-items:center;position:relative;min-height:max(31vw,calc(var(--photo) - 84px));width:63.5%;padding:14px 0;color:#fffdf9;font-size:clamp(18.5px,5.78vw,41px);line-height:1.38;font-weight:700;letter-spacing:-.043em;text-wrap:pretty;overflow-wrap:anywhere}
+.mast .lv>span:not(.milestone){display:none}
+.mast .lv{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 0;color:#dfebf1;font-size:clamp(13px,3.6vw,16px);line-height:1.55;font-weight:500;letter-spacing:-.028em;overflow-wrap:anywhere}
+.mast .lv span+span::before{content:"";display:inline-block;vertical-align:-.04em;background:#83a8b4aa;width:1px;height:.86em;margin:0 1em}
+.mast .lv time{font-weight:700;color:#82edc9;white-space:nowrap;margin-left:.24em}
+@media(max-width:359px){
+ .mast{--gutter:18px;padding:var(--gutter)}
+ .mast .in .row .dt{font-size:11px}
+ .mast .edipin-face{width:39px;height:39px}
+ .mast .lv span+span::before{margin:0 .68em}
+}
+@media(min-width:630px){
+ .mast{padding-top:24px;padding-bottom:20px}
+ .mast .lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--photo) - 110px)}
+ .mast .in::before{top:-20px;background:url(/edipin-sunlit-note.webp) center/contain no-repeat}
+ .mast h1{min-height:0;padding:0;line-height:1.34;width:64%}
+ .mast .lv{width:62%}
+}
+@media(min-width:728px){
+ .mast .in::before{right:clamp(-144px,calc(40vw - 450px),-6%);--edges:linear-gradient(to right,transparent,#0001 22%,#000c 34%,#000 53%,#000 88%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent)}
+}
+.mast .lv.with-dates{margin-top:8px;padding-top:13px;border-top:1px solid #8cd6d34f}
+@media(min-width:630px){.mast .lv.with-dates{margin-top:21px;padding-top:16px}}
+</style>
+<style>.mast .nm{display:flex;align-items:center}.mast .identity{line-height:1.2}.mast .nm .imprint{display:block;color:#76e0d0;font-size:13px;font-weight:700;letter-spacing:.015em;margin:0 0 4px}.mast .nm strong{font-size:clamp(22px,5.9vw,26px);letter-spacing:-.035em;color:#fff;font-weight:800}.edipin-face{flex:none;border-radius:15px;display:block}.mast .row{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;justify-content:space-between;padding-bottom:15px;position:relative;z-index:1}.mast .row .subtitle{flex:1 0 100%;font-size:clamp(13px,3.45vw,14.5px);line-height:1.5;color:#d1deec;letter-spacing:-.025em}.mast .dt{font-size:12.5px;line-height:1.4;color:#bbcbda}.mast .row .nm{border:0;padding:0}@media(max-width:425px){.mast .row{column-gap:6px}.mast .row .dt{font-size:11.5px}.mast .nm strong{font-size:clamp(18px,5.5vw,22px)}.edipin-face{width:44px;height:44px;border-radius:12px}}</style>
+<header class="band mast">
+ <div class="in" style="position:relative">
+  <div class="row"><div class="nm"><img class="edipin-face" src="/edipin.webp" alt="" width="54" height="54"><div class="identity"><span class="imprint">오늘의 H메디톡</span><strong>에디핀의 아침노트</strong></div></div><div class="dt">2026. 12. 19 토요일</div><div class="subtitle">진료 전 1분, 원장님을 위한 의료계 핵심 브리핑</div></div>
+  <div class="lead">
+  <h1 class="serif">비대면진찰료 신설, 초진·재진 항목을 따로 확인하세요</h1>
+  <div class="lv"><span class="milestone">새 수가 시행 <time datetime="2027-01-01">1월 1일</time></span></div>
+ </div>
+ </div>
+</header>
+<script>
+(function(){
+ const title=document.querySelector('.mast h1');
+ const headline=title.textContent;
+ const dates=/(\d{1,2}월 +\d{1,2}일)/g;
+ if(!title.childElementCount && headline.search(dates)>=0){
+  const line=document.createElement('span');title.textContent='';title.appendChild(line);
+  headline.split(dates).forEach(function(part,index){
+   if(index%2===0){line.appendChild(document.createTextNode(part));return;}
+   const date=document.createElement('span');
+   date.style.whiteSpace='nowrap';
+   date.textContent=part;
+   line.appendChild(date);
+  });
+ }
+ const schedule=document.querySelector('.mast .lv'); if(schedule?.querySelector('time')) schedule.classList.add('with-dates');
+})();
+</script>
+
+<style>
+.push{padding-top:14px;padding-bottom:14px;background:var(--card);border-bottom:1px solid var(--line)}
+.pb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pb .t{font-size:14.5px;font-weight:700}
+.pb .t small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
+.pb button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--teal);color:#fff;font:700 14px Pretendard,sans-serif;cursor:pointer}
+.pb button[disabled]{background:var(--line);color:var(--sub);cursor:default}
+#pushHelp{margin:10px 0 0;font-size:13.5px;color:var(--sub);line-height:1.6}
+</style>
+<section class="band push" id="push">
+ <div class="in">
+  <div class="pb"><div class="t">매일 아침 새 브리핑 알림<small>휴대폰으로 도착 알림을 받아 보세요</small></div><button type="button" id="pushBtn">알림 받기</button></div>
+  <p id="pushHelp" hidden></p>
+ </div>
+</section>
+<script>
+(function(){
+ var btn=document.getElementById('pushBtn'),help=document.getElementById('pushHelp');
+ var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ function say(t){help.textContent=t;help.hidden=!t;}
+ if(/KAKAOTALK/i.test(navigator.userAgent)){
+  btn.textContent='브라우저로 열기';
+  say('카카오톡 안에서는 알림을 켤 수 없습니다. 버튼을 눌러 '+(ios?'사파리':'인터넷(크롬·삼성 인터넷)')+'로 연 뒤 다시 "알림 받기"를 눌러 주세요.');
+  btn.onclick=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);};
+  return;
+ }
+ if(/NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent)){
+  btn.hidden=true;say('앱 안 브라우저에서는 알림을 켤 수 없습니다. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.');return;
+ }
+ if(ios&&!standalone){
+  btn.textContent='방법 보기';
+  btn.onclick=function(){say('아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다. 사파리 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"를 누른 뒤, 홈 화면의 "에디핀" 아이콘으로 열어 이 버튼을 다시 눌러 주세요.');};
+  return;
+ }
+ if(!('Notification' in window)){btn.hidden=true;say('이 화면에서는 알림을 켤 수 없습니다. 크롬·삼성 인터넷(아이폰은 사파리)으로 열어 주세요.');return;}
+ window.OneSignalDeferred=window.OneSignalDeferred||[];
+ OneSignalDeferred.push(function(OneSignal){
+  function update(){
+   var on=OneSignal.User.PushSubscription.optedIn;
+   if(on){btn.textContent='알림 받는 중 ✓';btn.disabled=true;say('');}
+   else if(Notification.permission==='denied'){btn.textContent='알림 받기';btn.disabled=false;say('알림이 차단되어 있습니다. 브라우저 설정 → 사이트 설정 → 알림에서 briefing.hmedit.com을 허용해 주세요.');}
+   else{btn.textContent='알림 받기';btn.disabled=false;}
+  }
+  update();
+  OneSignal.User.PushSubscription.addEventListener('change',update);
+  btn.onclick=async function(){
+   try{
+    if(Notification.permission!=='granted'){await OneSignal.Notifications.requestPermission();}
+    if(Notification.permission==='granted'&&!OneSignal.User.PushSubscription.optedIn){await OneSignal.User.PushSubscription.optIn();}
+   }catch(e){}
+   update();
+  };
+ });
+})();
+</script>
+
+
+<style>
+.dec{background:var(--card);border-bottom:1px solid var(--line)}
+.dec h2{font-size:clamp(22px,5.4vw,28px);font-weight:700}
+.dec p{margin:10px 0 16px;color:var(--sub)}
+.go{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:1px solid var(--navy);border-radius:10px;padding:0 18px;font-weight:700;text-decoration:none}
+:root[data-theme=dark] .go{border-color:#5cc7bf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{border-color:#5cc7bf}}
+</style>
+<section class="band dec">
+ <div class="in"><div class="k">오늘의 결정</div><h2 class="serif">청구 프로그램에 새 수가가 언제 반영되나요?</h2><p>비대면진료를 하는 의원이라면 오늘 전자차트 업체에 업데이트 일정을 확인해 두세요. 보건복지부가 12월 17일 발령한 비대면진료 수가 신설 고시는 2027년 1월 1일부터 시행됩니다. 심평원이 18일 공개한 수가파일은 사전 준비용으로, 세부 내용은 바뀔 수 있습니다.</p><div class="src"><a href="https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&amp;brdScnBltNo=4&amp;brdBltNo=12426">심평원 · 복지부 고시 제2026-262호 · 2026-12-18</a> · <a href="https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&amp;brdScnBltNo=4&amp;brdBltNo=12427">심평원 · 비대면 수가파일 안내 · 2026-12-18</a></div></div>
+</section>
+
+<style>
+.pay h2{margin-bottom:16px}
+.br{margin-bottom:14px}
+.br .t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:6px}
+.br .t b{font-weight:700}
+.stk{display:flex;height:22px;border-radius:3px;overflow:hidden;font-size:12px;font-weight:700;color:#fff;background:var(--line)}
+.stk span{display:flex;align-items:center;justify-content:center}
+.a{background:var(--teal)}.b{background:var(--navy)}
+:root[data-theme=dark] .b{background:#3d5b7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .b{background:#3d5b7a}}
+.ah{background:repeating-linear-gradient(135deg,#087f78 0 5px,#6fb8b2 5px 8px)}
+.bh{background:repeating-linear-gradient(135deg,#102438 0 5px,#5b7088 5px 8px)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--sub);margin:2px 0 6px}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:18px}
+.nums div{padding:14px 6px;text-align:center;border-right:1px solid var(--line)}
+.nums div:last-child{border-right:0}
+.nums b{display:block;font-size:18px;font-weight:800;white-space:nowrap}
+.nums span{font-size:12px;color:var(--sub);line-height:1.4;display:block;margin-top:2px}
+.note{display:flex;gap:14px;align-items:center;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.note img{border-radius:18px;flex:none;width:68px;height:auto}
+.note p{margin:0;font-size:14.5px;color:var(--sub)}
+.note b{display:block;color:var(--tt);font-size:13px;margin-bottom:2px}
+</style>
+<section class="band pay">
+ <div class="in"><div class="k">진료 전 확인</div><h2>‘비대면진찰료’와 ‘비대면협의진찰료’를 구분하세요</h2><p>의·치과에서 새로 생기는 비대면진찰료는 초진 ‘가-1-2가’, 재진 ‘가-1-2나’로 나뉩니다. 이름이 비슷한 ‘가-8-2 비대면협의진찰료’는 한글 명칭이 바뀌는 항목입니다.</p><div class="src"><a href="https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&amp;brdScnBltNo=4&amp;brdBltNo=12427">심평원 · 비대면 수가파일 안내 · 2026-12-18</a></div><div class="note"><img src="/edipin.webp" width="68" height="68" alt="에디핀"><p><b>에디핀의 핵심노트</b>차트에서 ‘비대면’으로 검색하면 비슷한 이름이 함께 뜰 수 있습니다. 업데이트 후 초진과 재진을 한 건씩 모의 입력해 항목 번호와 적용 시작일을 확인해 보세요.</p></div></div>
+</section>
+
+<style>
+.news{background:var(--card);border-top:1px solid var(--line)}
+.it{padding:16px 0;border-bottom:1px solid var(--line)}
+.it .c{font-size:12.5px;font-weight:700;color:var(--tt)}
+.it h3{font-size:17px;font-weight:700;margin:4px 0 6px}
+.it p{margin:0 0 6px;font-size:15px;color:var(--sub)}
+.more{background:var(--bg);border-top:1px solid var(--line)}
+.more h2{margin-bottom:14px}
+.mi{padding:16px 0;border-top:2px solid var(--ink)}
+.mi:last-child{padding-bottom:0}
+.mi .c{font-size:12.5px;font-weight:700;color:var(--tt)}
+.mi h3{font-size:16.5px;font-weight:800;margin:3px 0 4px}
+.mi p{margin:0;font-size:14.5px;color:var(--sub)}
+.mi p a{color:var(--sub)}
+</style>
+<section class="band news">
+ <div class="in"><div class="k">분야별 핵심</div><h2>함께 보실 소식 3건</h2><div class="it"><div class="c">의료정책 · 정정 고시</div><h3>외래 진찰료·만성질환관리료, 정정본으로 확인</h3><p>복지부가 12월 17일 외래환자 진찰료(가-1)와 만성질환관리료(가-14)의 주석에 잘못 적힌 내용을 바로잡았습니다. 1월 진료용으로 12월 4일 고시를 저장해 두셨다면 정정본과 대조하세요.</p><div class="src"><a href="https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&amp;brdScnBltNo=4&amp;brdBltNo=12425">심평원 · 고시 제2026-260호 정정 안내 · 2026-12-17</a></div></div><div class="it"><div class="c">제약 · 원료 수급</div><h3>뉴마코연질캡슐, 신규 영업 제한 배경은 원료난</h3><p>데일리팜에 따르면 유유제약은 내년 1월 처방분부터 신규 처방처에 대한 영업대행 수수료 정산을 중단합니다. 기존 처방처 정산은 유지됩니다. 이 보도만으로 약국 품절이나 공급 중단을 판단할 수는 없습니다.</p><div class="src"><a href="https://dailypharm.com/user/news/345894">데일리팜 · 2026-12-18</a></div></div><div class="it"><div class="c">비급여 · 실손 실무 복습</div><h3>영양수액 문의, 가입한 특약부터 확인하세요</h3><p>금융위의 5월 6일 출시 자료는 5세대 실손의 비중증 비급여 특약에서 비급여 주사제, 근골격계 물리치료, 체외충격파 치료 등을 보장 제외 항목으로 제시합니다. 다른 세대나 특약에 일괄 적용하지 마세요.</p><div class="src"><a href="https://www.fsc.go.kr/no010101/86831">금융위원회 · 2026-05-06</a></div></div></div>
+</section>
+
+<section class="band more">
+ <div class="in"><details><summary>그 밖의 브리핑 1건</summary><div class="mi"><div class="c">실손보험 · 실무 복습</div><h3>실손24 미청구 보험금 찾기, 미연계 의원은 서류 안내도 준비</h3><p>금융위가 11월 19일 발표한 계획에 따르면 2027년 1분기 도입을 목표로 최근 3년의 미청구 내역을 찾는 서비스를 준비 중입니다. 미연계 의원에서 진료받은 경우에는 해당 의원에서 서류를 발급받아 청구하는 방식입니다.</p><div class="src"><a href="https://m.korea.kr/briefing/pressReleaseView.do?newsId=156789917">금융위원회 · 정책브리핑 · 2026-11-19</a></div></div></details></div>
+</section>
+
+<style>
+.dd{background:var(--navy);color:#e8edf2}
+.dd .k{color:#5cc7bf}
+.ds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2b3f55}
+.ds div{padding:14px 6px 4px 10px;font-size:12.5px;color:#a9b7c6;border-right:1px solid #2b3f55}
+.ds div:last-child{border-right:0}
+.ds b{display:block;font-size:20px;color:#fff;font-weight:800}
+@media(max-width:440px){.ds{grid-template-columns:repeat(2,minmax(0,1fr))}.ds div:nth-child(2){border-right:0}.ds div:nth-child(-n+2){border-bottom:1px solid #2b3f55}}
+</style>
+<section class="band dd">
+ <div class="in"><div class="k">주요 일정</div><div class="ds"><div style="overflow-wrap:anywhere"><b>D-13</b>2027-01-01 비대면진료 수가 신설 고시 시행<br><a href="https://www.hira.or.kr/bbsDummy.do?pgmid=HIRAA020002000100&amp;brdScnBltNo=4&amp;brdBltNo=12426">심평원 · 복지부 고시 제2026-262호 · 2026-12-18</a></div></div></div>
+</section>
+
+<style>
+.cl{list-style:none;margin:12px 0 0;padding:0}
+.cl label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15.5px;cursor:pointer}
+.cl input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:#087f78}
+</style>
+<section class="band chk">
+ <div class="in"><div class="k">병원 체크포인트</div><h2>오늘 원내에서 확인할 것</h2><ul class="cl"><li><label><input type="checkbox"><span>전자차트 업체에 비대면 초진·재진 항목 반영일과 최종 수가파일 적용 계획 확인</span></label></li><li><label><input type="checkbox"><span>1월 1일 이후 요양기관업무포털 심사기준종합서비스에서 수가코드 대조</span></label></li><li><label><input type="checkbox"><span>데스크에 우리 의원의 실손24 연계 여부와 서류 발급 절차 공유</span></label></li></ul></div>
+</section>
+
+<style>
+.talk{background:var(--navy);color:#f3f5f2}
+.th{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.th img{flex:none;width:118px;height:118px;border-radius:20px;background:#fff;box-shadow:0 0 0 3px #1f3a52}
+.th .k{color:#5cc7bf;margin:0 0 2px;font-size:13px}
+.th h2{font-size:22px;color:#fff;font-weight:800}
+.th small{display:block;font-size:12.5px;color:#a9b7c6;font-weight:500;margin-top:4px}
+.qa{padding:14px 0;border-top:1px solid #2b3f55}
+.qa .w{display:block;font-size:12.5px;font-weight:700;color:#a9b7c6;margin-top:6px}
+.qa .w:first-child{margin-top:0}
+.qa p{margin:2px 0 0;font-size:16px;line-height:1.6}
+</style>
+<section class="band talk">
+ <div class="in"><div class="th"><img src="/nurse.webp" width="118" height="118" alt="간호사 캐릭터"><div><div class="k">데스크 응대 가이드</div><h2>직원 응대 한마디</h2></div></div><div class="qa"><span class="w">환자</span><p>비대면 초진 항목이 생기면 저도 처음부터 전화로 진료받을 수 있나요?</p><span class="w">데스크</span><p>초진 진찰료가 생겨도 진료 가능 여부는 따로 확인해야 해요. 예약 전에 대상에 해당하는지 확인해 드릴게요.</p></div><div class="qa"><span class="w">환자</span><p>수액 영수증을 실손24로 보내면 보험금이 나오나요?</p><span class="w">데스크</span><p>청구 방법과 보장 여부는 별개예요. 진료 항목과 비용은 저희가 안내해 드리고, 보장 여부는 가입하신 보험사에 특약과 함께 확인해 주세요.</p></div></div>
+</section>
+
+<style>
+.foot{font-size:13px;color:var(--sub);border-top:1px solid var(--line)}
+.foot .ct{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.foot .ct b{font-size:15px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none;font-size:14.5px}
+.foot p{margin:4px 0}
+.arc{display:flex;justify-content:space-between;align-items:center;min-height:52px;margin:0 0 16px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.arc span:last-child{color:var(--tt)}
+</style>
+<footer class="band foot">
+ <div class="in">
+  <a class="arc" href="/archive/"><span>지난 아침노트 모아보기</span><span aria-hidden="true">→</span></a>
+  <div class="ct"><b>치료적 비급여 실손 대응이 필요하시면</b><a class="btn" href="https://hmeditalk.com">에이치메디톡 상담</a></div>
+  <p>에이치메디톡 · 치료적 비급여 실손보험 컨설팅 (IVNT 수액 중심) · hmeditalk.com</p>
+  <p>모든 기사는 원문 확인 후 요약했으며 날짜는 보도일 기준입니다. 에디핀의 핵심노트와 직원 응대 예시는 회사 의견이며, 실손 지급 여부는 각 보험사 약관과 심사에 따릅니다.</p>
+  <p>에디핀의 아침노트 · 에이치메디톡</p>
+ </div>
+</footer>
+<script>
+(function(){function clr(){try{if(navigator.clearAppBadge)navigator.clearAppBadge();}catch(e){}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){if(r.getNotifications)r.getNotifications().then(function(ns){ns.forEach(function(n){n.close();});});});});}catch(e){}}
+clr();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')clr();});})();
+</script>
+</body>
+</html>
