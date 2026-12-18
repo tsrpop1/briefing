@@ -42,7 +42,7 @@ a{color:inherit}
 <body>
 
 <style>
-.mast{padding:20px max(6vw,24px) 22px;color:#f3f5f2;background:linear-gradient(112deg,#0c2236,#072637 53%,#031e2b)}
+.mast{overflow:hidden;--gutter:max(6vw,24px);padding:20px var(--gutter) 22px;color:#f3f5f2;background:linear-gradient(112deg,#0c2236,#072637 53%,#031e2b)}
 .mast .in{max-width:640px;--photo:min(50vw,356px)}
 .mast .edipin-face{margin-right:clamp(8px,2.2vw,12px)}
 .mast .lead{position:relative}
@@ -50,9 +50,9 @@ a{color:inherit}
 .mast .in .row .subtitle{margin-top:9px;color:#e0edf4;text-shadow:0 1px 4px #021622,0 0 9px #062336}
 .mast .in::before{
  content:"";pointer-events:none;position:absolute;
- width:var(--photo);height:var(--photo);top:12px;right:-6.1%;opacity:.95;
+ width:var(--photo);height:var(--photo);top:12px;right:calc(0px - var(--gutter) - min(14vw,100px));opacity:.95;
  background:radial-gradient(ellipse 116px 41px at calc(100% - clamp(42px,100vw - 280px,190px)) 54px, #062336ae,transparent 100%),url(/edipin-sunlit-note.webp) center/contain no-repeat;
- --edges:linear-gradient(to right,transparent 1%,#0001 22%,#000c 34%,#000 53%,#000 94%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent 100%);
+ --edges:linear-gradient(to right,transparent,#0008 7%,#000 18%,#000 94%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent 100%);
  -webkit-mask-image:var(--edges);-webkit-mask-composite:source-in;
  mask-image:var(--edges);mask-composite:intersect
 }
@@ -62,18 +62,20 @@ a{color:inherit}
 .mast .lv span+span::before{content:"";display:inline-block;vertical-align:-.04em;background:#83a8b4aa;width:1px;height:.86em;margin:0 1em}
 .mast .lv time{font-weight:700;color:#82edc9;white-space:nowrap;margin-left:.24em}
 @media(max-width:359px){
- .mast{padding:18px}
+ .mast{--gutter:18px;padding:var(--gutter)}
  .mast .in .row .dt{font-size:11px}
  .mast .edipin-face{width:39px;height:39px}
  .mast .lv span+span::before{margin:0 .68em}
- .mast .in::before{right:-5.7%}
 }
 @media(min-width:630px){
  .mast{padding-top:24px;padding-bottom:20px}
  .mast .lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--photo) - 110px)}
- .mast .in::before{top:-20px;right:-5.5%;background:url(/edipin-sunlit-note.webp) center/contain no-repeat}
+ .mast .in::before{top:-20px;background:url(/edipin-sunlit-note.webp) center/contain no-repeat}
  .mast h1{min-height:0;padding:0;line-height:1.34;width:64%}
  .mast .lv{width:62%}
+}
+@media(min-width:728px){
+ .mast .in::before{right:clamp(-144px,calc(40vw - 450px),-6%);--edges:linear-gradient(to right,transparent,#0001 22%,#000c 34%,#000 53%,#000 88%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent)}
 }
 .mast .lv.with-dates{margin-top:8px;padding-top:13px;border-top:1px solid #8cd6d34f}
 @media(min-width:630px){.mast .lv.with-dates{margin-top:21px;padding-top:16px}}
