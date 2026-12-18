@@ -132,6 +132,10 @@ jobs:
                   check(isinstance(rows, list), "Unknown history response")
                   for item in rows:
                       check(item.get("app_id", APP) == APP, "Wrong app")
+                      # An explicitly labelled preview to the owner's device is not an edition.
+                      titles = (item.get("headings") or {}).values()
+                      if item.get("name") != f"EDIPIN-{day}" and "[테스트] " + TITLE in titles:
+                          continue
                       when = item.get("send_after") or item.get("queued_at")
                       check(isinstance(when, (int, float)) and 0 < when < 10**10, "Unknown send time")
                       if dt.datetime.fromtimestamp(when, SEOUL).date() == day or item.get("name") == f"EDIPIN-{day}":
