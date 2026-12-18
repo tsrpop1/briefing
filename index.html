@@ -32,7 +32,6 @@ a{color:inherit}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="pin" viewBox="0 0 64 72"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 8h30l8 8v50l-19-11-19 11z"/><path d="M42 8v8h8"/><path d="M18 8V3h8v9"/><circle cx="24" cy="30" r="1.8" fill="currentColor"/><circle cx="36" cy="30" r="1.8" fill="currentColor"/><path d="M26 38q4 3 8 0"/><circle cx="52" cy="40" r="7"/><path d="M57 45l5 5"/></g></symbol>
-<symbol id="nurse" viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M17 25l2-11h20l2 11"/><path d="M29 15v7M25.5 18.5h7"/><path d="M17 25q12 4 24 0"/><circle cx="29" cy="35" r="11"/><circle cx="25" cy="34" r="1.6" fill="currentColor"/><circle cx="33" cy="34" r="1.6" fill="currentColor"/><path d="M25 39.5q4 3 8 0"/><path d="M10 78q0-24 19-24t19 24"/><path d="M29 54v8"/><path d="M41 60l14-6"/><path d="M55 54h12"/><path d="M55 54q-2 3 1 5h5"/></g></symbol>
 </svg>
 
 <style>
@@ -197,10 +196,11 @@ a{color:inherit}
 
 <style>
 .talk{background:var(--navy);color:#f3f5f2}
-.th{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.th svg{flex:none;width:64px;height:64px;color:#5cc7bf}
-.th .k{color:#5cc7bf;margin:0;font-size:15px}
-.th small{display:block;font-size:12.5px;color:#a9b7c6;font-weight:500}
+.th{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.th img{flex:none;width:118px;height:118px;border-radius:20px;background:#fff;box-shadow:0 0 0 3px #1f3a52}
+.th .k{color:#5cc7bf;margin:0 0 2px;font-size:13px}
+.th h2{font-size:22px;color:#fff;font-weight:800}
+.th small{display:block;font-size:12.5px;color:#a9b7c6;font-weight:500;margin-top:4px}
 .qa{padding:14px 0;border-top:1px solid #2b3f55}
 .qa .w{display:block;font-size:12.5px;font-weight:700;color:#a9b7c6;margin-top:6px}
 .qa .w:first-child{margin-top:0}
@@ -208,7 +208,7 @@ a{color:inherit}
 </style>
 <section class="band talk">
  <div class="in">
-  <div class="th"><svg viewBox="0 0 80 80" role="img" aria-label="손가락으로 가리키는 간호사 캐릭터"><use href="#nurse"/></svg><div><div class="k">직원 응대 한마디</div><small>데스크에서 바로 쓰는 예시 답변 (에이치메디톡 의견)</small></div></div>
+  <div class="th"><img src="nurse.webp" width="118" height="118" alt="제목을 손가락으로 가리키는 간호사 캐릭터"><div><div class="k">데스크 응대 가이드</div><h2>직원 응대 한마디</h2><small>그대로 써도 되는 예시 답변 (에이치메디톡 의견)</small></div></div>
   <div class="qa"><span class="w">환자</span><p>"실손 청구하면 보험료가 오른다던데요?"</p><span class="w">데스크</span><p>"가입하신 실손 종류에 따라 달라요. 4세대는 1년 동안 받은 비급여 보험금 액수에 따라 보험료가 달라질 수 있어서, 정확한 내용은 보험사에 확인해 보시는 게 좋아요."</p></div>
   <div class="qa"><span class="w">환자</span><p>"다음 주부터 비대면으로 처음 진료받아도 약을 길게 받을 수 있나요?"</p><span class="w">데스크</span><p>"처음 비대면으로 진료받으실 때는 처방 기간에 제한이 있을 수 있어요. 세부 기준은 아직 정리 중이라, 원장님이 진료하시면서 정확히 안내해 드릴 거예요."</p></div>
  </div>
