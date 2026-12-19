@@ -411,12 +411,14 @@ if(wantsHome)queueMicrotask(()=>{
   if(!installed||phase)openHome();
 });
 const guidance='알림을 신청하거나 해지하려면 '+(ios?'사파리에서 추가한 홈 화면 아이콘':'신청에 사용할 브라우저')+'으로 열어 주세요.';
+if(location.hash==='#push'&&(embedded||ios&&!installed))notice(guidance+' 문의 02-597-7582');
 if(embedded||ios&&!installed){
   label.textContent=embedded?'브라우저로 열기':'홈 화면에 추가';
   btn.onclick=openHome;
   return;
 }
 if(!window.Notification||!navigator.serviceWorker||!window.PushManager){
+  if(location.hash==='#push')notice(guidance+' 문의 02-597-7582');
   btn.onclick=()=>{notice('이 브라우저는 웹 푸시를 지원하지 않습니다. '+guidance);showGuide(true);};return;
 }
 const key='edipin.web.consent.v1',tag='edipin_web_ad_v1';
@@ -428,24 +430,27 @@ const lock=state=>{for(const n of [btn,submit,cancel,renew,stopLink,stop,keep,..
 let renewal='';
 function render(){
   const r=read(),permitted=Notification.permission==='granted';
-  const known=r&&Number.isFinite(r.ts)&&r.ts>0;
+  const known=r&&Number.isFinite(r.ts)&&r.ts>0&&r.ts<=Date.now();
   const age=known?day(Date.now())-day(r.ts):Infinity;
-  unsub=!!(known&&r.on);
+  unsub=!!(known&&r.on===true);
   btn.hidden=unsub;
   renew.hidden=!(unsub&&(age>=700||!permitted));
   renew.textContent=age>=730||!permitted?'다시 신청':'동의 갱신';
   stopLink.hidden=!unsub&&(!!known||!permitted);
   stopLink.textContent=unsub?'알림 해지':'기존 알림 해지';
   renewal='';
-  if(unsub&&age>=700){
-    renewal='에이치메디톡 · '+dateStr(r.ts)+' 수신동의\n'+(age>=730?'동의 기간이 만료됐습니다.':dateStr((day(r.ts)+730)*86400000-32400000)+'부터 발송이 중단됩니다.')+'\n';
+  if(unsub){
+    const expires=dateStr((day(r.ts)+730)*86400000-32400000);
+    renewal='에이치메디톡 광고성 웹 푸시 수신동의일 '+dateStr(r.ts)+'\n'+(age>=730?'수신 기간이 만료되었습니다.':expires+'부터 발송이 중단됩니다.')+'\n';
+    if(age>=700&&age<730)renewal+='계속 받으려면 동의를 갱신해 주세요. 하단 ‘알림 해지’에서 무료로 철회할 수 있습니다.\n';
   }
 }
 function open(){
   if(busy||dialog.open)return;
   if(Notification.permission==='denied'){notice(denied);showGuide(true);return;}
-  submit.textContent='동의하고 신청하기';
-  display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'법정공휴일을 제외한 월~금 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
+  const updating=unsub&&renew.textContent==='동의 갱신';
+  submit.textContent=updating?'동의하고 갱신하기':'동의하고 신청하기';
+  display('apply',updating?'아침 알림 수신동의 확인':unsub?'아침 알림 다시 신청':'아침 알림 신청',renewal+'법정공휴일을 제외한 월~금 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
   showGuide(false);
 }
 function bounded(task,ms,reason){
@@ -619,7 +624,9 @@ async function change(enable){
       try{await bounded(os.User.removeTag(tag),5000,'tag timeout');}catch{}
     }
     stage='record';
-    const result=JSON.stringify({on:enable,ts,version:1});
+    const result=JSON.stringify({on:enable,ts,version:2,policy:"2026-12-19",webAd:enable,transfer:enable,collection:enable});
+    const previous=read();
+    if(previous?.ts)localStorage.removeItem(key+'.reminder.'+previous.ts);
     localStorage.setItem(key,result);
     if(localStorage.getItem(key)!==result)throw Error('receipt');
     render();
@@ -648,7 +655,21 @@ window.addEventListener('storage',e=>{if((e.key===key||e.key===null)&&!busy){clo
 window.addEventListener('pageshow',()=>{if(!busy&&!dialog.open)render();});
 reset();render();
 function openFromNotification(){
-  if(location.hash==='#push'&&!stopLink.hidden)askToStop();
+  if(dialog.open||busy)return;
+  if(location.hash==='#push'){
+    if(!stopLink.hidden)askToStop();
+    else notice('이 브라우저에서 활성 알림을 확인할 수 없습니다. 신청하신 기기에서 에디핀을 열고 하단의 알림 해지를 선택하세요. 문의 02-597-7582');
+    return;
+  }
+  const r=read();
+  if(!unsub||renew.hidden||!r||needsIcon||Notification.permission!=='granted'||day(Date.now())-day(r.ts)>=730)return;
+  const reminder=key+'.reminder.'+r.ts;
+  try{
+    if(localStorage.getItem(reminder))return;
+    open();
+    if(dialog.open)localStorage.setItem(reminder,'shown');
+  }catch{}
+
 }
 window.addEventListener('hashchange',openFromNotification);
 openFromNotification();

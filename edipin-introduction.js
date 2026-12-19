@@ -3,7 +3,9 @@
 'use strict';
 // Seoul dates. KASI 월력요항 and government decisions, including substitute days.
 // Keep this one-line JSON in sync with official announcements. The push job reads it as data.
-const EDIPIN_HOLIDAYS={"2026":["01-01","02-16","02-17","02-18","03-01","03-02","05-01","05-05","05-24","05-25","06-03","06-06","07-17","08-15","08-17","09-24","09-25","09-26","10-03","10-05","10-09","12-25"],"2027":["01-01","02-06","02-07","02-08","02-09","03-01","05-01","05-03","05-05","05-13","06-06","07-17","07-19","08-15","08-16","09-14","09-15","09-16","10-03","10-04","10-09","10-11","12-25","12-27"]};
+// KASI 2028 preliminary calendar, recheck when official 월력요항 is published.
+// https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2028
+const EDIPIN_HOLIDAYS={"2026":["01-01","02-16","02-17","02-18","03-01","03-02","05-01","05-05","05-24","05-25","06-03","06-06","07-17","08-15","08-17","09-24","09-25","09-26","10-03","10-05","10-09","12-25"],"2027":["01-01","02-06","02-07","02-08","02-09","03-01","05-01","05-03","05-05","05-13","06-06","07-17","07-19","08-15","08-16","09-14","09-15","09-16","10-03","10-04","10-09","10-11","12-25","12-27"],"2028":["01-01","01-26","01-27","01-28","03-01","04-12","05-01","05-02","05-05","06-06","07-17","08-15","10-02","10-03","10-04","10-05","10-09","12-25"]};
 function seoulDay(ms){return new Date(ms+9*3600000).toISOString().slice(0,10)}
 function closed(iso){
  const dow=new Date(iso+'T00:00:00Z').getUTCDay();
@@ -31,7 +33,7 @@ if(rest){
  mast.querySelector('.lv').textContent='';
  const subtitle=mast.querySelector('.subtitle');
  if(subtitle)subtitle.textContent='주말과 법정공휴일에는 새 기사와 알림을 쉽니다.';
- for(const el of document.querySelectorAll('section.band:not(.push),#shareIssue,#copyIssue,.foot p:nth-of-type(2)'))el.style.setProperty('display','none','important');
+ for(const el of document.querySelectorAll('section.band:not(.push),#shareIssue,#copyIssue,#shareRules,.foot p:nth-of-type(2)'))el.style.setProperty('display','none','important');
  const msg=document.createElement('div');
  msg.style.cssText='padding:24px max(6vw,20px);background:#eff8f5;color:#194653;word-break:keep-all;text-align:center;font-size:16px;line-height:1.7';
  let next='';
@@ -58,7 +60,7 @@ function subscribed(){
   try{
     const d=JSON.parse(localStorage.getItem(consent)||'null');
     const day=t=>Math.floor((t+32400000)/86400000);
-    return d?.on===true&&Number.isFinite(d.ts)&&d.ts>0&&day(Date.now())-day(d.ts)<730&&window.Notification?.permission==='granted';
+    return d?.on===true&&Number.isFinite(d.ts)&&d.ts>0&&d.ts<=Date.now()&&day(Date.now())-day(d.ts)<730&&window.Notification?.permission==='granted';
   }catch{return false;}
 }
 function skip(){
@@ -98,8 +100,9 @@ main.wrap{padding:0 8px 12px} .book{margin-top:0}
 </div>
 <div class="inside">
 <div class="company"><h2>영양수액과 실손보험 전문 컨설팅</h2><p><b>에이치메디톡</b>은 약제 허가사항과 실손 약관을 분석해 병원별 수액 구성부터 전자차트 설정, 직원 상담 교육까지 함께합니다.</p></div>
-<div class="invite"><h2>평일 아침, 제가 알려드릴까요?</h2><p>월~금 오전 8시 10분에 보내드려요. 법정공휴일은 쉬어요.</p></div>
+<div class="invite"><h2>평일 아침, 제가 알려드릴까요?</h2><p>공휴일을 제외한 평일 오전 8시 10분, 의료계 소식과 컨설팅 안내를 보내드려요.</p></div>
 <button class="primary" id="join" type="button" aria-haspopup="dialog"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a6 6 0 0 0-12 0c0 6-2 6-3 8h18c-1-2-3-2-3-8M10 21q2 2 4 0M12 2v2" stroke-linecap="round"/></svg>무료 구독하고 알림 받기</button>
+<div style="font-size:12px;text-align:center;color:#50636a;line-height:1.65;margin:14px 0 0">아침 알림은 선택 사항이며 컨설팅 안내를 포함합니다.<br><a href="/privacy/" style="display:inline-block;padding:6px 10px;font-weight:700">개인정보 처리방침</a></div>
 </div>
 </div></div></main>`;
 const join=root.getElementById('join');

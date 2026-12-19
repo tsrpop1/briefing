@@ -202,6 +202,7 @@ html:has(#shareDialog[open]){overflow:hidden}
    <button id="pushBtn" class="primary" type="button" aria-controls="pushDialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span id="pushLabel">알림 신청</span></button>
    <button type="button" id="pushRenew" aria-haspopup="dialog" hidden>동의 갱신</button>
   </div>
+  <p id="shareRules" style="font-size:12px;line-height:1.55;margin:10px 0 0;color:var(--sub)">링크를 요청한 동료에게만 보내 주세요. 추천 보상은 없으며 연락처를 수집하지 않습니다.</p>
   <p role="status" id="shareHelp" hidden></p>
   <input id="manualLink" aria-label="이 호의 링크" readonly hidden>
   <dialog id="shareDialog" aria-labelledby="shareTitle">
@@ -226,14 +227,15 @@ html:has(#shareDialog[open]){overflow:hidden}
     <h2 id="pushTitle" tabindex="-1">아침 알림 신청</h2>
     <p id="pushDetail"></p>
     <div id="enrol" hidden>
-     <p id="pushTerms">알림 신청에만 세 항목의 동의가 필요합니다. 동의 없이도 기사를 읽을 수 있습니다. 해지는 페이지 하단에서 무료로 가능합니다.</p>
+     <p id="pushTerms">알림은 선택 사항입니다. 신청하려면 아래 세 항목에 동의해 주세요. 취소해도 기사를 읽을 수 있고 하단 ‘알림 해지’에서 무료로 철회할 수 있습니다.</p>
      <details class="info" id="pushPrivacy">
       <summary>개인정보 수집·이용 및 국외 이전 안내</summary>
       <p><b>이용 목적과 항목</b><br>알림 발송과 수신 설정 관리를 위해 브라우저·기기 정보, 푸시 구독 식별자와 토큰, IP 주소와 추정 지역, 접속·알림 이용 기록, 동의·해지 시각을 처리합니다.</p>
-      <p><b>국외 이전</b><br>신청 시와 서비스 이용 중 위 정보를 암호화된 통신으로 OneSignal, Inc.에 전송합니다. 네덜란드에 보관하며 미국 등에서 접근할 수 있습니다. 문의는 privacy@onesignal.com으로 하실 수 있습니다.</p>
-      <p><b>보관 및 이용 기간</b><br>해지하거나 동의 후 730일이 지나면 알림이 중단됩니다. 해지해도 기록이 즉시 삭제되지는 않습니다. OneSignal 무료 서비스는 18개월간 활동이 없는 구독을 삭제합니다. 이 브라우저에는 최근 신청·해지 내역을 저장합니다.</p>
+      <p><b>국외 이전</b><br>신청 시와 서비스 이용 중 위 정보를 암호화된 통신으로 OneSignal, Inc.에 전송합니다. 네덜란드에 보관하며 미국 등에서 운영·지원 목적으로 접근할 수 있습니다. 문의는 privacy@onesignal.com으로 하실 수 있습니다.</p>
+      <p><b>보관 및 이용 기간</b><br>해지하거나 동의 후 730일이 지나면 알림이 중단됩니다. 해지해도 기록이 즉시 삭제되지는 않습니다. OneSignal 무료 플랜에서 18개월간 활동이 없는 구독은 삭제 대상입니다. 이 브라우저에는 최근 신청·해지 내역을 저장합니다.</p>
       <p>동의를 거부하면 알림만 신청할 수 없습니다. ‘알림 해지’로 무료로 철회할 수 있습니다. <a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener noreferrer">OneSignal 개인정보 처리방침</a></p>
      </details>
+     <p><a style="color:var(--tt);font-weight:700" href="/privacy/#push" target="_blank" rel="noopener noreferrer">에디핀 개인정보 처리방침</a></p>
      <label><input id="agreeData" type="checkbox" autocomplete="off" required><span class="required">필수</span><span>개인정보 수집·이용 동의</span></label>
      <label><input id="agreeTransfer" type="checkbox" autocomplete="off" required><span class="required">필수</span><span>개인정보 국외 이전 동의</span></label>
      <label><input id="agreeAd" type="checkbox" autocomplete="off" required><span class="required">필수</span><span><strong>에이치메디톡 광고성 정보 수신 동의 (웹 푸시)</strong></span></label>
@@ -247,8 +249,8 @@ html:has(#shareDialog[open]){overflow:hidden}
   <noscript>공유와 웹 푸시 설정을 이용하려면 자바스크립트를 허용해 주세요.</noscript>
  </div>
 </section>
-<script src="/edipin-controls-v3.js?v=push8" defer></script>
-<script src="/edipin-introduction.js?v=home6" defer></script>
+<script src="/edipin-controls-v3.js?v=consent9" defer></script>
+<script src="/edipin-introduction.js?v=privacy7" defer></script>
 
 
 <style>
@@ -367,7 +369,7 @@ html:has(#shareDialog[open]){overflow:hidden}
   <div class="ct consulting"><a class="btn" href="/consulting/">HMediTalk 컨설팅 알아보기</a></div>
   <p>에이치메디톡 · 치료적 비급여 실손보험 컨설팅 (IVNT 수액 중심) · hmeditalk.com</p>
   <p>모든 기사는 원문 확인 후 요약했으며 날짜는 보도일 기준입니다. 에디핀의 핵심노트와 직원 응대 예시는 회사 의견이며, 실손 지급 여부는 각 보험사 약관과 심사에 따릅니다.</p>
-  <p>에디핀의 아침노트 · 에이치메디톡</p>
+  <p>에디핀의 아침노트 · 에이치메디톡</p><p><a style="color:inherit;font-weight:700" href="/privacy/">개인정보 처리방침</a></p>
   <button type="button" id="stopExisting" aria-haspopup="dialog" hidden>기존 알림 해지</button>
  </div>
 </footer>
