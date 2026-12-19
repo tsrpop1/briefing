@@ -27,6 +27,7 @@ dialog{color:inherit;background:#fff;border:0;padding:0;border-radius:22px;width
 #hm .posterPair .paper span{font-size:13px}
 #hm .materials>summary:focus-visible{outline:2px solid #08796c;outline-offset:2px}
 #hm .brochure{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;margin:3px 0 16px;border:1px solid #bdd4d1;border-radius:13px;background:#f6faf9;color:#10314a;text-decoration:none;line-height:1.5;font-size:16px;letter-spacing:-.04em}
+#hm .brochure strong{font-size:clamp(14px,4.15vw,16px)}
 #hm .brochure small{display:block;font-size:13px;color:#43615f;margin-top:3px;letter-spacing:-.02em}
 #hm .brochure svg{color:#006f66;flex:none;width:26px;height:26px}
 #hm .brochure:hover,#hm .brochure:focus-visible{background:#e8f5f1;border-color:#00746b}
@@ -297,6 +298,7 @@ function clientVoices(isOpen){
 function guide(key,restore=false){
  if(!restore)position=0;
  role=key;const t=options[key],isOpen=key==='open';
+ const brochureTitle=`Hmeditalk 컨설팅 브로셔${isOpen?'':'(개원예정)'}`;
  panel('다시 선택',`<div class="guide"><div class="hero ${isOpen?'practice':'planning'}"><img src="${t.photo}" alt=""><div class="kicker">${isOpen?'개원의를 위한 컨설팅':'개원을 준비하는 원장님께'}</div><h1>${t.headline}</h1><small>AI 연출 이미지 · 실제 고객 병원과 무관합니다.</small></div>
  ${isOpen?'':openingPlan()+openingChanges()}
  ${whyHMediTalk(isOpen)}
@@ -327,7 +329,7 @@ function guide(key,restore=false){
  <p class="fine">병원 안내물 디자인 예시입니다. 실제 치료는 환자 상태와 의료진의 판단에 따라 달라지며, 특정 효과나 보험금 지급을 보장하지 않습니다.</p></details>
  <details><summary>컨설팅은 어떻게 진행되나요?</summary><p><b>첫 상담</b><br>${isOpen?'현재 쓰는 수액 구성과 서류, 반복되는 환자 문의를 듣습니다.':'예정 진료과와 개원 일정, 전자차트 도입 계획을 듣습니다.'}</p><p><b>병원별 설계와 적용</b><br>원장님과 검토한 수액 구성을 전자차트에 설정하고, 직원에게 환자 상담 방법과 진료서류 발급 절차를 교육합니다.</p><p><b>운영 점검과 사후관리</b><br>약관이나 고시가 바뀌면 안내 기준을 검토합니다. 보험사의 추가 서류 요청이나 환자 민원에 대응할 때도 함께합니다.</p></details>
  <details><summary>진료과별 영양수액 월 매출 사례 6건</summary><table><thead><tr><th scope="col">진료과</th><th scope="col">월 매출</th></tr></thead><tbody>${[['내과','4,200'],['가정의학과','4,000'],['365의원(응급의학)','7,000'],['이비인후과','2,500'],['피부과','2,200'],['통증·정형계열','3,000']].map(([name,n])=>`<tr><td>${name}</td><td>${n}만 원</td></tr>`).join('')}</tbody></table><p class="fine">에이치메디톡 컨설팅을 받은 개별 병·의원의 과거 영양수액 월 매출입니다. 순이익이나 매출 증가액을 뜻하지 않으며, 컨설팅만의 효과나 동일한 성과를 보장하지 않습니다.</p></details></div>
- <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔${isOpen?'':'(개원예정)'}.pdf" download="Hmeditalk 컨설팅 브로셔${isOpen?'':'(개원예정)'}.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><button class="primary" id="apply" type="button">컨설팅 상담 신청</button><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
+ <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/${brochureTitle}.pdf" download="${brochureTitle}.pdf" target="_blank" rel="noopener noreferrer"><span><strong>${brochureTitle}</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><button class="primary" id="apply" type="button">컨설팅 상담 신청</button><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
  box.querySelectorAll('.paper').forEach(button=>button.onclick=()=>viewSheet(button));
  $('switch').onclick=()=>{
   if(window.history?.state?.screen==='consultGuide')history.replaceState(null,'');
