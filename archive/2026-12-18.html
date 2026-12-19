@@ -140,6 +140,8 @@ html:has(#pushDialog[open]){overflow:hidden}
 #enrol label{display:flex;align-items:center;gap:10px;min-height:43px;padding:5px 0;font-size:14px;line-height:1.45;cursor:pointer}
 #enrol input{width:19px;height:19px;flex:none;accent-color:var(--teal);margin:0}
 #pushDialog #pushTerms{font-size:13px}
+#enrol .required{flex:none;color:var(--tt);font-size:12px;line-height:1.5;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--tt) 9%,transparent);padding:2px 5px;border-radius:5px}
+#enrol label{gap:8px}
 #pushRenew{margin-left:auto;color:var(--tt);border:0;text-decoration:underline;padding:0}
 #stopExisting{display:block;margin:22px auto 0;padding:0 20px;min-height:44px;border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:4px}
 #stopExisting[hidden]{display:none}
@@ -166,7 +168,7 @@ html:has(#pushDialog[open]){overflow:hidden}
     <h2 id="pushTitle" tabindex="-1">아침 알림 신청</h2>
     <p id="pushDetail"></p>
     <div id="enrol" hidden>
-     <p id="pushTerms">동의하지 않아도 기사를 읽을 수 있습니다. 신청 후 페이지 하단의 ‘알림 해지’에서 무료로 해지할 수 있습니다.</p>
+     <p id="pushTerms">알림 신청에만 세 항목의 동의가 필요합니다. 동의 없이도 기사를 읽을 수 있습니다. 해지는 페이지 하단에서 무료로 가능합니다.</p>
      <details class="info" id="pushPrivacy">
       <summary>개인정보 수집·이용 및 국외 이전 안내</summary>
       <p><b>이용 목적과 항목</b><br>알림 발송과 수신 설정 관리를 위해 브라우저·기기 정보, 푸시 구독 식별자와 토큰, IP 주소와 추정 지역, 접속·알림 이용 기록, 동의·해지 시각을 처리합니다.</p>
@@ -174,9 +176,9 @@ html:has(#pushDialog[open]){overflow:hidden}
       <p><b>보관 및 이용 기간</b><br>해지하거나 동의 후 730일이 지나면 알림이 중단됩니다. 해지해도 기록이 즉시 삭제되지는 않습니다. OneSignal 무료 서비스는 18개월간 활동이 없는 구독을 삭제합니다. 이 브라우저에는 최근 신청·해지 내역을 저장합니다.</p>
       <p>동의를 거부하면 알림만 신청할 수 없습니다. ‘알림 해지’로 무료로 철회할 수 있습니다. <a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener noreferrer">OneSignal 개인정보 처리방침</a></p>
      </details>
-     <label><input id="agreeData" type="checkbox" autocomplete="off">개인정보 수집·이용 동의</label>
-     <label><input id="agreeTransfer" type="checkbox" autocomplete="off">개인정보 국외 이전 동의</label>
-     <label><input id="agreeAd" type="checkbox" autocomplete="off"><strong>에이치메디톡 광고성 정보 수신 동의 (웹 푸시)</strong></label>
+     <label><input id="agreeData" type="checkbox" autocomplete="off" required><span class="required">필수</span><span>개인정보 수집·이용 동의</span></label>
+     <label><input id="agreeTransfer" type="checkbox" autocomplete="off" required><span class="required">필수</span><span>개인정보 국외 이전 동의</span></label>
+     <label><input id="agreeAd" type="checkbox" autocomplete="off" required><span class="required">필수</span><span><strong>에이치메디톡 광고성 정보 수신 동의 (웹 푸시)</strong></span></label>
     </div>
     <p id="pushHelp" role="status" hidden></p>
     <div class="tools" id="applyActions" hidden><button id="closePush" type="button">취소</button><button id="confirmPush" type="button" class="primary">동의하고 신청하기</button></div>
