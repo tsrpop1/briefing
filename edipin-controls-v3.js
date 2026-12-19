@@ -339,34 +339,105 @@ function render(){
 function open(){
   if(busy||dialog.open)return;
   if(Notification.permission==='denied'){notice(denied);showGuide(true);return;}
+  submit.textContent='동의하고 신청하기';
   display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'매일 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
   showGuide(false);
 }
-const wait=ms=>new Promise(res=>setTimeout(res,ms));
-async function until(test){
-  for(let i=0;i<50;i++){if(test())return;await wait(200);}
-  throw Error('update delayed');
+function bounded(task,ms,reason){
+  let timeout;
+  return Promise.race([Promise.resolve(task),new Promise((_,reject)=>{
+    timeout=setTimeout(()=>reject(Error(reason)),ms);
+  })]).finally(()=>clearTimeout(timeout));
 }
+let loadedSDK=null,initTask=null;
 function sdk(){
   if(service)return service;
   service=new Promise((resolve,reject)=>{
-    const timeout=setTimeout(()=>reject(Error('SDK timeout')),15000);
-    window.OneSignalDeferred=window.OneSignalDeferred||[];
-    window.OneSignalDeferred.push(async os=>{
+    let finished=false,script;
+    const settle=(err,os)=>{
+      if(finished)return;
+      finished=true;clearTimeout(timeout);
+      if(err){
+        if(!loadedSDK)script?.remove();
+        reject(err);
+      }else resolve(os);
+    };
+    const timeout=setTimeout(()=>settle(Error(loadedSDK?'init timeout':'load timeout')),25000);
+    const ready=async os=>{
+      if(finished)return;
+      loadedSDK=os;
       try{
         const config=el('push');
-        await os.init({appId:config.dataset.app,safari_web_id:config.dataset.safari,
-          autoResubscribe:false,notifyButton:{enable:false},
-          promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:false}]}}});
-        clearTimeout(timeout);resolve(os);
-      }catch(e){clearTimeout(timeout);reject(e);}
-    });
-    const script=document.createElement('script');
+        if(!initTask){
+          initTask=Promise.resolve(os.init({appId:config.dataset.app,safari_web_id:config.dataset.safari,
+            autoResubscribe:false,notifyButton:{enable:false},
+            promptOptions:{slidedown:{prompts:[{type:'push',autoPrompt:false}]}}}));
+        }
+        await initTask;
+        settle(null,os);
+      }catch(e){initTask=null;settle(e);}
+    };
+    if(loadedSDK){ready(loadedSDK);return}
+    window.OneSignalDeferred=window.OneSignalDeferred||[];
+    window.OneSignalDeferred.push(ready);
+    if(loadedSDK)return;
+    script=document.createElement('script');
     script.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-    script.onerror=()=>{clearTimeout(timeout);reject(Error('SDK unavailable'));};
+    script.onerror=()=>settle(Error('SDK unavailable'));
     document.head.appendChild(script);
-  });
+  }).catch(err=>{service=null;throw err});
   return service;
+}
+// A token, the subscription ID and the opted-in flag may arrive in separate events.
+function observe(target,test,timeout,operation){
+  return new Promise((resolve,reject)=>{
+    let timer,interval,finished=false,checking=false;
+    function end(error){
+      if(finished)return;
+      finished=true;clearTimeout(timer);clearInterval(interval);
+      try{target?.removeEventListener?.('change',check);}catch{}
+      if(error)reject(error);else resolve();
+    }
+    async function check(){
+      if(finished||checking)return;
+      checking=true;
+      try{if(await test())end();}catch(err){end(err);}
+      finally{checking=false;}
+    }
+    timer=setTimeout(()=>end(Error('pending')),timeout);
+    interval=setInterval(check,500);
+    try{target?.addEventListener?.('change',check);}catch{}
+    if(operation){
+      Promise.resolve().then(operation).then(check,async err=>{
+        try{if(await test()){end();return}}catch{}
+        end(err||Error('request failed'));
+      });
+    }else check();
+  });
+}
+function isRegistered(sub){
+  return Notification.permission==='granted'&&sub.optedIn===true&&!!sub.id&&!!sub.token;
+}
+function report(stage,err,enable){
+  const code=String(err?.message||'');
+  const offline=navigator.onLine===false;
+  if(offline)return '인터넷 연결이 끊겼습니다. 연결 후 다시 시도해 주세요. [N1]';
+  if(enable&&Notification.permission==='denied')return denied+' [P1]';
+  if(stage==='storage')return '이 기기에 동의 기록을 저장할 수 없습니다. 일반 모드에서 사이트 데이터 저장을 허용해 주세요. [S1]';
+  if(stage==='permission')return '알림 권한을 확인할 수 없습니다. 휴대폰의 앱 알림과 브라우저의 사이트 알림 설정을 확인해 주세요. [P2]';
+  if(stage==='connect'){
+    if(!loadedSDK)return '알림 서비스를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. [N2]';
+    if(code==='init timeout')return '알림 서비스 연결이 지연되고 있습니다. 잠시 뒤 다시 시도해 주세요. [N3]';
+    return '알림 서비스 초기화에 실패했습니다. 앱을 닫고 홈 화면에서 다시 열어 주세요. [N4]';
+  }
+  if(stage==='register'){
+    if(err?.name==='NotAllowedError')return '기기에서 푸시 등록을 허용하지 않았습니다. 휴대폰과 브라우저의 알림 권한을 확인해 주세요. [P3]';
+    if(code==='pending')return '알림 등록 응답이 늦어지고 있습니다. 다시 시도하면 이 기기의 등록 상태부터 확인합니다. [R1]';
+    return '기기를 알림 서비스에 등록하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. [R2]';
+  }
+  if(stage==='consent')return '기기 등록은 확인했지만 수신동의 기록을 확인하지 못했습니다. 다시 시도해 주세요. [C1]';
+  if(stage==='record')return '알림 설정은 변경됐지만 이 기기에 결과를 저장하지 못했습니다. 사이트 데이터 저장 설정을 확인해 주세요. [S2]';
+  return '알림 해지를 확인하지 못했습니다. 다시 시도하거나 브라우저에서 이 사이트의 알림을 차단해 주세요. [D1]';
 }
 async function change(enable){
   if(busy||!dialog.open||mode!==(enable?'apply':'stop'))return;
@@ -374,31 +445,48 @@ async function change(enable){
     hint('알림 신청에 필요한 세 항목을 확인해 주세요.');
     const missing=boxes.find(c=>!c.checked);if(missing)missing.focus();return;
   }
-  if(navigator.onLine===false){hint('인터넷 연결을 확인한 뒤 다시 시도해 주세요.');return;}
+  if(navigator.onLine===false){hint('인터넷 연결을 확인한 뒤 다시 시도해 주세요. [N1]');return;}
   busy=true;lock(true);
   const ts=Date.now(),stamp=String(Math.floor(ts/1000));
-  let applied=false;
+  let stage='storage',slow;
   try{
     if(enable){
       localStorage.setItem(key+'.check','1');localStorage.removeItem(key+'.check');
-      if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
-        hint(Notification.permission==='denied'?denied:'알림 권한을 허용하지 않아 신청되지 않았습니다.');return;
+      stage='permission';
+      if(Notification.permission!=='granted'){
+        hint('휴대폰에 알림 요청이 표시되면 허용을 눌러 주세요.');
+        const result=await bounded(Notification.requestPermission(),60000,'permission timeout');
+        if(result!=='granted'){
+          hint(Notification.permission==='denied'?denied+' [P1]':'알림을 허용해야 신청할 수 있습니다. [P0]');return;
+        }
+        if(Notification.permission!=='granted')await observe(null,()=>Notification.permission==='granted',4000);
       }
     }
-    hint(enable?'웹 푸시 신청을 처리하고 있습니다.':'웹 푸시 해지를 처리하고 있습니다.');
+    stage='connect';hint('알림 서비스에 연결하고 있습니다.');
     const os=await sdk(),sub=os.User.PushSubscription;
     if(enable){
-      if(!sub.optedIn||!sub.id)await sub.optIn();
-      await until(()=>sub.optedIn&&sub.id&&Notification.permission==='granted');
-      await os.User.addTag(tag,stamp);
-      await until(()=>String(os.User.getTags()[tag])===stamp);
+      stage='register';hint('이 기기의 알림 등록 상태를 확인하고 있습니다.');
+      slow=setTimeout(()=>hint('알림 서비스의 응답을 기다리고 있습니다. 이 화면에서 잠시 기다려 주세요.'),8000);
+      if(!isRegistered(sub)){
+        await observe(sub,()=>isRegistered(sub),35000,()=>{
+          if(!sub.optedIn||!sub.token)return sub.optIn();
+        });
+      }
+      clearTimeout(slow);
+      stage='consent';hint('수신동의 기록을 확인하고 있습니다.');
+      await bounded(os.User.addTag(tag,stamp),12000,'consent timeout');
+      await observe(os.User,async()=>String((await os.User.getTags())?.[tag])===stamp,15000);
+      stage='register';
+      if(!isRegistered(sub))throw Error('changed');
     }else{
-      await sub.optOut();
-      await until(()=>sub.optedIn===false);
-      try{await os.User.removeTag(tag);}catch(e){}
+      stage='stop';hint('알림 해지를 처리하고 있습니다.');
+      await observe(sub,()=>sub.optedIn===false,30000,()=>sub.optOut());
+      try{await bounded(os.User.removeTag(tag),5000,'tag timeout');}catch{}
     }
-    applied=true;
-    localStorage.setItem(key,JSON.stringify({on:enable,ts,version:1}));
+    stage='record';
+    const result=JSON.stringify({on:enable,ts,version:1});
+    localStorage.setItem(key,result);
+    if(localStorage.getItem(key)!==result)throw Error('receipt');
     render();
     display('done',enable?'알림 신청이 완료됐습니다.':'알림이 해지됐습니다.',
       '에이치메디톡 · '+dateStr(ts)+'\n광고성 웹 푸시 수신동의'+(enable?'를 등록했습니다.':'를 철회했습니다.'));
@@ -408,10 +496,10 @@ async function change(enable){
       dialog.scrollTop=0;
     }
   }catch(e){
-    hint(applied?'기기 설정이 바뀌었지만 브라우저에 처리 기록을 남기지 못했습니다. 사이트 설정을 확인해 주세요.':
-      enable?'신청 완료를 확인하지 못했습니다. 브라우저 저장소와 알림 권한을 확인하고 새로고침해 주세요.':
-      '해지 완료를 확인하지 못했습니다. 브라우저 사이트 설정에서 알림을 차단하고 새로고침 후 다시 시도해 주세요.');
-  }finally{busy=false;lock(false);}
+    hint(report(stage,e,enable));
+    if(enable)submit.textContent='다시 시도하기';
+    if(stage==='record'||stage==='consent'||stage==='register')render();
+  }finally{clearTimeout(slow);busy=false;lock(false);}
 }
 function askToStop(){
   if(busy||dialog.open)return;
