@@ -307,7 +307,7 @@ function guide(key,restore=false){
  <h2 id="strengthTitle" tabindex="-1">원장님의 진료 전문성에<br><em>병원의 경쟁력을 더합니다.</em></h2>
  ${t.items.map(([title,body,tools],i)=>`<article><h3>${icon(strengthIcons[i])}${title}</h3><p>${body}</p><p class="tools">${tools}</p></article>`).join('')}
  <p class="promise">${t.closing}</p></section>
- <div class="evidence"><div class="kicker">에이치메디톡의 전문성</div><h2>보험 약관 분석부터 병원 현장 교육까지</h2><p class="expert">전국 200여 개 병·의원의 영양수액과 실손보험 적용을 컨설팅한 경험을 바탕으로, 진료실과 데스크에서 함께 쓸 기준을 만듭니다.</p><div class="person"><img src="/consulting/lecture.jpeg" alt="장항진 대표의 학회 강연 모습"><div><b>장항진 대표</b><small>전 미래에셋생명·메리츠화재 보장성 전문 컨설턴트</small><small>대한약물영양의학회, 대한이비인후과의사회 등 다수 의학회 및 제약 세미나 초청강연</small></div></div></div>
+ <div class="evidence"><div class="kicker">에이치메디톡의 전문성</div><h2>보험 약관 분석부터 병원 현장 교육까지</h2><p class="expert">전국 200여 개 병·의원의 영양수액과 실손보험 적용을 컨설팅한 경험을 바탕으로, 진료실과 데스크에서 함께 쓸 기준을 만듭니다.</p><div class="person"><img src="/consulting/lecture.jpeg" alt="장항진 대표의 학회 강연 모습"><div><b>장항진 대표</b><small>전 미래에셋생명·메리츠화재 보장성 전문 컨설턴트</small><small>대한약물영양의학회, 대한이비인후과의사회, 녹십자웰빙 심포지엄 등 다수 세미나 초청강연</small></div></div></div>
  ${clientVoices(isOpen)}
  <div class="folds"><details><summary>${t.expand}</summary><p>${t.example}</p><p class="${isOpen?'fine':''}">${t.extra}</p></details>
  <details class="materials" open><summary>병원에 제공하는 자료 예시</summary>
