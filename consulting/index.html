@@ -42,8 +42,19 @@ dialog{color:inherit;background:#fff;border:0;padding:0;border-radius:22px;width
 #hm .consultant h3 span{background:#007467}
 #hm .why .consultant p{color:#244f50}
 #hm .why .consultant p+p{margin-top:7px;font-weight:650;color:#0c4646}
-#hm .why+.pad{padding-top:28px}
-#hm .why+.pad .work:first-of-type{border-top:none;padding-top:0;margin-top:15px}
+#hm .opening{background:#fcfaf5;padding-bottom:24px}
+#hm .opening .takeaway{margin-top:5px;padding:13px 14px;border-left:3px solid #bd9756;background:#fff;color:#00685f;font-weight:700;text-wrap:pretty}
+#hm .strengths{padding:28px var(--pad) 26px;scroll-margin-top:0;word-break:keep-all;overflow-wrap:anywhere}
+#hm .strengths .eyeline{margin:0 0 10px;font-weight:700;color:#89672b;font-size:14px;line-height:1.5}
+#hm .strengths h2{font-size:clamp(18px,5.4vw,24px);line-height:1.4;letter-spacing:-.05em;margin:0 0 22px;color:#102d43}
+#hm .strengths h2 em{font-style:normal;color:#00756b}
+#hm .strengths article{border-top:1px solid #d8e3df;padding:18px 0}
+#hm .strengths h3{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:760;color:#112d42;margin:0 0 8px}
+#hm .strengths svg{width:37px;height:37px;padding:7px;border-radius:50%;background:#102e45;color:#efcd88;box-sizing:border-box}
+#hm .strengths article:nth-of-type(2) svg{background:#00776d;color:white}
+#hm .strengths p{font-size:15px;line-height:1.65;color:#344f5c;margin:0;letter-spacing:-.032em}
+#hm .strengths .tools{font-size:13.5px;line-height:1.6;color:#00675e;font-weight:650;margin-top:8px}
+#hm .strengths .promise{padding:16px 17px;background:#f9f6ee;border-radius:12px;color:#143a49;font-weight:650;text-wrap:pretty}
 #hm #voicesTitle:focus{outline:none}
 #hm .voices{padding:27px var(--pad) 25px;background:#faf8f2;color:#112d41;scroll-margin-top:8px}
 #hm .voices.planned{background:#f2f8fa}
@@ -120,18 +131,19 @@ const box=$('hm');
 let originPage='note',role='open',position=0;
 const icon=(shape)=>`<svg viewBox="0 0 32 32" width="32" height="32" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.85" aria-hidden="true"><path d="${shape}"/></svg>`;
 const logo='<div class="logo"><img src="/consulting/symbol.png" alt=""><img src="/consulting/brand.png" alt="에이치메디톡"></div>';
+const strengthIcons=["M9 5h14v15a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3zM14 5V2h4v3M16 10v8M12 14h8M16 23v4q0 3 4 3", "M3 27h26M6 23v-6h4v6M14 23V13h4v10M22 23V10h4v13M4 12l8-6 5 2 10-6M21 2h6v5", "M16 3l11 4v8c0 7-6 12-11 14C11 27 5 22 5 15V7zM10 15l4 4 8-8"];
 const options={
-open:{name:'개원의',photo:'/consulting/room.jpeg',headline:'예전에는 잘 되던<br>영양수액 실손보험,<br><span>요즘은 왜 어려워졌을까요?</span>',title:'우리 병원의 영양수액 운영 점검',
-items:[
-['지금 쓰는 수액 구성부터 검토합니다','약제별 허가사항과 치료 근거를 검토하고, 주력 진료와 환자 특성에 맞춰 증상별 수액 구성을 원장님과 정리합니다.','주사제 분석표 · 증상별 수액 구성표'],
-['진료기록과 발급 서류를 대조합니다','현재 쓰는 문진표와 전자차트 약속처방을 살펴봅니다. 실제 진료 내용이 소견서와 세부내역서에도 일관되게 담기도록 서식을 정비합니다.','전자차트 설정 · 문진표 · 소견서 작성 예시'],
-['직원에게 실손보험 상담 방법을 교육합니다','보험사와 가입 시기, 상품별 약관을 확인하는 법을 교육합니다. 직원이 안내할 내용과 보험사에 확인할 내용을 구분하고, 부지급 문의와 민원 대응도 지원합니다.','약관 조회 프로그램 · 직원 상담 교육 · 환자 상담 가이드북']],
+open:{name:'개원의',photo:'/consulting/room.jpeg',headline:'예전에는 잘 되던<br>영양수액 실손보험,<br><span>요즘은 왜 어려워졌을까요?</span>',title:'에이치메디톡과 함께 점검하는 3대 경쟁력',
+items:[["진료 경쟁력", "현재 사용하는 수액이 주력 진료와 환자 특성에 맞는지 살펴봅니다. 약제별 허가사항과 치료 근거를 바탕으로 원장님과 함께 증상별 수액 구성을 정리합니다.", "주사제 분석표 · 증상별 수액 구성표"],
+ ["경영 경쟁력", "수액별 진료비와 약제비, 소모품비를 비교합니다. 실제 진료 건수를 반영해 각 수액이 병원 수익에 얼마나 기여하는지 점검합니다.", "수액별 원가 분석 · 수익 구조 점검"],
+ ["운영 경쟁력", "문진표와 전자차트, 발급 서류에 실제 진료 내용이 일관되게 담기는지 확인합니다. 직원에게 실손보험 상담 방법을 교육하고 보험금 부지급 문의와 민원 대응을 지원합니다.", "약관 조회 프로그램 · 진료서류 양식 · 상담 교육"]],
+closing:'원장님이 진료에 집중할 수 있도록, 에이치메디톡이 진료실과 데스크의 업무를 함께 점검합니다.',
 expand:'치료비가 같아도 환자 부담이 달라지는 예',example:'치료비가 10만 원일 때 보험금이 8만 원이면 환자 부담은 2만 원입니다. 보험금이 지급되지 않으면 10만 원을 부담합니다. 이 차이는 환자가 치료를 이어갈지 결정할 때 영향을 줄 수 있습니다.',extra:'이해를 돕기 위한 가상 비교입니다. 실제 보상 여부와 금액은 개별 약관과 보험사 심사에 따라 달라집니다.',cta:'우리 병원 운영 상담 신청',other:'개원 준비 안내 보기'},
-plan:{name:'개원 예정의',photo:'/consulting/meeting.jpeg',headline:'병원을 여는 준비와<br><span>병원을 경영하는 준비</span>는 다릅니다.',title:'첫 진료 전 준비할 일',
-items:[
-['주력 진료에 맞는 수액을 정합니다','예상 환자군과 진료 방향을 먼저 듣습니다. 약제 허가사항과 치료 근거, 원가를 검토해 개원 초기 갖출 수액 구성을 함께 설계합니다.','주사제 분석표 · 증상별 수액 구성표 · 원가 검토'],
-['첫 환자를 받기 전에 차트를 준비합니다','사용할 전자차트에 약속처방을 설정하고 문진표와 소견서 양식을 준비합니다. 진료실에서 기록할 내용과 데스크에서 발급할 서류를 구분합니다.','전자차트 약속처방 · 문진표 · 진료서류 양식'],
-['개원 전 직원 상담 교육을 진행합니다','환자에게 진료비와 실손보험에 대해 설명하는 방법을 교육합니다. 진료서류 발급 절차와 비용을 안내할 때 쓸 수 있는 상담 가이드북도 제공합니다.','약관 조회 프로그램 · 상담 가이드북 · 원내 포스터와 배너']],
+plan:{name:'개원 예정의',photo:'/consulting/meeting.jpeg',headline:'병원을 여는 준비와<br><span>병원을 경영하는 준비</span>는 다릅니다.',title:'에이치메디톡과 함께 준비하는 3대 경쟁력',
+items:[["진료 경쟁력", "개원할 병원의 주력 진료와 예상 환자군을 바탕으로, 첫 진료부터 필요한 수액을 정합니다. 약제별 허가사항과 치료 근거도 함께 검토합니다.", "주사제 분석표 · 병원 맞춤 수액 구성표"],
+ ["경영 경쟁력", "수액 한 건에 드는 약제비와 소모품비를 계산합니다. 예상 진료 건수와 진료비를 바탕으로 월 고정비를 얼마나 충당할 수 있을지 가늠해 봅니다.", "수액별 원가 분석 · 개원 초기 수익 구조 설계"],
+ ["운영 경쟁력", "첫 환자를 맞기 전에 전자차트에 약속처방을 등록하고 문진표와 소견서 양식을 준비합니다. 직원에게 진료비와 실손보험, 서류 발급 절차를 안내하는 방법을 교육합니다.", "전자차트 설정 · 진료서류 양식 · 직원 상담 교육"]],
+closing:'원장님이 첫날부터 진료에 집중할 수 있도록, 에이치메디톡이 개원 준비부터 사후관리까지 함께합니다.',
 expand:'직원 상담 교육에서 다루는 내용',example:'실손보험 문의를 받았을 때 병원에서 안내할 내용과 보험사에 확인할 사항을 구분해 설명합니다.',extra:'수납부터 진료서류 발급까지 업무 순서에 맞춰 담당자별 안내 문구와 발급비용 안내 방법을 교육합니다.',cta:'개원 준비 상담 신청',other:'개원 후 운영 안내 보기'}
 };
 function panel(title,body,back){
@@ -190,8 +202,13 @@ function openingPlan(){
  return `<section class="opening" aria-labelledby="readyTitle">
  <div class="kicker">개원 첫날부터, 준비된 병원으로</div>
  <h2 id="readyTitle">개원 이후의 경쟁력은<br>개원 전부터 만들어집니다.</h2>
- <p>인테리어와 의료장비를 준비할 때, 개원 후의 수익 구조도 함께 검토하세요. 임대료와 인건비는 첫 달부터 나가지만 환자 수가 안정되기까지는 시간이 걸립니다.</p>
- <ol><li><h3>매달 어느 정도의 매출이 필요할까요?</h3><p>예상 환자 수와 진료 한 건당 매출을 바탕으로, 진료 원가와 고정비를 감당하고도 수익이 남는지 살펴보세요.</p></li><li><h3>우리 병원에 맞는 영양수액 진료</h3><p>주력 진료와 예상 환자군에 맞춰 필요한 수액을 정하고, 약제비와 소모품비 등 진료 한 건에 드는 비용을 함께 따져 봅니다.</p></li><li><h3>첫 환자를 맞기 전에 준비할 일</h3><p>진료가 바빠진 뒤에는 업무 방식을 바꾸기 어렵습니다. 개원 전에 전자차트에 약속처방을 등록하고 직원과 실손보험 안내 기준을 정해 두세요.</p></li></ol>
+ <p>인테리어와 의료장비를 준비할 때, 개원 후의 수익 구조도 함께 검토하세요.</p>
+ <ol>
+ <li><h3>고정비는 첫날부터 발생합니다</h3><p>임대료와 인건비는 매달 나갑니다. 예상 매출에서 진료 원가와 고정비를 빼고 얼마가 남을지 미리 따져보세요.</p></li>
+ <li><h3>운영 습관은 초기에 형성됩니다</h3><p>처방과 차트 기록, 직원의 업무 방식이 자리 잡고 나면 바꾸는 데 더 많은 시간과 노력이 듭니다.</p></li>
+ <li><h3>성장에는 시간이 필요합니다</h3><p>영양수액 진료가 안정적으로 자리 잡으려면 환자의 신뢰와 병원의 운영 경험이 쌓여야 합니다.</p></li>
+ </ol>
+ <p class="takeaway">영양수액 진료와 실손보험 상담은 개원 전에 준비하세요. 병원이 자리 잡는 동안에도 에이치메디톡이 함께합니다.</p>
  </section>`;
 }
 function whyHMediTalk(isOpen){
@@ -234,8 +251,11 @@ function guide(key,restore=false){
  panel('다시 선택',`<div class="guide"><div class="hero ${isOpen?'practice':'planning'}"><img src="${t.photo}" alt=""><div class="kicker">${isOpen?'개원의를 위한 컨설팅':'개원을 준비하는 원장님께'}</div><h1>${t.headline}</h1><small>AI 연출 이미지 · 실제 고객 병원과 무관합니다.</small></div>
  ${isOpen?'':openingPlan()}
  ${whyHMediTalk(isOpen)}
- <div class="pad"><h2>${t.title}</h2>
- ${t.items.map(([title,body,tools])=>`<div class="work"><strong>${title}</strong><p>${body}</p><span>${tools}</span></div>`).join('')}</div>
+ <section class="strengths" aria-labelledby="strengthTitle">
+ <p class="eyeline">${t.title}</p>
+ <h2 id="strengthTitle" tabindex="-1">원장님의 진료 전문성에<br><em>병원의 경쟁력을 더합니다.</em></h2>
+ ${t.items.map(([title,body,tools],i)=>`<article><h3>${icon(strengthIcons[i])}${title}</h3><p>${body}</p><p class="tools">${tools}</p></article>`).join('')}
+ <p class="promise">${t.closing}</p></section>
  <div class="evidence"><div class="kicker">에이치메디톡의 전문성</div><h2>보험 약관 분석부터 병원 현장 교육까지</h2><p class="expert">전국 200여 개 병·의원의 영양수액과 실손보험 적용을 컨설팅한 경험을 바탕으로, 진료실과 데스크에서 함께 쓸 기준을 만듭니다.</p><div class="person"><img src="/consulting/lecture.jpeg" alt="장항진 대표의 학회 강연 모습"><div><b>장항진 대표</b><small>전 미래에셋생명·메리츠화재 보장성 전문 컨설턴트<br>대한약물영양의학회·대한피부과의사회 등 초청 강연</small></div></div></div>
  ${clientVoices(isOpen)}
  <div class="folds"><details><summary>${t.expand}</summary><p>${t.example}</p><p class="${isOpen?'fine':''}">${t.extra}</p></details>
@@ -323,6 +343,13 @@ window.addEventListener('pageshow',e=>{if(e.persisted)choose()});
 function startGuide(){
  const params=new URLSearchParams(location.search);
  if(params.get('guide')==='plan'){guide('plan');return}
+ const strengths=params.get('strengths');
+ if(strengths==='open'||strengths==='plan'){
+  guide(strengths);
+  $('strengthTitle').focus({preventScroll:true});
+  box.querySelector('.strengths').scrollIntoView({block:'start'});
+  return;
+ }
  const why=params.get('why');
  if(why==='open'||why==='plan'){
   guide(why);
