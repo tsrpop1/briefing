@@ -1,14 +1,25 @@
-/* One-time introduction. The existing consent dialog owns all push state. */
+/* Only a completed subscription skips the introduction. */
 (()=>{
 'use strict';
 const start=document.getElementById('pushBtn');
-const key='edipin.introduction.v1';
+const renew=document.getElementById('pushRenew');
+const home=document.getElementById('edipinHome');
+const needsIcon=home?.dataset.needsIcon==='yes';
 const query=new URLSearchParams(location.search);
 const consent='edipin.web.consent.v1';
-if(location.hash||!start||typeof start.onclick!=='function'||document.getElementById('pushDialog')?.open)return;
-let returning=start.hidden;
-try{const d=JSON.parse(localStorage.getItem(consent)||'null');returning=returning||!!d?.on||localStorage.getItem(key)==='seen';}catch{}
-if(!query.has('welcome')&&(returning||window.Notification?.permission==='granted'))return;
+const dialog=document.getElementById('pushDialog');
+if(!start||typeof start.onclick!=='function')return;
+function subscribed(){
+  try{
+    const d=JSON.parse(localStorage.getItem(consent)||'null');
+    const day=t=>Math.floor((t+32400000)/86400000);
+    return d?.on===true&&Number.isFinite(d.ts)&&d.ts>0&&day(Date.now())-day(d.ts)<730&&window.Notification?.permission==='granted';
+  }catch{return false;}
+}
+function skip(){
+  if(needsIcon)return false;
+  return location.hash==='#push'||dialog?.open||query.get('install')==='1'||(!query.has('welcome')&&subscribed());
+}
 const screen=document.createElement('div');
 screen.id='edipin-introduction';
 const root=screen.attachShadow({mode:'open'});
@@ -48,19 +59,43 @@ main.wrap{padding:0 8px 12px} .book{margin-top:0}
 </div></div></main>`;
 const join=root.getElementById('join');
 if(!join)return;
-if(start.hidden)join.textContent='오늘의 아침노트 열기';
 function dismiss(){
+  if(!screen.isConnected)return;
   screen.remove();document.documentElement.classList.remove('edipin-intro-visible');
   window.scrollTo(0,0);
 }
+function present(){
+  if(skip()){dismiss();return;}
+  if(needsIcon){
+    join.lastChild.textContent='홈 화면에 추가하기';
+    root.querySelector('.invite h2').textContent='홈 화면에 에디핀을 추가해 주세요';
+    root.querySelector('.invite p').textContent=subscribed()?'홈 화면의 에디핀 아이콘을 눌러 아침노트를 열어 주세요.':'추가한 에디핀 아이콘을 열면 무료 구독을 신청할 수 있어요.';
+    join.querySelector('svg').innerHTML='<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }else join.lastChild.textContent=subscribed()?(home&&!home.hidden?'홈 화면에 추가하기':'오늘의 아침노트 열기'):'무료 구독하고 알림 받기';
+  if(!screen.isConnected)document.body.prepend(screen);
+  document.documentElement.classList.add('edipin-intro-visible');
+}
 join.onclick=()=>{
-  try{localStorage.setItem(key,'seen')}catch{}
   if(query.has('welcome')){query.delete('welcome');try{history.replaceState(null,'',location.pathname+(query.toString()?'?'+query:''));}catch{}}
+  if(needsIcon){
+    home.click();
+    const install=document.getElementById('installApp');
+    if(dialog?.open&&install&&!install.hidden&&!install.disabled&&install.textContent==='홈 화면에 추가하기')install.click();
+    return;
+  }
   dismiss();
-  if(!start.hidden){start.focus({preventScroll:true});start.click()}
+  const target=subscribed()?(home&&!home.hidden?home:null):start.hidden&&renew&&!renew.hidden?renew:start;
+  if(target){target.focus({preventScroll:true});target.click();}
 };
-window.addEventListener('hashchange',dismiss,{once:true});
-window.addEventListener('storage',event=>{if(screen.isConnected&&((event.key===key&&event.newValue==='seen')||event.key===consent))dismiss()});
-document.body.prepend(screen);
-document.documentElement.classList.add('edipin-intro-visible');
+window.addEventListener('hashchange',()=>{if(!needsIcon)dismiss();});
+window.addEventListener('appinstalled',()=>{
+  if(!needsIcon)return;
+  join.lastChild.textContent='에디핀 아이콘으로 여는 방법';
+  root.querySelector('.invite h2').textContent='홈 화면에 추가했습니다';
+  root.querySelector('.invite p').textContent='홈 화면의 에디핀 아이콘을 눌러 주세요.';
+});
+window.addEventListener('storage',event=>{if(event.key===consent||event.key===null)present();});
+window.addEventListener('pageshow',event=>{if(event.persisted)present();});
+present();
+query.delete('install');
 })();

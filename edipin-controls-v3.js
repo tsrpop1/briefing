@@ -85,6 +85,9 @@ function closeDialog(){
 }
 function display(next,heading,description){
   mode=next;reset();
+  el('homeManage')?.remove();
+  guide.hidden=true;
+  done.textContent='확인';done.onclick=closeDialog;
   title.textContent=heading;detail.textContent=description;
   panel.hidden=el('applyActions').hidden=next!=='apply';
   el('stopActions').hidden=next!=='stop';
@@ -104,20 +107,155 @@ cancel.onclick=keep.onclick=done.onclick=closeDialog;
 window.addEventListener('pagehide',closeDialog);
 const ua=navigator.userAgent;
 const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const guidance='알림을 신청하거나 해지하려면 '+(ios?'사파리에서 추가한 홈 화면 아이콘':'신청에 사용할 브라우저')+'으로 열어 주세요.';
-if(/KAKAOTALK/i.test(ua)){
-  label.textContent='브라우저로 열기';
-  btn.onclick=()=>{notice(guidance);location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);};
-  return;
+// Keep installation independent of notification permission and the consent receipt.
+const kakao=/KAKAOTALK/i.test(ua);
+const embedded=kakao||/NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
+const installedMode=()=>navigator.standalone===true||['standalone','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches);
+const mobile=ios||/Android|Mobi/i.test(ua)||navigator.userAgentData?.mobile===true;
+const needsIcon=mobile&&!installedMode();
+let offer=null,installed=installedMode(),asking=false;
+if(needsIcon){
+  // The dialog must remain visible over the first screen, outside the hidden article.
+  const layer=document.createElement('div');
+  layer.id='edipin-modal-layer';layer.className='push';layer.style.display='contents';
+  document.body.appendChild(layer);layer.appendChild(dialog);
 }
-if(/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)){btn.onclick=()=>notice(guidance);return;}
-if(ios&&!standalone){
-  btn.onclick=()=>notice('아이폰은 사파리의 공유 메뉴에서 ‘홈 화면에 추가’를 선택하고 홈 화면의 에디핀 아이콘으로 열어 주세요. 알림 해지도 같은 아이콘에서 가능합니다.');
+const inAppHelp=ios?'Safari':'Chrome 또는 삼성 인터넷';
+const homeUrl=location.origin+'/?install=1';
+const homeLink=document.createElement('button');
+homeLink.type='button';homeLink.id='edipinHome';homeLink.textContent='홈 화면에 추가';
+homeLink.setAttribute('aria-haspopup','dialog');
+homeLink.hidden=installed;
+homeLink.dataset.needsIcon=needsIcon?'yes':'no';
+stopLink.before(homeLink);
+const style=document.createElement('style');
+style.textContent=`
+#edipinHome{display:block;margin:16px auto 0;min-height:44px;padding:9px 20px;font:inherit;font-size:14px;font-weight:700;color:var(--tt);border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+#edipinHome[hidden]{display:none}
+#homeGuide{margin:14px 0 0;padding:14px;border:1px solid #087f7828;border-radius:14px;background:var(--bg);color:var(--ink)}
+#homeGuide .homeHead{display:flex;align-items:center;gap:11px;font-size:16px;line-height:1.4}
+#homeGuide img{width:42px;height:42px;border-radius:11px}
+#homeGuide .homeHead small{display:block;color:var(--sub);font-weight:500;font-size:12px}
+#homeGuide button{width:100%;margin-top:10px;font-size:14px}
+#homeGuide ol{padding:0 0 0 20px;margin:10px 0 0;font-size:14px;line-height:1.58}
+#homeGuide li+li{margin-top:6px}
+#homeGuide li::marker{color:var(--tt);font-weight:700}
+#homeGuide #homeStatus{font-size:13px;line-height:1.5}
+#homeGuide a{color:var(--tt)}
+#homeGuide summary{margin-top:9px;color:var(--tt);font-size:14px}
+`;
+document.head.appendChild(style);
+const guide=document.createElement('div');
+guide.id='homeGuide';guide.hidden=true;
+guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/icon-192.png?v=edipin1" alt=""><b>홈 화면에 추가<small>에디핀의 아침노트</small></b></div>
+<button type="button" class="primary" id="installApp" hidden>홈 화면에 추가하기</button>
+<p id="homeStatus" role="status" hidden></p>
+<details id="homeSteps"><summary>홈 화면에 추가하는 방법</summary><ol></ol></details>`;
+detail.after(guide);
+const action=el('installApp'),steps=el('homeSteps'),status=el('homeStatus');
+const samsung=/SamsungBrowser/i.test(ua);
+const android=/Android/i.test(ua);
+const directions=embedded?
+  ['오른쪽 메뉴에서 <b>다른 브라우저로 열기</b>를 선택해 주세요.',inAppHelp+'에서 아침노트를 열고 <b>홈 화면에 추가</b>를 진행해 주세요.']:
+ ios?['Safari에서 <b>공유</b>를 누르세요.','<b>홈 화면에 추가</b>를 선택하고, ‘웹 앱으로 열기’가 보이면 켠 뒤 <b>추가</b>를 누르세요.','홈 화면의 <b>에디핀</b> 아이콘으로 열어 알림을 신청해 주세요.']:
+ samsung?['삼성 인터넷의 <b>☰ 메뉴</b>를 누르세요.','<b>현재 페이지 추가 → 홈 화면</b>에서 추가하거나 <b>앱 설치</b>를 선택하세요.','홈 화면의 <b>에디핀</b> 아이콘을 열어 주세요.']:
+ android?['Chrome 오른쪽 위의 <b>⋮ 메뉴</b>를 누르세요.','<b>홈 화면에 추가</b> 또는 <b>설치 및 바로가기 만들기</b>를 선택하세요.','<b>설치</b>를 누르세요. 설치 후 홈 화면의 <b>에디핀</b> 아이콘을 열어 주세요.']:
+ ['컴퓨터에서는 주소창의 <b>설치</b> 아이콘이나 브라우저 메뉴에서 <b>앱 설치</b>를 선택하세요.','휴대폰에는 휴대폰에서 이 페이지를 열고 브라우저 메뉴의 <b>홈 화면에 추가</b>를 선택하세요.'];
+steps.querySelector('ol').innerHTML=directions.map(s=>'<li>'+s+'</li>').join('');
+function refreshAction(){
+  action.hidden=installed||(!kakao&&!offer);
+  action.disabled=asking;
+  action.textContent=kakao?'외부 브라우저로 열기':'홈 화면에 추가하기';
+}
+function showGuide(expanded){
+  guide.hidden=installed;
+  if(installed)return;
+  refreshAction();
+  steps.open=expanded||ios||embedded;
+  show(status,expanded||ios||embedded?'':'구독을 마친 뒤에도 추가할 수 있어요.');
+}
+function installedNow(){
+  installed=true;offer=null;homeLink.hidden=true;
+  if(!guide.hidden){
+    if(needsIcon){
+      title.textContent='홈 화면에서 에디핀을 열어 주세요';
+      detail.textContent='휴대폰 홈 화면의 에디핀 아이콘을 눌러 구독 신청을 이어가세요.';
+    }
+    action.hidden=true;steps.hidden=true;
+    show(status,mode==='apply'?'설치가 완료됐습니다. 아래에서 알림 신청을 마쳐 주세요.':'에디핀 설치가 완료됐습니다.');
+  }
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  if(installed||embedded||ios)return;
+  event.preventDefault();offer=event;refreshAction();
+});
+window.addEventListener('appinstalled',installedNow);
+action.onclick=async()=>{
+  if(asking||installed)return;
+  if(kakao){
+    const target=homeUrl;
+    location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(target);
+    return;
+  }
+  const ev=offer;
+  offer=null;asking=true;refreshAction();
+  try{
+    if(!ev)throw Error();
+    const result=await ev.prompt()||await ev.userChoice;
+    if(installed)return;
+    if(result?.outcome==='accepted'){
+      show(status,'설치를 요청했습니다. 설치가 끝나면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
+      steps.open=false;
+    }else{
+      show(status,'아래 순서대로 브라우저 메뉴에서 다시 추가할 수 있어요.');steps.open=true;
+    }
+  }catch(e){if(!installed){show(status,'브라우저 메뉴에서 직접 추가해 주세요.');steps.open=true;}}
+  finally{asking=false;refreshAction();}
+};
+function openHome(){
+  if(busy||dialog.open)return;
+  if(installed){
+    if(needsIcon)notice('홈 화면에서 에디핀 아이콘을 눌러 열어 주세요.');
+    return;
+  }
+  display('done',embedded?'브라우저에서 열어 주세요':needsIcon?'먼저 홈 화면에 추가해 주세요':'에디핀을 홈 화면에 추가하세요',
+    embedded?inAppHelp+'에서 홈 화면에 먼저 추가해 주세요.':
+    needsIcon?'홈 화면의 에디핀 아이콘을 열면 구독을 신청할 수 있어요.':
+    '아이콘을 누르면 최신 아침노트가 바로 열립니다.');
+  showGuide(true);
+  if(needsIcon){
+    done.textContent='닫기';
+    if(!embedded)show(status,'이미 추가했다면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
+  }
+  if(needsIcon&&!stopLink.hidden&&typeof stopLink.onclick==='function'){
+    const manage=document.createElement('button');
+    manage.type='button';manage.textContent='기존 알림 해지';
+    manage.onclick=()=>{closeDialog();stopLink.click();};
+    guide.appendChild(manage);
+    manage.id='homeManage';
+  }
+  if(!needsIcon&&!ios&&!embedded&&!btn.hidden&&window.Notification&&navigator.serviceWorker&&window.PushManager&&typeof btn.onclick==='function'){
+    done.textContent='알림 신청으로 이동';
+    done.onclick=()=>{closeDialog();btn.click();};
+  }
+}
+homeLink.onclick=openHome;
+const wantsHome=new URLSearchParams(location.search).get('install')==='1'&&!location.hash;
+if(wantsHome)queueMicrotask(()=>{
+  try{
+    const url=new URL(location.href);url.searchParams.delete('install');
+    history.replaceState(null,'',url.pathname+url.search);
+  }catch{}
+  if(!installed)openHome();
+});
+const guidance='알림을 신청하거나 해지하려면 '+(ios?'사파리에서 추가한 홈 화면 아이콘':'신청에 사용할 브라우저')+'으로 열어 주세요.';
+if(embedded||ios&&!installed){
+  label.textContent=embedded?'브라우저로 열기':'홈 화면에 추가';
+  btn.onclick=openHome;
   return;
 }
 if(!window.Notification||!navigator.serviceWorker||!window.PushManager){
-  btn.onclick=()=>notice('이 브라우저는 웹 푸시를 지원하지 않습니다. '+guidance);return;
+  btn.onclick=()=>{notice('이 브라우저는 웹 푸시를 지원하지 않습니다. '+guidance);showGuide(true);};return;
 }
 const key='edipin.web.consent.v1',tag='edipin_web_ad_v1';
 const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch(e){return null;}};
@@ -143,8 +281,9 @@ function render(){
 }
 function open(){
   if(busy||dialog.open)return;
-  if(Notification.permission==='denied'){notice(denied);return;}
+  if(Notification.permission==='denied'){notice(denied);showGuide(true);return;}
   display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'매일 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
+  showGuide(false);
 }
 const wait=ms=>new Promise(res=>setTimeout(res,ms));
 async function until(test){
@@ -206,6 +345,11 @@ async function change(enable){
     render();
     display('done',enable?'알림 신청이 완료됐습니다.':'알림이 해지됐습니다.',
       '에이치메디톡 · '+dateStr(ts)+'\n광고성 웹 푸시 수신동의'+(enable?'를 등록했습니다.':'를 철회했습니다.'));
+    if(enable&&!installed){
+      showGuide(true);
+      done.textContent='아침노트 읽기';
+      dialog.scrollTop=0;
+    }
   }catch(e){
     hint(applied?'기기 설정이 바뀌었지만 브라우저에 처리 기록을 남기지 못했습니다. 사이트 설정을 확인해 주세요.':
       enable?'신청 완료를 확인하지 못했습니다. 브라우저 저장소와 알림 권한을 확인하고 새로고침해 주세요.':
