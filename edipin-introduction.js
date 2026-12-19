@@ -118,13 +118,25 @@ function dismiss(){
 function present(){
   if(skip()){dismiss();return;}
   if(needsIcon){
+    join.disabled=false;
     join.lastChild.textContent='홈 화면에 추가하기';
     root.querySelector('.invite h2').textContent='홈 화면에 에디핀을 추가해 주세요';
     root.querySelector('.invite p').textContent=subscribed()?'홈 화면의 에디핀 아이콘을 눌러 아침노트를 열어 주세요.':'추가한 에디핀 아이콘을 열면 무료 구독을 신청할 수 있어요.';
+    if(/Android/i.test(navigator.userAgent)){
+      root.querySelector('.invite p').textContent=subscribed()?'설치 후 에디핀을 열면 아침노트를 볼 수 있어요.':'설치 후 에디핀을 열면 무료 구독을 신청할 수 있어요.';
+    }
     if(home.dataset.kakao==='yes'){
       root.querySelector('.invite p').textContent='설치 창이 열리지 않으면 휴대폰 브라우저에서 이어서 설치해 주세요.';
     }
     join.querySelector('svg').innerHTML='<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(home.dataset.launch){
+      const phase=home.dataset.launch,waiting=phase==='checking';
+      join.disabled=waiting;
+      join.lastChild.textContent=waiting?'설치 확인 중…':'에디핀 열기';
+      root.querySelector('.invite h2').textContent=phase==='ready'?'홈 화면에 설치 완료':waiting?'에디핀 설치 중':'설치를 요청했습니다';
+      root.querySelector('.invite p').textContent=waiting?'설치가 완료되었는지 확인하고 있어요.':phase==='ready'?'바로 열리지 않으면 홈 화면의 에디핀 아이콘을 눌러 주세요.':'휴대폰에서 설치가 끝나면 아래 버튼을 눌러 주세요.';
+      join.querySelector('svg').innerHTML='<path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13h14v-6" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
   }else join.lastChild.textContent=subscribed()?(home&&!home.hidden?'홈 화면에 추가하기':(rest?'휴일 안내 보기':'오늘의 아침노트 열기')):'무료 구독하고 알림 받기';
   if(!screen.isConnected)document.body.prepend(screen);
   document.documentElement.classList.add('edipin-intro-visible');
@@ -140,8 +152,9 @@ join.onclick=()=>{
   if(target){target.focus({preventScroll:true});target.click();}
 };
 window.addEventListener('hashchange',()=>{if(!needsIcon)dismiss();});
+home?.addEventListener('edipinlaunch',present);
 window.addEventListener('appinstalled',()=>{
-  if(!needsIcon)return;
+  if(!needsIcon||home.dataset.launch)return;
   join.lastChild.textContent='에디핀 아이콘으로 여는 방법';
   root.querySelector('.invite h2').textContent='홈 화면에 추가했습니다';
   root.querySelector('.invite p').textContent='홈 화면의 에디핀 아이콘을 눌러 주세요.';

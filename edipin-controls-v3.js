@@ -86,7 +86,7 @@ function closeDialog(){
 function display(next,heading,description){
   mode=next;reset();
   el('homeManage')?.remove();
-  guide.hidden=true;
+  guide.hidden=true;launch.hidden=true;
   done.textContent='확인';done.onclick=closeDialog;
   title.textContent=heading;detail.textContent=description;
   panel.hidden=el('applyActions').hidden=next!=='apply';
@@ -145,12 +145,14 @@ style.textContent=`
 #homeGuide #copyHome{background:transparent;color:var(--tt);border:1px solid #83b8b1}
 #homeGuide #manualHome{width:100%;font:14px sans-serif;padding:10px 6px;margin:8px 0 0;background:white;color:#143c48;border:1px solid #83b8b1;border-radius:6px}
 #homeGuide a{color:var(--tt)}
+#pushDialog #doneActions:has(#openEdipin:not([hidden])) #donePush{background:transparent;color:var(--tt);border-color:var(--line);flex-grow:1}
+#pushDialog #openEdipin{flex-grow:3}
 #homeGuide summary{margin-top:9px;color:var(--tt);font-size:14px}
 `;
 document.head.appendChild(style);
 const guide=document.createElement('div');
 guide.id='homeGuide';guide.hidden=true;
-guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/icon-192.png?v=edipin1" alt=""><b>홈 화면에 추가<small>에디핀의 아침노트</small></b></div>
+guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/icon-192.png?v=edipin1" alt=""><b><span id="homeHeading">홈 화면에 추가</span><small>에디핀의 아침노트</small></b></div>
 <button type="button" class="primary" id="installApp" hidden>홈 화면에 추가하기</button>
 <button type="button" id="copyHome" hidden>설치 주소 복사</button>
 <input type="text" readonly hidden id="manualHome" aria-label="설치 주소">
@@ -172,14 +174,104 @@ copyHome.onclick=async()=>{
 manualHome.onclick=()=>manualHome.select();
 const samsung=/SamsungBrowser/i.test(ua);
 const android=/Android/i.test(ua);
+// Display mode, not the URL or an install signal, controls access to the mobile note.
+const canLaunch=android && needsIcon && !embedded;
+const returning=canLaunch && new URLSearchParams(location.search).get('edipin')==='open';
+const launch=document.createElement('button');
+launch.type='button';launch.id='openEdipin';launch.className='primary';
+launch.textContent='에디핀 열기';launch.hidden=true;
+done.after(launch);
+let phase='', probeTimer=0, probeId=0, until=0;
+const confirmedText='홈 화면에 설치 완료';
+const iconHelp='바로 열리지 않으면 홈 화면의 에디핀 아이콘을 눌러 주세요.';
+function renderLaunch(){
+  if(!phase||!dialog.open||mode!=='done'||guide.hidden)return;
+  const waiting=phase==='checking';
+  title.textContent=phase==='ready'?confirmedText:waiting?'에디핀 설치 중':'설치를 요청했습니다';
+  detail.textContent=waiting?'설치가 완료되었는지 확인하고 있어요.':phase==='ready'?'에디핀을 열고 아침노트를 시작하세요.':'휴대폰에서 설치가 끝나면 아래 버튼을 눌러 주세요.';
+  action.hidden=steps.hidden=copyHome.hidden=manualHome.hidden=true;
+  el('homeHeading').textContent=waiting?'설치 확인 중':'에디핀';
+  show(status,waiting?'':iconHelp);
+  done.textContent='닫기';
+  launch.hidden=waiting;
+  if(!waiting)launch.focus({preventScroll:true});
+}
+function setPhase(next){
+  phase=next;
+  homeLink.dataset.launch=next;
+  homeLink.disabled=next==='checking';
+  homeLink.dispatchEvent(new Event('edipinlaunch'));
+  renderLaunch();
+}
+function stopProbe(){
+  ++probeId;clearTimeout(probeTimer);
+}
+function checkApp(){
+  if(!canLaunch||installed||document.hidden||typeof navigator.getInstalledRelatedApps!=='function')return;
+  stopProbe();
+  const id=probeId;
+  const retry=()=>{
+    if(id!==probeId||installed||!until)return;
+    if(Date.now()>=until){until=0;return;}
+    probeTimer=setTimeout(checkApp,1300);
+  };
+  const timer=setTimeout(()=>{if(id===probeId){retry();++probeId;}},2500);
+  Promise.resolve().then(()=>navigator.getInstalledRelatedApps()).then(apps=>{
+    if(id!==probeId)return;
+    const manifest=location.origin+'/manifest.json';
+    if(!apps.some(a=>a.platform==='webapp' && (a.url===manifest||a.url==='/manifest.json')))return retry();
+    stopProbe();clearTimeout(waitingTimer);until=0;installed=true;offer=null;homeLink.hidden=true;
+    setPhase('ready');
+  }).catch(retry).finally(()=>clearTimeout(timer));
+}
+let waitingTimer=0;
+function installAccepted(){
+  // Chrome can fire appinstalled before the WebAPK has finished installing.
+  if(installed||phase)return;
+  offer=null;
+  until=Date.now()+45000;
+  setPhase('checking');
+  waitingTimer=setTimeout(()=>{if(phase==='checking')setPhase('requested');},6500);
+  checkApp();
+}
+function launchApp(){
+  if(!canLaunch||!(phase==='ready'||phase==='requested'))return;
+  const fallback=location.origin+'/?edipin=open';
+  // The OS chooses the installed handler. Never request notification permission here.
+  if(!dialog.open)openHome();
+  if(mode==='done')show(status,iconHelp);
+  try{
+    location.href='intent://'+location.host+'/?edipin=open#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;S.browser_fallback_url='+encodeURIComponent(fallback)+';end';
+  }catch{if(mode==='done')show(status,iconHelp);}
+}
+launch.onclick=launchApp;
+if(canLaunch){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopProbe();else checkApp();});
+  window.addEventListener('pagehide',stopProbe);
+  window.addEventListener('pageshow',e=>{if(e.persisted)checkApp();});
+  checkApp();
+}
+if(android&&new URLSearchParams(location.search).get('edipin')==='open'){
+  try{
+    const url=new URL(location.href);url.searchParams.delete('edipin');
+    history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+  }catch{}
+  if(returning)queueMicrotask(()=>{
+    if(!dialog.open){
+      display('done','브라우저에서 열렸습니다','설치가 끝났다면 홈 화면의 에디핀 아이콘을 눌러 주세요. 아이콘이 없다면 설치 상태를 확인해 주세요.');
+      done.textContent='닫기';
+    }
+  });
+}
 const directions=embedded?
   [kakao&&android?'카카오톡 화면 <b>오른쪽 아래 ⋮</b>를 눌러 <b>다른 브라우저로 열기</b>를 선택하세요.':'화면 메뉴에서 <b>다른 브라우저로 열기</b>를 선택하세요.',ios?'Safari에서 <b>공유 → 홈 화면에 추가</b>를 누르세요.':'Chrome이나 삼성 인터넷에서 <b>홈 화면에 추가</b>를 누르세요.']:
  ios?['Safari에서 <b>공유</b>를 누르세요.','<b>홈 화면에 추가</b>를 선택하고, ‘웹 앱으로 열기’가 보이면 켠 뒤 <b>추가</b>를 누르세요.','홈 화면의 <b>에디핀</b> 아이콘으로 열어 알림을 신청해 주세요.']:
- samsung?['삼성 인터넷의 <b>☰ 메뉴</b>를 누르세요.','<b>현재 페이지 추가 → 홈 화면</b>에서 추가하거나 <b>앱 설치</b>를 선택하세요.','홈 화면의 <b>에디핀</b> 아이콘을 열어 주세요.']:
- android?['Chrome 오른쪽 위의 <b>⋮ 메뉴</b>를 누르세요.','<b>홈 화면에 추가</b> 또는 <b>설치 및 바로가기 만들기</b>를 선택하세요.','<b>설치</b>를 누르세요. 설치 후 홈 화면의 <b>에디핀</b> 아이콘을 열어 주세요.']:
+ samsung?['삼성 인터넷의 <b>☰ 메뉴</b>를 누르세요.','<b>현재 페이지 추가 → 홈 화면</b>에서 추가하거나 <b>앱 설치</b>를 선택하세요.','설치 후 <b>에디핀 열기</b>를 누르세요. 버튼이 보이지 않으면 홈 화면의 에디핀 아이콘을 눌러 주세요.']:
+ android?['Chrome 오른쪽 위의 <b>⋮ 메뉴</b>를 누르세요.','<b>홈 화면에 추가</b> 또는 <b>설치 및 바로가기 만들기</b>를 선택하세요.','<b>설치</b>를 누르세요. 설치 후 <b>에디핀 열기</b>를 누르세요. 버튼이 보이지 않으면 홈 화면의 에디핀 아이콘을 눌러 주세요.']:
  ['컴퓨터에서는 주소창의 <b>설치</b> 아이콘이나 브라우저 메뉴에서 <b>앱 설치</b>를 선택하세요.','휴대폰에는 휴대폰에서 이 페이지를 열고 브라우저 메뉴의 <b>홈 화면에 추가</b>를 선택하세요.'];
 steps.querySelector('ol').innerHTML=directions.map(s=>'<li>'+s+'</li>').join('');
 function refreshAction(){
+  if(phase){renderLaunch();return;}
   action.hidden=installed||(!kakao&&!offer);
   action.disabled=asking;
   action.textContent=kakao&&!offer?'브라우저로 다시 열기':'홈 화면에 추가하기';
@@ -199,6 +291,7 @@ function showGuide(expanded){
   show(status,expanded||ios||embedded?'':'구독을 마친 뒤에도 추가할 수 있어요.');
 }
 function installedNow(){
+  if(canLaunch){installAccepted();return;}
   installed=true;offer=null;homeLink.hidden=true;
   if(!guide.hidden){
     if(needsIcon){
@@ -211,6 +304,12 @@ function installedNow(){
 }
 function keepOffer(event){
   if(installed||ios||typeof event.prompt!=='function')return;
+  if(phase){
+    clearTimeout(waitingTimer);stopProbe();until=0;
+    steps.hidden=false;launch.hidden=true;
+    el('homeHeading').textContent='홈 화면에 추가';
+    setPhase('');
+  }
   event.preventDefault();offer=event;refreshAction();
 }
 window.addEventListener('beforeinstallprompt',keepOffer);
@@ -221,7 +320,7 @@ if(window.edipinEarlyOffer){
 }
 window.addEventListener('appinstalled',installedNow);
 action.onclick=async()=>{
-  if(asking||installed)return;
+  if(asking||installed||phase)return;
   if(kakao&&!offer){launchBrowser();return;}
   const ev=offer;
   offer=null;asking=true;refreshAction();
@@ -230,6 +329,7 @@ action.onclick=async()=>{
     const result=await ev.prompt()||await ev.userChoice;
     if(installed)return;
     if(result?.outcome==='accepted'){
+      if(canLaunch){installAccepted();return;}
       show(status,'설치를 요청했습니다. 설치가 끝나면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
       steps.open=false;
     }else{
@@ -246,13 +346,17 @@ action.onclick=async()=>{
 };
 function openHome(){
   if(busy||dialog.open)return;
+  if(phase){
+    display('done','에디핀','');
+    guide.hidden=false;renderLaunch();return;
+  }
   if(installed){
     if(needsIcon)notice('홈 화면에서 에디핀 아이콘을 눌러 열어 주세요.');
     return;
   }
   display('done',embedded?(kakao?'브라우저가 열리지 않았나요?':'브라우저에서 열어 주세요'):needsIcon?'먼저 홈 화면에 추가해 주세요':'에디핀을 홈 화면에 추가하세요',
     embedded?'설치 주소를 복사해 '+inAppHelp+'에서 열거나 아래 메뉴를 이용해 주세요.':
-    needsIcon?'홈 화면의 에디핀 아이콘을 열면 구독을 신청할 수 있어요.':
+    canLaunch?'설치 후 에디핀을 열면 무료 구독을 신청할 수 있어요.':needsIcon?'홈 화면의 에디핀 아이콘을 열면 구독을 신청할 수 있어요.':
     '아이콘을 누르면 최신 아침노트가 바로 열립니다.');
   showGuide(true);
   if(needsIcon&&offer)refreshAction();
@@ -293,6 +397,7 @@ function launchBrowser(){
   catch{help()}
 }
 homeLink.onclick=()=>{
+  if(phase){launchApp();return;}
   if(needsIcon&&kakao&&!installed&&!offer){launchBrowser();return}
   openHome();
   if(needsIcon&&offer&&dialog.open&&!guide.hidden&&!asking)action.click();
@@ -303,7 +408,7 @@ if(wantsHome)queueMicrotask(()=>{
     const url=new URL(location.href);url.searchParams.delete('install');
     history.replaceState(null,'',url.pathname+url.search);
   }catch{}
-  if(!installed)openHome();
+  if(!installed||phase)openHome();
 });
 const guidance='알림을 신청하거나 해지하려면 '+(ios?'사파리에서 추가한 홈 화면 아이콘':'신청에 사용할 브라우저')+'으로 열어 주세요.';
 if(embedded||ios&&!installed){

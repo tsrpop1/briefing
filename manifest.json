@@ -1,7 +1,11 @@
 {
   "name": "에디핀의 아침노트",
   "short_name": "에디핀",
+  "id": "/",
   "start_url": "/",
+  "related_applications": [
+    { "platform": "webapp", "url": "/manifest.json" }
+  ],
   "scope": "/",
   "display": "standalone",
   "background_color": "#f8f9f7",
