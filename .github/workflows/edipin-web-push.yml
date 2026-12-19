@@ -115,11 +115,20 @@ jobs:
 
 
           def message(day, headline, send_at):
-              body = f"원장님, 좋은 아침입니다.\n{headline}\n오늘의 의료계 핵심 소식을 확인하세요."
+              # No legacy broadcast. Only an explicit consent date recorded by the web form qualifies.
+              # 730 days at most, counted by Seoul date. Fail closed on missing or withdrawn tags.
+              first = dt.datetime.combine(day - dt.timedelta(days=729), dt.time(), SEOUL)
+              tag = "edipin_web_ad_v1"
+              eligible = [{"field": "tag", "key": tag, "relation": ">", "value": str(int(first.timestamp()) - 1)},
+                          {"field": "tag", "key": tag, "relation": "<", "value": str(int(send_at.timestamp()))}]
+              landing = f"{SITE}/archive/{day}.html"
+              label = "(광고) 에이치메디톡 02-597-7582"
+              body = f"{TITLE} · {headline}\n무료 수신거부: 알림 열기 → 알림 해지"
               return dict(app_id=APP, name=f"EDIPIN-{day}", target_channel="push",
-                          included_segments=["Total Users"], isAnyWeb=True,
-                          headings={"en": TITLE, "ko": TITLE}, contents={"en": body, "ko": body},
-                          web_url=f"{SITE}/archive/{day}.html", chrome_web_icon=SITE + "/icon-192.png",
+                          filters=eligible, isAnyWeb=True,
+                          headings={"en": label, "ko": label}, contents={"en": body, "ko": body},
+                          web_url=landing, web_buttons=[{"id": "manage", "text": "무료 수신거부", "url": landing + "#push"}],
+                          chrome_web_icon=SITE + "/icon-192.png",
                           send_after=send_at.astimezone(dt.timezone.utc).isoformat(), ttl=14400,
                           idempotency_key=str(uuid.uuid5(uuid.UUID(APP), f"morning-note:{day}")))
 
@@ -166,7 +175,7 @@ jobs:
                   return
               headline, files = edition_data
               payload = message(day, headline, delivery)
-              print(json.dumps([TITLE, payload["contents"]["ko"], payload["web_url"]], ensure_ascii=False))
+              print(json.dumps([payload["headings"]["ko"], payload["contents"]["ko"], payload["web_url"]], ensure_ascii=False))
               if os.getenv("PUSH_MODE") != "live" or not (start <= clock < cutoff):
                   print("Preview only.")
                   return

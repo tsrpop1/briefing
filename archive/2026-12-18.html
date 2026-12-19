@@ -7,13 +7,8 @@
 <meta name="description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑 · 에이치메디톡">
 <meta property="og:title" content="오늘의 H메디톡 – 에디핀의 아침노트">
 <meta property="og:description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑">
-<meta property="og:url" content="https://briefing.hmedit.com/">
 <meta property="og:type" content="website">
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-window.OneSignalDeferred=window.OneSignalDeferred||[];
-OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"56bc7003-098f-4cc8-bd9c-2ea3afdd8e53",safari_web_id:"web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b",notifyButton:{enable:false}});});
-</script>
+
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=edipin1">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#102438">
@@ -110,61 +105,64 @@ a{color:inherit}
 </script>
 
 <style>
-.push{padding-top:14px;padding-bottom:14px;background:var(--card);border-bottom:1px solid var(--line)}
-.pb{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pb .t{font-size:14.5px;font-weight:700}
-.pb .t small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
-.pb button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:9px;background:var(--teal);color:#fff;font:700 14px Pretendard,sans-serif;cursor:pointer}
-.pb button[disabled]{background:var(--line);color:var(--sub);cursor:default}
-#pushHelp{margin:10px 0 0;font-size:13.5px;color:var(--sub);line-height:1.6}
+.push{padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.push [hidden]{display:none!important}
+.push .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.push button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14px;line-height:1.4;font-weight:700;min-height:44px;border:1px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.push button:hover{border-color:var(--tt)}
+.push svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px;flex-shrink:0}
+.push .primary{background:var(--teal);color:white;border-color:transparent}
+#pushBtn{margin-left:auto}
+.push button:disabled{opacity:.6;cursor:wait}
+.push :focus-visible{outline:3px solid var(--tt);outline-offset:3px}
+.push p,.push .info{font-size:13.5px;color:var(--sub);line-height:1.62;margin:9px 0 0;overflow-wrap:anywhere}
+.push .info{background:var(--bg);padding:14px 16px;border-radius:10px}
+.push .info b{color:var(--ink)}
+.push .info a{color:var(--tt);text-decoration:underline}
+.push .info p{margin:5px 0}
+#enrol{margin-top:15px;border-top:1px solid var(--line);padding-top:17px}
+#enrol h2{font-size:18px}
+#enrol label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+#enrol input{width:19px;height:19px;flex:none;accent-color:var(--teal);margin:0}
+#enrol .tools{margin-top:10px}
+#manualLink{width:100%;box-sizing:border-box;padding:10px;font:inherit;font-size:14px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#pushHelp,#shareHelp{color:var(--tt)}
+#pushRenew,#stopExisting{color:var(--tt);border:0;text-decoration:underline;padding:0}
+@media(max-width:420px){.push .tools{gap:5px}.push button{font-size:13px;padding:7px 9px;gap:4px}.push svg{width:15px;height:15px}}
+@media(max-width:355px){.push button{font-size:12.5px;padding:7px 8px}.push .secondary svg{display:none}}
 </style>
-<section class="band push" id="push">
+<section class="band push" id="push" data-app="56bc7003-098f-4cc8-bd9c-2ea3afdd8e53" data-safari="web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b" aria-label="공유와 알림">
  <div class="in">
-  <div class="pb"><div class="t">매일 아침 새 브리핑 알림<small>휴대폰으로 도착 알림을 받아 보세요</small></div><button type="button" id="pushBtn">알림 받기</button></div>
-  <p id="pushHelp" hidden></p>
+  <div class="tools">
+   <button id="shareIssue" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>이 호 공유</button>
+   <button id="copyIssue" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>링크 복사</button>
+   <button id="pushBtn" class="primary" type="button" aria-controls="enrol" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span id="pushLabel">알림 신청</span></button>
+  </div>
+  <p role="status" id="shareHelp" hidden></p>
+  <input id="manualLink" aria-label="이 호의 링크" readonly hidden>
+  <p id="pushInfo" hidden></p>
+  <button type="button" id="pushRenew" hidden>동의 갱신</button>
+  <button type="button" id="stopExisting" hidden>기존 알림 해지</button>
+  <div id="enrol" hidden>
+   <h2 tabindex="-1" id="pushTitle">매일 오전 8시 10분, 에디핀의 아침노트</h2>
+   <p>에이치메디톡이 이 브라우저로 의료계 소식과 컨설팅 안내를 보냅니다. 신청하지 않아도 모든 기사를 읽고 공유할 수 있습니다.</p>
+   <div class="info">
+    <b>웹 푸시 신청 안내</b>
+    <p>발송 및 수신 설정 관리를 위해 브라우저·기기 정보, 푸시 구독 식별자와 토큰, IP 주소와 추정 지역, 접속·알림 이용 기록, 동의·해지 시각을 처리합니다.</p>
+    <p>신청 시와 서비스 이용 중 위 정보를 암호화된 통신으로 OneSignal, Inc.에 전송합니다. 네덜란드에 보관하며 미국 등에서 접근할 수 있습니다. 문의는 privacy@onesignal.com으로 하실 수 있습니다.</p>
+    <p>알림은 해지 또는 동의일로부터 730일이 되면 중단합니다. 해지해도 기록이 즉시 삭제되지는 않습니다. OneSignal 무료 서비스는 18개월간 활동이 없는 구독을 삭제합니다. 이 브라우저에는 최근 신청·해지 내역을 저장합니다.</p>
+    <p>동의를 거부하면 알림만 신청할 수 없습니다. 언제든 상단 ‘알림 해지’로 무료로 철회할 수 있습니다. <a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener noreferrer">OneSignal 개인정보 처리방침</a></p>
+   </div>
+   <label><input id="agreeData" type="checkbox" autocomplete="off">개인정보 수집·이용에 동의합니다.</label>
+   <label><input id="agreeTransfer" type="checkbox" autocomplete="off">위 개인정보의 국외 이전에 동의합니다.</label>
+   <label><input id="agreeAd" type="checkbox" autocomplete="off"><strong>에이치메디톡 광고성 정보 수신에 동의합니다. (웹 푸시)</strong></label>
+   <div class="tools"><button id="confirmPush" type="button" class="primary">동의하고 알림 받기</button><button id="closePush" type="button">취소</button></div>
+  </div>
+  <p id="pushHelp" role="status" hidden></p>
+  <noscript>공유와 웹 푸시 설정을 이용하려면 자바스크립트를 허용해 주세요.</noscript>
  </div>
 </section>
-<script>
-(function(){
- var btn=document.getElementById('pushBtn'),help=document.getElementById('pushHelp');
- var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- function say(t){help.textContent=t;help.hidden=!t;}
- if(/KAKAOTALK/i.test(navigator.userAgent)){
-  btn.textContent='브라우저로 열기';
-  say('카카오톡 안에서는 알림을 켤 수 없습니다. 버튼을 눌러 '+(ios?'사파리':'인터넷(크롬·삼성 인터넷)')+'로 연 뒤 다시 "알림 받기"를 눌러 주세요.');
-  btn.onclick=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);};
-  return;
- }
- if(/NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent)){
-  btn.hidden=true;say('앱 안 브라우저에서는 알림을 켤 수 없습니다. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"를 눌러 주세요.');return;
- }
- if(ios&&!standalone){
-  btn.textContent='방법 보기';
-  btn.onclick=function(){say('아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다. 사파리 아래쪽 공유 버튼(□↑) → "홈 화면에 추가"를 누른 뒤, 홈 화면의 "에디핀" 아이콘으로 열어 이 버튼을 다시 눌러 주세요.');};
-  return;
- }
- if(!('Notification' in window)){btn.hidden=true;say('이 화면에서는 알림을 켤 수 없습니다. 크롬·삼성 인터넷(아이폰은 사파리)으로 열어 주세요.');return;}
- window.OneSignalDeferred=window.OneSignalDeferred||[];
- OneSignalDeferred.push(function(OneSignal){
-  function update(){
-   var on=OneSignal.User.PushSubscription.optedIn;
-   if(on){btn.textContent='알림 받는 중 ✓';btn.disabled=true;say('');}
-   else if(Notification.permission==='denied'){btn.textContent='알림 받기';btn.disabled=false;say('알림이 차단되어 있습니다. 브라우저 설정 → 사이트 설정 → 알림에서 briefing.hmedit.com을 허용해 주세요.');}
-   else{btn.textContent='알림 받기';btn.disabled=false;}
-  }
-  update();
-  OneSignal.User.PushSubscription.addEventListener('change',update);
-  btn.onclick=async function(){
-   try{
-    if(Notification.permission!=='granted'){await OneSignal.Notifications.requestPermission();}
-    if(Notification.permission==='granted'&&!OneSignal.User.PushSubscription.optedIn){await OneSignal.User.PushSubscription.optIn();}
-   }catch(e){}
-   update();
-  };
- });
-})();
-</script>
+<script src="/edipin-controls-v1.js" defer></script>
 
 
 <style>
