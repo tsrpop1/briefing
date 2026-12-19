@@ -171,11 +171,19 @@ html:has(#shareDialog[open]){overflow:hidden}
 #manualLink{width:100%;box-sizing:border-box;padding:10px;font:inherit;font-size:14px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 @media(max-width:420px){.push .tools{gap:5px}.push button{font-size:13px;padding:7px 9px;gap:4px}.push svg{width:15px;height:15px}}
 @media(max-width:355px){.push button{font-size:12.5px;padding:7px 8px}.push .secondary svg{display:none}}
+@media(max-width:520px){
+ .push .in>.tools{gap:5px}
+ .push .in>.tools button{padding-inline:8px;letter-spacing:-.03em}
+ #copyIssue svg{display:none}
+}
+@media(max-width:430px){#pushBtn svg{display:none}}
+@media(max-width:379px){#shareIssue svg{display:none}.push .in>.tools button{padding-inline:6px}}
+@media(max-width:345px){.push .in>.tools{gap:4px}.push .in>.tools button{font-size:12px;padding-inline:4px}}
 </style>
 <section class="band push" id="push" data-app="56bc7003-098f-4cc8-bd9c-2ea3afdd8e53" data-safari="web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b" aria-label="공유와 알림">
  <div class="in">
   <div class="tools">
-   <button id="shareIssue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>공유하기</button>
+   <button id="shareIssue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>동료 원장님께 추천</button>
    <button id="copyIssue" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>링크 복사</button>
    <button id="pushBtn" class="primary" type="button" aria-controls="pushDialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span id="pushLabel">알림 신청</span></button>
    <button type="button" id="pushRenew" aria-haspopup="dialog" hidden>동의 갱신</button>
