@@ -189,6 +189,7 @@ function panel(title,body,back){
 function leave(){if(document.referrer.startsWith(location.origin+'/')&&history.length>1)history.back();else location.assign('/')}
 const dial=`<a class="outline dial" href="tel:01035826764" aria-label="전화로 바로 상담하기 010-3582-6764"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-2.5 2a14 14 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-2.3 2C10.1 21.2 2.8 13.9 2 5.3 2 4 3 3 4 3Z"/></svg><span>전화로 바로 상담하기<small>010-3582-6764</small></span></a>`;
 function choose(){
+ if(window.history?.state?.screen==='consultGuide')history.replaceState(null,'');
  panel(originPage==='intro'?'첫 화면으로':'아침노트로',`<div class="picker"><span class="staff"><img src="/edipin-guide.webp" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="kicker">영양수액 · 실손보험 통합 컨설팅</div><h1>원장님은 지금<br>어느 단계에 계신가요?</h1><p class="lead">상황에 맞는 안내를 보여드릴게요.</p></div>
  <div class="options"><button class="pick" id="open">${icon('M5 28V5h22v23M2 28h28M13 28v-7h6v7M16 9v7M12.5 12.5h7')}<span><strong>개원의</strong><small>우리 병원의 수액 진료와 실손보험 안내를 점검하고 싶어요.</small></span></button>
  <button class="pick" id="plan">${icon('M7 5h18q3 0 3 3v17q0 3-3 3H7q-3 0-3-3V8q0-3 3-3M10 3v5m12-5v5M4 12h24m-17 8 3.5 3.5 7-7')}<span><strong>개원 예정의</strong><small>개원 전에 수액 구성과 전자차트, 직원 상담 교육을 준비하고 싶어요.</small></span></button><p class="fine">상담 신청 없이도 안내를 모두 볼 수 있어요.</p>${dial}</div>`,leave);
@@ -326,13 +327,53 @@ function guide(key,restore=false){
  <p class="fine">병원 안내물 디자인 예시입니다. 실제 치료는 환자 상태와 의료진의 판단에 따라 달라지며, 특정 효과나 보험금 지급을 보장하지 않습니다.</p></details>
  <details><summary>컨설팅은 어떻게 진행되나요?</summary><p><b>첫 상담</b><br>${isOpen?'현재 쓰는 수액 구성과 서류, 반복되는 환자 문의를 듣습니다.':'예정 진료과와 개원 일정, 전자차트 도입 계획을 듣습니다.'}</p><p><b>병원별 설계와 적용</b><br>원장님과 검토한 수액 구성을 전자차트에 설정하고, 직원에게 환자 상담 방법과 진료서류 발급 절차를 교육합니다.</p><p><b>운영 점검과 사후관리</b><br>약관이나 고시가 바뀌면 안내 기준을 검토합니다. 보험사의 추가 서류 요청이나 환자 민원에 대응할 때도 함께합니다.</p></details>
  <details><summary>진료과별 영양수액 월 매출 사례 6건</summary><table><thead><tr><th scope="col">진료과</th><th scope="col">월 매출</th></tr></thead><tbody>${[['내과','4,200'],['가정의학과','4,000'],['365의원(응급의학)','7,000'],['이비인후과','2,500'],['피부과','2,200'],['통증·정형계열','3,000']].map(([name,n])=>`<tr><td>${name}</td><td>${n}만 원</td></tr>`).join('')}</tbody></table><p class="fine">에이치메디톡 컨설팅을 받은 개별 병·의원의 과거 영양수액 월 매출입니다. 순이익이나 매출 증가액을 뜻하지 않으며, 컨설팅만의 효과나 동일한 성과를 보장하지 않습니다.</p></details></div>
- <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔${isOpen?'':' (개원예정)'}.pdf" download="Hmeditalk 컨설팅 브로셔${isOpen?'':' (개원예정)'}.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><button class="primary" id="apply" type="button">컨설팅 상담 신청</button><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
+ <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔${isOpen?'':'(개원예정)'}.pdf" download="Hmeditalk 컨설팅 브로셔${isOpen?'':'(개원예정)'}.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><button class="primary" id="apply" type="button">컨설팅 상담 신청</button><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
  box.querySelectorAll('.paper').forEach(button=>button.onclick=()=>viewSheet(button));
- $('switch').onclick=()=>guide(isOpen?'plan':'open');
- $('apply').onclick=()=>{position=window.scrollY;application()};
- $('manual').onclick=()=>{position=window.scrollY;application(true)};
+ $('switch').onclick=()=>{
+  if(window.history?.state?.screen==='consultGuide')history.replaceState(null,'');
+  guide(isOpen?'plan':'open');
+ };
+ $('apply').onclick=()=>openRequest();
+ $('manual').onclick=()=>openRequest(true);
  if(restore)window.scrollTo(0,position);
 }
+// Only the guide layout is retained in history. Form data stays off the URL and history.
+function openRequest(manual=false){
+ position=window.scrollY;
+ const id=manual?'manual':'apply';
+ const prior={screen:'consultGuide',key:role,y:position,id,
+  offset:$(id).getBoundingClientRect().top,
+  sections:Array.from(box.querySelectorAll('details'),el=>el.open)};
+ try{
+  history.replaceState(prior,'');
+  history.pushState({screen:'consultRequest',key:role,manual},'');
+  history.scrollRestoration='manual';
+ }catch{}
+ application(manual);
+}
+function backToGuide(){
+ if(history.state?.screen==='consultRequest')history.back();
+ else guide(role,true);
+}
+function restoreConsult(s){
+ if(!s||!['open','plan'].includes(s.key))return false;
+ if(s.screen==='consultRequest'){
+  role=s.key;application(s.manual===true);return true;
+ }
+ if(s.screen!=='consultGuide')return false;
+ position=s.y;
+ guide(s.key,true);
+ box.querySelectorAll('details').forEach((d,i)=>{d.open=!!s.sections[i]});
+ const anchor=$(s.id);
+ const align=()=>{
+  if(!anchor?.isConnected)return;
+  const y=window.scrollY+anchor.getBoundingClientRect().top-s.offset;
+  window.scrollTo(0,Math.max(0,y));
+ };
+ align();requestAnimationFrame(align);
+ return true;
+}
+window.addEventListener('popstate',e=>restoreConsult(e.state));
 function application(manual=false){
  let current=false;
  panel('안내로 돌아가기',`<div class="pad"><div class="kicker">에이치메디톡</div><h1>컨설팅 상담 신청</h1><p class="lead">병원명을 입력하거나 ‘개원예정의’를 선택해 주세요.</p>
@@ -349,7 +390,7 @@ function application(manual=false){
  <label class="consent"><input type="checkbox" required id="agree">[필수] 상담을 위한 개인정보 수집·이용 동의</label>
  <p id="err" class="error" role="alert" hidden></p>
  <button class="primary" type="submit">${manual?'신청 내용 확인하기':'상담 신청 제출하기'}</button></form>
- ${manual?'':'<p class="requestNote">제출 후 Google 설문지에서 접수 결과를 확인해 주세요.</p>'}${dial}</div>`,()=>guide(role,true));
+ ${manual?'':'<p class="requestNote">제출 후 Google 설문지에서 접수 결과를 확인해 주세요.</p>'}${dial}</div>`,backToGuide);
  const operating=$('operating'),planning=$('planning'),field=$('clinic');
  let savedClinic='';
  function updateChoice(){
@@ -417,7 +458,7 @@ function application(manual=false){
  };
 }
 window.addEventListener('pagehide',()=>{box.replaceChildren()});
-window.addEventListener('pageshow',e=>{if(e.persisted)choose()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!restoreConsult(history.state))startGuide()});
 function startGuide(){
  const params=new URLSearchParams(location.search);
  if(params.has('apply')){application();$('hmBack').onclick=choose;return}
@@ -468,5 +509,5 @@ function startGuide(){
  section.querySelector('summary').focus({preventScroll:true});
  section.scrollIntoView({block:'start'});
 }
-startGuide();
+if(!restoreConsult(window.history?.state))startGuide();
 </script></body></html>
