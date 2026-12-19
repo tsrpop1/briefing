@@ -1,0 +1,66 @@
+/* One-time introduction. The existing consent dialog owns all push state. */
+(()=>{
+'use strict';
+const start=document.getElementById('pushBtn');
+const key='edipin.introduction.v1';
+const query=new URLSearchParams(location.search);
+const consent='edipin.web.consent.v1';
+if(location.hash||!start||typeof start.onclick!=='function'||document.getElementById('pushDialog')?.open)return;
+let returning=start.hidden;
+try{const d=JSON.parse(localStorage.getItem(consent)||'null');returning=returning||!!d?.on||localStorage.getItem(key)==='seen';}catch{}
+if(!query.has('welcome')&&(returning||window.Notification?.permission==='granted'))return;
+const screen=document.createElement('div');
+screen.id='edipin-introduction';
+const root=screen.attachShadow({mode:'open'});
+root.innerHTML=`<style>
+*{box-sizing:border-box}.wrap{background:#eaf0ed;color:#132f38;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.032em;margin:0;word-break:keep-all;--green:#00776d;--muted:#50636a;--line:#dce6e1}
+[hidden]{display:none!important}button,a,select{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}button,select{background:transparent;border:none}button{min-height:44px;font-weight:650;padding:7px 11px}a{text-underline-offset:4px}button:hover,a:hover{filter:brightness(.92)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e7992c;outline-offset:2px}h1,h2,p{margin:0}h1,h2{line-height:1.32;letter-spacing:-.045em}h1{font-size:clamp(30px,8vw,38px);font-weight:850}h2{font-size:21px}b,strong{font-weight:750}.wrap{max-width:456px;margin:0 auto;padding:0 8px 25px}.preview{font-size:13px;color:#475e60;display:flex;align-items:center;gap:6px;padding:7px 3px}.preview b{margin-right:auto}.preview select{min-height:36px;max-width:42%;color:#124a48;font-weight:700}.preview button{padding:4px 5px;font-size:13px}.book{border-radius:25px;overflow:hidden;box-shadow:0 12px 32px #163a3620;background:white}.brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#136962}.mark{width:18px;height:23px;display:inline-block;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);background:#008578;position:relative;border-radius:4px 4px 0 0}.mark:before,.mark:after{content:"";position:absolute;background:white;inset:8px 4px auto;height:2px}.mark:after{transform:rotate(90deg)}
+.intro{background:radial-gradient(ellipse at 100% 0,#ffe9b3a1,transparent 46%),linear-gradient(#fffdf7,#fcf2e4);padding:24px 25px 0;position:relative}.intro h1{margin:16px 0 4px;font-family:Georgia,"Nanum Myeongjo","Noto Serif CJK KR",serif}.tag{color:#54665f;font-weight:600;font-size:15px}.sun{position:absolute;top:22px;right:24px;width:42px;color:#c1842b}.chat{display:flex;align-items:center;margin:4px -6px 0 -20px;padding-bottom:5px}.chat img{width:45%;max-width:184px;height:auto;mix-blend-mode:multiply;display:block;mask-image:radial-gradient(ellipse 64% 67%,black 63%,transparent 88%)}.bubble{background:#fff;box-shadow:0 5px 18px #61441f0d;border-radius:19px;position:relative;padding:15px 14px 14px;margin-left:0;flex:1;font-size:clamp(14px,3.7vw,16px);line-height:1.56}.bubble:before{content:"";position:absolute;top:43%;left:-10px;clip-path:polygon(100% 0,0 77%,100% 100%);width:13px;height:16px;background:white}.bubble b{display:block;color:var(--green);font-size:1.04em;margin-bottom:5px}
+.inside{padding:21px 25px 16px}.company{color:var(--muted);font-size:14px;line-height:1.7;border-bottom:1px solid var(--line);padding-bottom:17px}.company b{color:#183b42}.invite{text-align:center;padding:18px 0 14px}.invite p{font-size:14px;color:var(--muted);margin-top:5px}.primary,.outline{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:13px;font-size:16px;font-weight:750;min-height:52px;text-decoration:none;padding:11px 10px}.primary{background:var(--green);color:#fff;box-shadow:0 5px 11px #00776d15}.primary svg{width:20px;height:20px}.outline{border:1px solid #ccded9;color:var(--green);margin-top:10px}.sub{display:block;font-size:14px;color:#4a6769;text-decoration:underline;text-decoration-color:#b6c7c7;text-underline-offset:4px;margin:4px auto 0}.caption{font-size:12px;color:#526966;text-align:center;margin:14px 0}.return{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;margin:0 auto;color:#14635f}.return img{width:29px;border-radius:8px}
+.staff{display:inline-block;position:relative;aspect-ratio:1;overflow:hidden;vertical-align:middle}
+.staff img,.chat .staff img,.picker .staff img,.step .staff img,.return .staff img{display:block;width:100%;height:100%;object-fit:contain;max-width:none;mask-image:none;mix-blend-mode:normal;border-radius:0;margin:0!important}
+.chat .staff{width:46%;flex:none;max-width:186px;margin-left:1%}.picker .staff{display:block;margin:0 0 12px -9px;width:114px}.step .staff{width:90px;display:block;margin:0 auto 12px}.return .staff{width:34px}.step .ico,.return .ico{background:#fff9ef;border-radius:20%;box-shadow:0 2px 9px #0b293618}
+.company h2{font-size:19px;margin:0 0 7px;color:#0e3843}.company p{font-size:16px}
+@media(max-width:440px){.company h2{font-size:18px}.chat{margin-top:7px;padding-bottom:9px}.company{padding-bottom:14px}.inside{padding-top:16px}}
+@media(max-width:355px){.company h2{font-size:17px}.company p{font-size:15px}}
+
+.chat .staff{margin-right:-2%}.picker .staff{margin-left:-12px}
+#intro .inside{padding-bottom:24px}.preview{max-width:420px;margin:0 auto;padding-inline:14px}.article #learnMore{margin-bottom:10px}.intro .sun{display:none}#intro .inside .company{padding-bottom:19px}.intro .chat{margin-top:14px;padding-bottom:13px}.intro h1{margin-top:18px}#intro .invite{padding-block:20px 17px}#intro .staff{width:47%} #intro .inside .company h2{font-size:clamp(17px,4.8vw,20px)}#note .article .primary{background:#153245} .book{margin-top:10px}@media(max-width:440px){.book{margin-top:0}} 
+:host{display:block;background:#eaf0ed;color-scheme:light}
+main.wrap{padding:0 8px 12px} .book{margin-top:0}
+@media(min-width:461px){main.wrap{padding:20px 0}.book{box-shadow:0 8px 36px #152d3521}}
+@media(max-width:460px){main.wrap{padding:0}.book{border-radius:0 0 20px 20px}.intro{padding:24px 21px 0}.inside{padding:20px 21px}.bubble{padding:13px}}
+@media(max-width:355px){.intro,.inside{padding-inline:15px}.bubble{padding:12px 10px;font-size:14px}.company p{font-size:15px}}
+#join{min-height:54px}
+</style><main class="wrap"><div class="book"><div id="intro">
+<div class="intro">
+<div class="brand"><span class="mark"></span>에이치메디톡</div>
+
+<h1 id="welcome-name">에디핀의 아침노트</h1>
+<p class="tag">진료 전 1분, 원장님을 위한 의료계 소식</p>
+<div class="chat"><span class="staff"><img src="/edipin-guide.webp" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="bubble"><b>원장님, 반가워요!<br>저는 에디핀이에요.</b>의료정책부터 비급여·실손보험까지, 오늘 진료에 필요한 소식만 골라드릴게요.</div></div>
+</div>
+<div class="inside">
+<div class="company"><h2>영양수액과 실손보험 전문 컨설팅</h2><p><b>에이치메디톡</b>은 약제 허가사항과 실손 약관을 분석해 병원별 수액 구성부터 전자차트 설정, 직원 교육까지 함께합니다.</p></div>
+<div class="invite"><h2>매일 아침, 제가 알려드릴까요?</h2><p>오전 8시 10분에 새 아침노트가 도착해요.</p></div>
+<button class="primary" id="join" type="button" aria-haspopup="dialog"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a6 6 0 0 0-12 0c0 6-2 6-3 8h18c-1-2-3-2-3-8M10 21q2 2 4 0M12 2v2" stroke-linecap="round"/></svg>무료 구독하고 알림 받기</button>
+</div>
+</div></div></main>`;
+const join=root.getElementById('join');
+if(!join)return;
+if(start.hidden)join.textContent='오늘의 아침노트 열기';
+function dismiss(){
+  screen.remove();document.documentElement.classList.remove('edipin-intro-visible');
+  window.scrollTo(0,0);
+}
+join.onclick=()=>{
+  try{localStorage.setItem(key,'seen')}catch{}
+  if(query.has('welcome')){query.delete('welcome');try{history.replaceState(null,'',location.pathname+(query.toString()?'?'+query:''));}catch{}}
+  dismiss();
+  if(!start.hidden){start.focus({preventScroll:true});start.click()}
+};
+window.addEventListener('hashchange',dismiss,{once:true});
+window.addEventListener('storage',event=>{if(screen.isConnected&&((event.key===key&&event.newValue==='seen')||event.key===consent))dismiss()});
+document.body.prepend(screen);
+document.documentElement.classList.add('edipin-intro-visible');
+})();
