@@ -178,7 +178,7 @@ function panel(title,body,back){
 function leave(){if(document.referrer.startsWith(location.origin+'/')&&history.length>1)history.back();else location.assign('/')}
 const requestForms={
  open:'https://docs.google.com/forms/d/e/1FAIpQLSfjqXiXMaVjavi7wvozmAO9gxK6fk_xPCn7WAQc37IOgne1Dg/viewform',
- plan:'https://docs.google.com/forms/d/e/1FAIpQLScDV9d8EIZ7u8D4vpZP6s74ylJ3jpd6ZExmBLI76Iaoqkh01w/viewform'
+ plan:'https://docs.google.com/forms/d/e/1FAIpQLScDV9d8EIZ7u8D4vpZP6s74ylJ3jpd6ZExmBLI76Iaoqkh01w/viewform?usp=pp_url&entry.787932201=%EA%B0%9C%EC%9B%90%EC%98%88%EC%A0%95%EC%9D%98'
 };
 const dial=`<a class="outline dial" href="tel:01035826764" aria-label="전화로 바로 상담하기 010-3582-6764"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-2.5 2a14 14 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-2.3 2C10.1 21.2 2.8 13.9 2 5.3 2 4 3 3 4 3Z"/></svg><span>전화로 바로 상담하기<small>010-3582-6764</small></span></a>`;
 function choose(){
@@ -327,13 +327,13 @@ function guide(key,restore=false){
 }
 function application(){
  const current=role==='open', t=options[role];
- panel('안내로 돌아가기',`<div class="pad"><div class="kicker">${t.name} · ${current?'운영 점검':'개원 준비'}</div><h1>컨설팅 상담 신청</h1><p class="lead">${current?'운영 중인 병원명과 연락처를 남겨 주세요.':'병원명 없이 ‘개원 예정의’로 신청할 수 있어요.'}</p>
+ panel('안내로 돌아가기',`<div class="pad"><div class="kicker">${t.name} · ${current?'운영 점검':'개원 준비'}</div><h1>컨설팅 상담 신청</h1><p class="lead">${current?'운영 중인 병원명과 연락처를 남겨 주세요.':'이름과 전화번호를 입력하세요. 병원명은 ‘개원예정의’로 자동 입력됩니다.'}</p>
  <p class="fine" style="margin-top:14px">입력 후 메일 또는 문자 앱에서 전송합니다. 환자 정보는 입력하지 마세요.</p>
  
  <form id="request" autocomplete="off" novalidate><label class="extra-field" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
  <label class="field">이름<input required id="applicant" maxlength="30" placeholder="성함을 입력해 주세요" autocomplete="off"></label>
  <label class="field">전화번호<input required id="tel" maxlength="15" type="tel" placeholder="010-0000-0000" autocomplete="off"></label>
- ${current?'<label class="field">병원명<input required id="clinic" maxlength="60" placeholder="병원명을 입력해 주세요" autocomplete="off"></label>':''}
+ ${current?'<label class="field">병원명<input required id="clinic" maxlength="60" placeholder="병원명을 입력해 주세요" autocomplete="off"></label>':'<label class="field">병원명<input readonly id="clinic" value="개원예정의" autocomplete="off"></label>'}
  <div class="privacy"><p><b>개인정보 수집·이용 안내</b> · <a href="https://www.hmeditalk.com/shop_info/privacy.htm" target="_blank" rel="noreferrer">처리방침</a></p><p>에이치메디톡은 상담 접수와 회신을 위해 이름, 전화번호, 개원 구분${current?', 병원명':''}을 수집합니다. 상담 목적을 달성한 뒤 지체 없이 파기합니다. 이메일로 보내면 발신 이메일 주소도 함께 전달됩니다.</p><p>동의를 거부하실 수 있습니다. 동의하지 않으면 온라인 상담 신청이 어렵습니다.</p></div>
  <label class="consent"><input type="checkbox" required id="agree">[필수] 상담을 위한 개인정보 수집·이용 동의</label>
  <p id="err" class="error" role="alert" hidden></p>
@@ -345,13 +345,13 @@ function application(){
  $('request').onsubmit=e=>{
   e.preventDefault();clearError();
   const fail=(id,msg)=>{$('err').textContent=msg;$('err').hidden=false;$(id).setAttribute('aria-invalid','true');$(id).setAttribute('aria-describedby','err');$(id).focus()};
-  const name=$('applicant').value.trim(), raw=$('tel').value.trim(),tel=raw.replace(/[ -]/g,''),clinic=current?$('clinic').value.trim():'';
+  const name=$('applicant').value.trim(), raw=$('tel').value.trim(),tel=raw.replace(/[ -]/g,''),clinic=current?$('clinic').value.trim():'개원예정의';
   if(!/^[가-힣a-zA-Z一-龥][가-힣a-zA-Z一-龥 ·.'’-]{0,29}$/.test(name))return fail('applicant','이름을 입력해 주세요.');
   if(!/^(?:010\d{8}|02\d{7,8}|0(?:1[16789]|[3-6][1-5]|70)\d{7,8})$/.test(tel))return fail('tel','전화번호를 확인해 주세요. 숫자와 하이픈만 입력해 주세요');
   if(current&&(!clinic||/^[=+@'-]|[<>]/.test(clinic)))return fail('clinic','운영 중인 병원명을 입력해 주세요.');
   if(!$('agree').checked)return fail('agree','상담을 신청하려면 개인정보 수집·이용에 동의해 주세요.');
   const text=['[에디핀의 아침노트] 컨설팅 상담 신청','개원 구분  '+t.name,'이름  '+name,'연락처  '+tel.replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')];
-  if(current)text.push('병원명  '+clinic);
+  text.push('병원명  '+clinic);
   text.push('상담용 개인정보 수집·이용에 동의합니다.');
   const content=text.join('\r\n');
   const form=$('request');
