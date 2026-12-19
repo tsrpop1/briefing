@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>HMediTalk 컨설팅 알아보기 | 에디핀의 아침노트</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>
+<!doctype html><html lang="ko"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>HMediTalk 컨설팅 알아보기 | 에디핀의 아침노트</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; script-src 'unsafe-inline'; connect-src 'none'; form-action https://docs.google.com; base-uri 'none'"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><style>
 *{box-sizing:border-box}body{background:#eaf0ed;color:#132f38;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.032em;margin:0;word-break:keep-all;--green:#00776d;--muted:#50636a;--line:#dce6e1}
 [hidden]{display:none!important}button,a,select{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}button,select{background:transparent;border:none}button{min-height:44px;font-weight:650;padding:7px 11px}a{text-underline-offset:4px}button:hover,a:hover{filter:brightness(.92)}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e7992c;outline-offset:2px}h1,h2,p{margin:0}h1,h2{line-height:1.32;letter-spacing:-.045em}h1{font-size:clamp(30px,8vw,38px);font-weight:850}h2{font-size:21px}b,strong{font-weight:750}.wrap{max-width:456px;margin:0 auto;padding:0 8px 25px}.preview{font-size:13px;color:#475e60;display:flex;align-items:center;gap:6px;padding:7px 3px}.preview b{margin-right:auto}.preview select{min-height:36px;max-width:42%;color:#124a48;font-weight:700}.preview button{padding:4px 5px;font-size:13px}.book{border-radius:25px;overflow:hidden;box-shadow:0 12px 32px #163a3620;background:white}.brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#136962}.mark{width:18px;height:23px;display:inline-block;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);background:#008578;position:relative;border-radius:4px 4px 0 0}.mark:before,.mark:after{content:"";position:absolute;background:white;inset:8px 4px auto;height:2px}.mark:after{transform:rotate(90deg)}
 .intro{background:radial-gradient(ellipse at 100% 0,#ffe9b3a1,transparent 46%),linear-gradient(#fffdf7,#fcf2e4);padding:24px 25px 0;position:relative}.intro h1{margin:16px 0 4px;font-family:Georgia,"Nanum Myeongjo","Noto Serif CJK KR",serif}.tag{color:#54665f;font-weight:600;font-size:15px}.sun{position:absolute;top:22px;right:24px;width:42px;color:#c1842b}.chat{display:flex;align-items:center;margin:4px -6px 0 -20px;padding-bottom:5px}.chat img{width:45%;max-width:184px;height:auto;mix-blend-mode:multiply;display:block;mask-image:radial-gradient(ellipse 64% 67%,black 63%,transparent 88%)}.bubble{background:#fff;box-shadow:0 5px 18px #61441f0d;border-radius:19px;position:relative;padding:15px 14px 14px;margin-left:0;flex:1;font-size:clamp(14px,3.7vw,16px);line-height:1.56}.bubble:before{content:"";position:absolute;top:43%;left:-10px;clip-path:polygon(100% 0,0 77%,100% 100%);width:13px;height:16px;background:white}.bubble b{display:block;color:var(--green);font-size:1.04em;margin-bottom:5px}
@@ -124,6 +124,17 @@ html:has(#sheetViewer[open]){overflow:hidden}
 
 #hm table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 12px}#hm th,#hm td{padding:9px 8px;border-bottom:1px solid #dce6e2;text-align:left}#hm th{background:var(--mist)}#hm td:last-child,#hm th:last-child{text-align:right}#hm td:last-child{color:var(--teal);font-weight:750}
 .bottom{padding:18px var(--pad) 24px}.bottom .fine{margin-bottom:16px}.bottom .sub{margin-bottom:-7px}.bottom .primary,#hm .primary{background:#006f65}.previewNote{font-size:14px;line-height:1.6;padding:12px 14px;border-radius:10px;background:#fff6e1;margin:15px 0;color:#664912!important}
+#hm .practiceChoice{border:0;padding:0;min-width:0;margin:18px 0}
+#hm .practiceChoice legend{font-size:15px;font-weight:700;padding:0;margin-bottom:6px}
+#hm .practiceChoice .option{padding:8px 12px;display:flex;gap:9px;align-items:center;background:#fff;border:1px solid #b9c9c8;border-radius:11px;min-height:54px;font-size:15px;font-weight:650;cursor:pointer}
+#hm .practiceChoice .option+.option{margin-top:8px}
+#hm .practiceChoice .option:has(:checked){border-color:#00746b;background:#f1faf7;color:#00645b}
+#hm .practiceChoice label{display:flex;gap:8px;flex:none;align-items:center;cursor:pointer;min-height:36px}
+#hm .practiceChoice input[type=radio]{width:19px;height:19px;accent-color:#00746b;margin:0;flex:none}
+#hm #clinic{width:100%;min-width:0;flex:1;background:transparent;border:0;border-bottom:1px solid #819e9b;font:inherit;font-size:16px;font-weight:450;border-radius:0;padding:6px 3px;color:var(--ink)}
+#hm #clinic[aria-invalid=true]{border-color:#b02c2c}
+#hm .requestNote{font-size:13px;text-align:center;margin-top:10px}
+@media(max-width:350px){#hm .practiceChoice .option{padding-inline:9px;font-size:14px;gap:5px}}
 #hm label.field{display:block;margin-top:17px;font-weight:700;font-size:15px}.field input{appearance:none;display:block;background:white;margin:6px 0 0;border:1px solid #b9c9c8;border-radius:11px;width:100%;font:inherit;font-size:16px;letter-spacing:-.025em;font-weight:450;padding:12px;color:var(--ink)}.field input::placeholder{color:#697b82}.field input[aria-invalid=true]{border-color:#af3926}.inline{display:flex;justify-content:space-between;align-items:center;gap:8px}.inline span{font-size:14px;color:#557069;font-weight:450}.inline .text{min-height:36px}.consent{display:flex;align-items:center;font-size:15px;font-weight:700;gap:9px;padding:14px 0}.consent input{margin:0;accent-color:#00776d;width:20px;height:20px;flex:none}#hm .privacy{background:#f3f8f7;padding:12px 14px;margin-top:19px;font-size:14px;border-radius:10px}#hm .privacy p+p{margin-top:5px}#hm .error{color:#a13424;font-size:14px;margin:0 0 12px}.center{text-align:center}.check{border-radius:50%;background:var(--mist);display:grid;place-items:center;color:var(--teal);width:60px;height:60px;margin:3px auto 19px}.sample{background:#f3f7f8;border-radius:15px;overflow:hidden;margin:20px 0}.sample h2{background:#112f44;color:white;padding:15px 17px;font-size:17px!important}.sample dl{margin:0;padding:14px 17px;font-size:16px;display:grid;grid-template-columns:5em 1fr;gap:9px}.sample dt{color:#516574}.sample dd{font-weight:700;margin:0;overflow-wrap:anywhere}.sample p{padding:2px 17px 15px}#hm .options .fine{text-align:center;margin:18px 0 0}
 @media(max-width:355px){.pick{padding:15px 10px;gap:10px}.pick svg{width:27px}.pick small{font-size:14px}.logo img+img{width:90px}.company{font-size:15px}.preview select{max-width:45%}.nav button{font-size:13px}}
 
@@ -176,7 +187,6 @@ function panel(title,body,back){
  box.querySelector('h1').tabIndex=-1;box.querySelector('h1').focus({preventScroll:true});
 }
 function leave(){if(document.referrer.startsWith(location.origin+'/')&&history.length>1)history.back();else location.assign('/')}
-const requestForm='https://docs.google.com/forms/d/e/1FAIpQLScDV9d8EIZ7u8D4vpZP6s74ylJ3jpd6ZExmBLI76Iaoqkh01w/viewform?usp=sharing';
 const dial=`<a class="outline dial" href="tel:01035826764" aria-label="전화로 바로 상담하기 010-3582-6764"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-2.5 2a14 14 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-2.3 2C10.1 21.2 2.8 13.9 2 5.3 2 4 3 3 4 3Z"/></svg><span>전화로 바로 상담하기<small>010-3582-6764</small></span></a>`;
 function choose(){
  panel(originPage==='intro'?'첫 화면으로':'아침노트로',`<div class="picker"><span class="staff"><img src="/edipin-guide.webp" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="kicker">영양수액 · 실손보험 통합 컨설팅</div><h1>원장님은 지금<br>어느 단계에 계신가요?</h1><p class="lead">상황에 맞는 안내를 보여드릴게요.</p></div>
@@ -316,52 +326,73 @@ function guide(key,restore=false){
  <p class="fine">병원 안내물 디자인 예시입니다. 실제 치료는 환자 상태와 의료진의 판단에 따라 달라지며, 특정 효과나 보험금 지급을 보장하지 않습니다.</p></details>
  <details><summary>컨설팅은 어떻게 진행되나요?</summary><p><b>첫 상담</b><br>${isOpen?'현재 쓰는 수액 구성과 서류, 반복되는 환자 문의를 듣습니다.':'예정 진료과와 개원 일정, 전자차트 도입 계획을 듣습니다.'}</p><p><b>병원별 설계와 적용</b><br>원장님과 검토한 수액 구성을 전자차트에 설정하고, 직원에게 환자 상담 방법과 진료서류 발급 절차를 교육합니다.</p><p><b>운영 점검과 사후관리</b><br>약관이나 고시가 바뀌면 안내 기준을 검토합니다. 보험사의 추가 서류 요청이나 환자 민원에 대응할 때도 함께합니다.</p></details>
  <details><summary>진료과별 영양수액 월 매출 사례 6건</summary><table><thead><tr><th scope="col">진료과</th><th scope="col">월 매출</th></tr></thead><tbody>${[['내과','4,200'],['가정의학과','4,000'],['365의원(응급의학)','7,000'],['이비인후과','2,500'],['피부과','2,200'],['통증·정형계열','3,000']].map(([name,n])=>`<tr><td>${name}</td><td>${n}만 원</td></tr>`).join('')}</tbody></table><p class="fine">에이치메디톡 컨설팅을 받은 개별 병·의원의 과거 영양수액 월 매출입니다. 순이익이나 매출 증가액을 뜻하지 않으며, 컨설팅만의 효과나 동일한 성과를 보장하지 않습니다.</p></details></div>
- <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔.pdf" download="Hmeditalk 컨설팅 브로셔.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><a class="primary" id="apply" href="${requestForm}" target="_blank" rel="noopener noreferrer">컨설팅 상담 신청 ${icon('M9 23L23 9M10 9h13v13')}</a><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
+ <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔${isOpen?'':' (개원예정)'}.pdf" download="Hmeditalk 컨설팅 브로셔${isOpen?'':' (개원예정)'}.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><button class="primary" id="apply" type="button">컨설팅 상담 신청</button><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
  box.querySelectorAll('.paper').forEach(button=>button.onclick=()=>viewSheet(button));
  $('switch').onclick=()=>guide(isOpen?'plan':'open');
- $('manual').onclick=()=>{position=window.scrollY;application()};
+ $('apply').onclick=()=>{position=window.scrollY;application()};
+ $('manual').onclick=()=>{position=window.scrollY;application(true)};
  if(restore)window.scrollTo(0,position);
 }
-function application(){
- let current=true;
+function application(manual=false){
+ let current=false;
  panel('안내로 돌아가기',`<div class="pad"><div class="kicker">에이치메디톡</div><h1>컨설팅 상담 신청</h1><p class="lead">병원명을 입력하거나 ‘개원예정의’를 선택해 주세요.</p>
- <p class="fine" style="margin-top:14px">입력 후 메일 또는 문자 앱에서 전송합니다. 환자 정보는 입력하지 마세요.</p>
+ <p class="fine" style="margin-top:14px">${manual?'입력 후 메일 또는 문자 앱에서 전송합니다. ':''}환자 정보는 입력하지 마세요.</p>
  
  <form id="request" autocomplete="off" novalidate><label class="extra-field" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
  <label class="field">이름<input required id="applicant" maxlength="30" placeholder="성함을 입력해 주세요" autocomplete="off"></label>
  <label class="field">전화번호<input required id="tel" maxlength="15" type="tel" placeholder="010-0000-0000" autocomplete="off"></label>
- <label class="field">병원명<input required id="clinic" maxlength="60" placeholder="병원명을 입력해 주세요" autocomplete="off"></label>
- <label class="consent"><input type="checkbox" id="planning">개원예정의</label>
- <div class="privacy"><p><b>개인정보 수집·이용 안내</b> · <a href="https://www.hmeditalk.com/shop_info/privacy.htm" target="_blank" rel="noreferrer">처리방침</a></p><p>에이치메디톡은 상담 접수와 회신을 위해 이름, 전화번호, 병원명 또는 개원예정 여부를 수집합니다. 상담 목적을 달성한 뒤 지체 없이 파기합니다. 이메일로 보내면 발신 이메일 주소도 함께 전달됩니다.</p><p>동의를 거부하실 수 있습니다. 동의하지 않으면 온라인 상담 신청이 어렵습니다.</p></div>
+ <fieldset class="practiceChoice"><legend>개원 구분</legend>
+ <div class="option"><label><input type="radio" id="operating" name="practice" value="open" required>병원명(운영중)</label><input type="text" maxlength="60" id="clinic" aria-label="운영 중인 병원명" autocomplete="off"></div>
+ <label class="option"><input type="radio" id="planning" name="practice" value="plan" required>개원예정의</label>
+ </fieldset>
+ <div class="privacy"><p><b>개인정보 수집·이용 안내</b> · <a href="https://www.hmeditalk.com/shop_info/privacy.htm" target="_blank" rel="noreferrer">처리방침</a></p><p>에이치메디톡은 상담 접수와 회신을 위해 이름, 전화번호, 병원명 또는 개원예정 여부를 수집합니다. ${manual?'이메일로 보내면 발신 이메일 주소도 함께 전달됩니다.':'응답은 Google 설문지에 저장됩니다.'} 상담 목적을 달성한 뒤 지체 없이 파기합니다.</p><p>동의를 거부하실 수 있습니다. 동의하지 않으면 온라인 상담 신청이 어렵습니다.</p></div>
  <label class="consent"><input type="checkbox" required id="agree">[필수] 상담을 위한 개인정보 수집·이용 동의</label>
  <p id="err" class="error" role="alert" hidden></p>
- <button class="primary" type="submit">신청 내용 확인하기</button></form>${dial}</div>`,()=>guide(role,true));
+ <button class="primary" type="submit">${manual?'신청 내용 확인하기':'상담 신청 제출하기'}</button></form>
+ ${manual?'':'<p class="requestNote">제출 후 Google 설문지에서 접수 결과를 확인해 주세요.</p>'}${dial}</div>`,()=>guide(role,true));
+ const operating=$('operating'),planning=$('planning'),field=$('clinic');
  let savedClinic='';
- $('planning').onchange=()=>{
-  current=!$('planning').checked;
-  const field=$('clinic');
-  if(!current)savedClinic=field.value;
-  field.readOnly=!current; field.required=current;
-  field.value=current?savedClinic:'개원예정의';
+ function updateChoice(){
+  current=operating.checked;
+  if(planning.checked){savedClinic=field.value;field.value=''}
+  else if(!field.value)field.value=savedClinic;
+  field.required=current;
   clearError();
- };
-
+ }
+ operating.onchange=planning.onchange=updateChoice;
+ field.onfocus=field.oninput=()=>{if(!operating.checked){operating.checked=true;updateChoice()}};
  function clearError(){$('err').hidden=true;box.querySelectorAll('[aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')})}
  $('request').oninput=clearError;
  $('request').onsubmit=e=>{
   e.preventDefault();clearError();
   const fail=(id,msg)=>{$('err').textContent=msg;$('err').hidden=false;$(id).setAttribute('aria-invalid','true');$(id).setAttribute('aria-describedby','err');$(id).focus()};
+  current=operating.checked;
   const name=$('applicant').value.trim(), raw=$('tel').value.trim(),tel=raw.replace(/[ -]/g,''),clinic=current?$('clinic').value.trim():'개원예정의';
   if(!/^[가-힣a-zA-Z一-龥][가-힣a-zA-Z一-龥 ·.'’-]{0,29}$/.test(name))return fail('applicant','이름을 입력해 주세요.');
   if(!/^(?:010\d{8}|02\d{7,8}|0(?:1[16789]|[3-6][1-5]|70)\d{7,8})$/.test(tel))return fail('tel','전화번호를 확인해 주세요. 숫자와 하이픈만 입력해 주세요');
+  if(!operating.checked&&!planning.checked)return fail('operating','운영 중인 병원명을 입력하거나 개원예정의를 선택해 주세요.');
   if(current&&(!clinic||/^[=+@'-]|[<>]/.test(clinic)))return fail('clinic','운영 중인 병원명을 입력해 주세요.');
   if(!$('agree').checked)return fail('agree','상담을 신청하려면 개인정보 수집·이용에 동의해 주세요.');
+  if($('website').value)return;
+  if(!manual){
+   const send=$('request');
+   if(send.dataset.busy)return;
+   send.dataset.busy='1';
+   send.method='post';send.action='https://docs.google.com/forms/d/e/1FAIpQLScDV9d8EIZ7u8D4vpZP6s74ylJ3jpd6ZExmBLI76Iaoqkh01w/formResponse';
+   for(const [key,value] of Object.entries({'1181417525':name,'923352495':tel,'787932201':clinic,'1331847062':'위 개인정보 수집·이용 안내를 읽고 동의합니다.'})){
+    const item=document.createElement('input');item.type='hidden';item.name='entry.'+key;item.value=value;send.appendChild(item);
+   }
+   operating.removeAttribute('name');planning.removeAttribute('name');
+   const submit=send.querySelector('button[type=submit]');submit.disabled=true;submit.textContent='접수 중입니다…';
+   send.submit();
+   return;
+  }
   const text=['[에디핀의 아침노트] 컨설팅 상담 신청','개원 구분  '+(current?'개원의':'개원예정의'),'이름  '+name,'연락처  '+tel.replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')];
   text.push('병원명  '+clinic);
   text.push('상담용 개인정보 수집·이용에 동의합니다.');
   const content=text.join('\r\n');
   const form=$('request');
-  const change=()=>{application();$('applicant').value=name;$('tel').value=tel;if(current)$('clinic').value=clinic;else $('planning').click();};
+  const change=()=>{application(true);$('applicant').value=name;$('tel').value=tel;$(current?'operating':'planning').click();if(current)$('clinic').value=clinic;};
   panel('입력 수정', `<div class="pad"><div class="kicker">상담 신청 · ${current?'개원의':'개원예정의'}</div><h1>보낼 내용을 확인해 주세요</h1>
     <p class="lead">메일이나 문자 앱에서 <b>보내기</b>를 눌러야 에이치메디톡에 전달됩니다.</p>
     <div class="sample"><h2>상담 신청 내용</h2><p id="review" style="white-space:pre-line;padding:16px;overflow-wrap:anywhere"></p></div>
@@ -389,6 +420,7 @@ window.addEventListener('pagehide',()=>{box.replaceChildren()});
 window.addEventListener('pageshow',e=>{if(e.persisted)choose()});
 function startGuide(){
  const params=new URLSearchParams(location.search);
+ if(params.has('apply')){application();$('hmBack').onclick=choose;return}
  if(params.get('guide')==='plan'){guide('plan');return}
  const brochure=params.get('brochure');
  if(brochure==='open'||brochure==='plan'){
