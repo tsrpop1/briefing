@@ -123,7 +123,7 @@ jobs:
                           {"field": "tag", "key": tag, "relation": "<", "value": str(int(send_at.timestamp()))}]
               landing = f"{SITE}/archive/{day}.html"
               label = "(광고) 에이치메디톡 02-597-7582"
-              body = f"{TITLE} · {headline}\n무료 수신거부: 알림 열기 → 알림 해지"
+              body = f"{TITLE} · {headline}\n무료 수신거부: 페이지 하단 ‘알림 해지’"
               return dict(app_id=APP, name=f"EDIPIN-{day}", target_channel="push",
                           filters=eligible, isAnyWeb=True,
                           headings={"en": label, "ko": label}, contents={"en": body, "ko": body},
