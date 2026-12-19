@@ -73,7 +73,17 @@ const submit=el('confirmPush'),cancel=el('closePush'),boxes=['agreeData','agreeT
 const dialog=el('pushDialog'),title=el('pushTitle'),detail=el('pushDetail');
 const keep=el('keepPush'),stop=el('confirmStop'),done=el('donePush'),stopLink=el('stopExisting');
 let busy=false,unsub=false,service=null,mode='',opener=null;
-const reset=()=>{boxes.forEach(c=>c.checked=false);el('pushPrivacy').open=false;hint('');};
+const allPush=el('pushAll');
+function syncAllPush(){
+  if(!allPush)return;
+  allPush.checked=boxes.every(c=>c.checked);
+  allPush.indeterminate=!allPush.checked&&boxes.some(c=>c.checked);
+}
+if(allPush){
+  allPush.onchange=()=>{boxes.forEach(c=>c.checked=allPush.checked);syncAllPush();hint('');};
+  boxes.forEach(box=>box.onchange=()=>{syncAllPush();hint('');});
+}
+const reset=()=>{boxes.forEach(c=>c.checked=false);syncAllPush();el('pushPrivacy').open=false;hint('');};
 function closeDialog(){
   if(busy)return;
   if(dialog.open){
@@ -426,7 +436,7 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch(
 const day=t=>Math.floor((t+32400000)/86400000);
 const dateStr=t=>new Date(t+32400000).toISOString().slice(0,10).replace(/-/g,'. ');
 const denied='브라우저 설정에서 이 사이트의 알림을 허용한 뒤 다시 신청해 주세요.';
-const lock=state=>{for(const n of [btn,submit,cancel,renew,stopLink,stop,keep,...boxes])n.disabled=state;};
+const lock=state=>{if(el('pushAll'))el('pushAll').disabled=state;for(const n of [btn,submit,cancel,renew,stopLink,stop,keep,...boxes])n.disabled=state;};
 let renewal='';
 function render(){
   const r=read(),permitted=Notification.permission==='granted';
