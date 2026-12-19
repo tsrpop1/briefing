@@ -71,8 +71,7 @@ function present(){
     root.querySelector('.invite h2').textContent='홈 화면에 에디핀을 추가해 주세요';
     root.querySelector('.invite p').textContent=subscribed()?'홈 화면의 에디핀 아이콘을 눌러 아침노트를 열어 주세요.':'추가한 에디핀 아이콘을 열면 무료 구독을 신청할 수 있어요.';
     if(home.dataset.kakao==='yes'){
-      join.lastChild.textContent='브라우저에서 홈 화면에 추가하기';
-      root.querySelector('.invite p').textContent='버튼을 누르면 설치를 위해 카카오톡에서 휴대폰 브라우저로 이동합니다.';
+      root.querySelector('.invite p').textContent='설치 창이 열리지 않으면 휴대폰 브라우저에서 이어서 설치해 주세요.';
     }
     join.querySelector('svg').innerHTML='<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/>';
   }else join.lastChild.textContent=subscribed()?(home&&!home.hidden?'홈 화면에 추가하기':'오늘의 아침노트 열기'):'무료 구독하고 알림 받기';
@@ -83,8 +82,6 @@ join.onclick=()=>{
   if(query.has('welcome')){query.delete('welcome');try{history.replaceState(null,'',location.pathname+(query.toString()?'?'+query:''));}catch{}}
   if(needsIcon){
     home.click();
-    const install=document.getElementById('installApp');
-    if(dialog?.open&&install&&!install.hidden&&!install.disabled&&install.textContent==='홈 화면에 추가하기')install.click();
     return;
   }
   dismiss();

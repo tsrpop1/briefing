@@ -7,7 +7,7 @@ const hint=txt=>show(el('pushHelp'),txt);
 const share=el('shareIssue'),copy=el('copyIssue'),manual=el('manualLink');
 const date=document.querySelector('header.band.mast .dt').textContent.match(/(20\d{2})\.\s*(\d{2})\.\s*(\d{2})/);
 if(date){
-  const url='https://briefing.hmedit.com/archive/'+date.slice(1).join('-')+'.html';
+  const url='https://briefing.hmedit.com/archive/'+date.slice(1).join('-')+'.html?via=share';
   const data={url};
   let timer;
   const say=t=>{
@@ -111,7 +111,7 @@ const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigat
 const kakao=/KAKAOTALK/i.test(ua);
 const embedded=kakao||/NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(ua);
 const installedMode=()=>navigator.standalone===true||['standalone','minimal-ui','window-controls-overlay'].some(m=>matchMedia('(display-mode: '+m+')').matches);
-const mobile=ios||/Android|Mobi/i.test(ua)||navigator.userAgentData?.mobile===true;
+const mobile=kakao||ios||/Android|Mobi/i.test(ua)||navigator.userAgentData?.mobile===true;
 const needsIcon=mobile&&!installedMode();
 let offer=null,installed=installedMode(),asking=false;
 if(needsIcon){
@@ -182,7 +182,14 @@ steps.querySelector('ol').innerHTML=directions.map(s=>'<li>'+s+'</li>').join('')
 function refreshAction(){
   action.hidden=installed||(!kakao&&!offer);
   action.disabled=asking;
-  action.textContent=kakao?'브라우저로 다시 열기':'홈 화면에 추가하기';
+  action.textContent=kakao&&!offer?'브라우저로 다시 열기':'홈 화면에 추가하기';
+  if(offer&&needsIcon&&!guide.hidden&&dialog.open){
+    title.textContent='에디핀을 설치할 수 있어요';
+    detail.textContent='아래 버튼을 누른 뒤 휴대폰의 설치 창에서 확인해 주세요.';
+    steps.open=false;
+    copyHome.hidden=manualHome.hidden=true;
+    show(status,'');
+  }
 }
 function showGuide(expanded){
   guide.hidden=installed;
@@ -202,14 +209,20 @@ function installedNow(){
     show(status,mode==='apply'?'설치가 완료됐습니다. 아래에서 알림 신청을 마쳐 주세요.':'에디핀 설치가 완료됐습니다.');
   }
 }
-window.addEventListener('beforeinstallprompt',event=>{
-  if(installed||embedded||ios)return;
+function keepOffer(event){
+  if(installed||ios||typeof event.prompt!=='function')return;
   event.preventDefault();offer=event;refreshAction();
-});
+}
+window.addEventListener('beforeinstallprompt',keepOffer);
+if(window.edipinEarlyOffer){
+  window.removeEventListener('beforeinstallprompt',window.edipinEarlyOffer);
+  if(window.edipinInstallEvent)keepOffer(window.edipinInstallEvent);
+  delete window.edipinInstallEvent;delete window.edipinEarlyOffer;
+}
 window.addEventListener('appinstalled',installedNow);
 action.onclick=async()=>{
   if(asking||installed)return;
-  if(kakao){launchBrowser();return;}
+  if(kakao&&!offer){launchBrowser();return;}
   const ev=offer;
   offer=null;asking=true;refreshAction();
   try{
@@ -220,9 +233,15 @@ action.onclick=async()=>{
       show(status,'설치를 요청했습니다. 설치가 끝나면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
       steps.open=false;
     }else{
-      show(status,'아래 순서대로 브라우저 메뉴에서 다시 추가할 수 있어요.');steps.open=true;
+      title.textContent='홈 화면에 추가하기';
+      detail.textContent='설치를 취소했습니다. 설치 후 홈 화면 아이콘에서 구독을 신청할 수 있어요.';
+      if(kakao)copyHome.hidden=false;
+      show(status,'아래 방법으로 다시 추가할 수 있어요.');steps.open=true;
     }
-  }catch(e){if(!installed){show(status,'브라우저 메뉴에서 직접 추가해 주세요.');steps.open=true;}}
+  }catch(e){if(!installed){
+    show(status,kakao?'아래 메뉴를 이용하거나 외부 브라우저에서 다시 시도해 주세요.':'브라우저 메뉴에서 직접 추가해 주세요.');
+    steps.open=true;if(kakao)copyHome.hidden=false;
+  }}
   finally{asking=false;refreshAction();}
 };
 function openHome(){
@@ -236,9 +255,10 @@ function openHome(){
     needsIcon?'홈 화면의 에디핀 아이콘을 열면 구독을 신청할 수 있어요.':
     '아이콘을 누르면 최신 아침노트가 바로 열립니다.');
   showGuide(true);
+  if(needsIcon&&offer)refreshAction();
   if(needsIcon){
     done.textContent='닫기';
-    if(!embedded)show(status,'이미 추가했다면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
+    if(!embedded&&!offer)show(status,'이미 추가했다면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
   }
   if(needsIcon&&!stopLink.hidden&&typeof stopLink.onclick==='function'){
     const manage=document.createElement('button');
@@ -273,8 +293,9 @@ function launchBrowser(){
   catch{help()}
 }
 homeLink.onclick=()=>{
-  if(needsIcon&&kakao&&!installed){launchBrowser();return}
+  if(needsIcon&&kakao&&!installed&&!offer){launchBrowser();return}
   openHome();
+  if(needsIcon&&offer&&dialog.open&&!guide.hidden&&!asking)action.click();
 };
 const wantsHome=new URLSearchParams(location.search).get('install')==='1'&&!location.hash;
 if(wantsHome)queueMicrotask(()=>{
