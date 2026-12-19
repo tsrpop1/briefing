@@ -127,6 +127,7 @@ homeLink.type='button';homeLink.id='edipinHome';homeLink.textContent='홈 화면
 homeLink.setAttribute('aria-haspopup','dialog');
 homeLink.hidden=installed;
 homeLink.dataset.needsIcon=needsIcon?'yes':'no';
+homeLink.dataset.kakao=kakao?'yes':'no';
 stopLink.before(homeLink);
 const style=document.createElement('style');
 style.textContent=`
@@ -141,6 +142,8 @@ style.textContent=`
 #homeGuide li+li{margin-top:6px}
 #homeGuide li::marker{color:var(--tt);font-weight:700}
 #homeGuide #homeStatus{font-size:13px;line-height:1.5}
+#homeGuide #copyHome{background:transparent;color:var(--tt);border:1px solid #83b8b1}
+#homeGuide #manualHome{width:100%;font:14px sans-serif;padding:10px 6px;margin:8px 0 0;background:white;color:#143c48;border:1px solid #83b8b1;border-radius:6px}
 #homeGuide a{color:var(--tt)}
 #homeGuide summary{margin-top:9px;color:var(--tt);font-size:14px}
 `;
@@ -149,14 +152,28 @@ const guide=document.createElement('div');
 guide.id='homeGuide';guide.hidden=true;
 guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/icon-192.png?v=edipin1" alt=""><b>홈 화면에 추가<small>에디핀의 아침노트</small></b></div>
 <button type="button" class="primary" id="installApp" hidden>홈 화면에 추가하기</button>
+<button type="button" id="copyHome" hidden>설치 주소 복사</button>
+<input type="text" readonly hidden id="manualHome" aria-label="설치 주소">
 <p id="homeStatus" role="status" hidden></p>
 <details id="homeSteps"><summary>홈 화면에 추가하는 방법</summary><ol></ol></details>`;
 detail.after(guide);
 const action=el('installApp'),steps=el('homeSteps'),status=el('homeStatus');
+const copyHome=el('copyHome'),manualHome=el('manualHome');
+copyHome.hidden=!embedded;
+copyHome.onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(homeUrl);
+    manualHome.hidden=true;show(status,'주소를 복사했습니다. '+inAppHelp+' 주소창에 붙여넣어 주세요.');
+  }catch{
+    manualHome.value=homeUrl;manualHome.hidden=false;manualHome.focus();manualHome.select();
+    show(status,'주소를 길게 눌러 복사한 뒤 '+inAppHelp+'에서 열어 주세요.');
+  }
+};
+manualHome.onclick=()=>manualHome.select();
 const samsung=/SamsungBrowser/i.test(ua);
 const android=/Android/i.test(ua);
 const directions=embedded?
-  ['오른쪽 메뉴에서 <b>다른 브라우저로 열기</b>를 선택해 주세요.',inAppHelp+'에서 아침노트를 열고 <b>홈 화면에 추가</b>를 진행해 주세요.']:
+  [kakao&&android?'카카오톡 화면 <b>오른쪽 아래 ⋮</b>를 눌러 <b>다른 브라우저로 열기</b>를 선택하세요.':'화면 메뉴에서 <b>다른 브라우저로 열기</b>를 선택하세요.',ios?'Safari에서 <b>공유 → 홈 화면에 추가</b>를 누르세요.':'Chrome이나 삼성 인터넷에서 <b>홈 화면에 추가</b>를 누르세요.']:
  ios?['Safari에서 <b>공유</b>를 누르세요.','<b>홈 화면에 추가</b>를 선택하고, ‘웹 앱으로 열기’가 보이면 켠 뒤 <b>추가</b>를 누르세요.','홈 화면의 <b>에디핀</b> 아이콘으로 열어 알림을 신청해 주세요.']:
  samsung?['삼성 인터넷의 <b>☰ 메뉴</b>를 누르세요.','<b>현재 페이지 추가 → 홈 화면</b>에서 추가하거나 <b>앱 설치</b>를 선택하세요.','홈 화면의 <b>에디핀</b> 아이콘을 열어 주세요.']:
  android?['Chrome 오른쪽 위의 <b>⋮ 메뉴</b>를 누르세요.','<b>홈 화면에 추가</b> 또는 <b>설치 및 바로가기 만들기</b>를 선택하세요.','<b>설치</b>를 누르세요. 설치 후 홈 화면의 <b>에디핀</b> 아이콘을 열어 주세요.']:
@@ -165,7 +182,7 @@ steps.querySelector('ol').innerHTML=directions.map(s=>'<li>'+s+'</li>').join('')
 function refreshAction(){
   action.hidden=installed||(!kakao&&!offer);
   action.disabled=asking;
-  action.textContent=kakao?'외부 브라우저로 열기':'홈 화면에 추가하기';
+  action.textContent=kakao?'브라우저로 다시 열기':'홈 화면에 추가하기';
 }
 function showGuide(expanded){
   guide.hidden=installed;
@@ -192,11 +209,7 @@ window.addEventListener('beforeinstallprompt',event=>{
 window.addEventListener('appinstalled',installedNow);
 action.onclick=async()=>{
   if(asking||installed)return;
-  if(kakao){
-    const target=homeUrl;
-    location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(target);
-    return;
-  }
+  if(kakao){launchBrowser();return;}
   const ev=offer;
   offer=null;asking=true;refreshAction();
   try{
@@ -218,8 +231,8 @@ function openHome(){
     if(needsIcon)notice('홈 화면에서 에디핀 아이콘을 눌러 열어 주세요.');
     return;
   }
-  display('done',embedded?'브라우저에서 열어 주세요':needsIcon?'먼저 홈 화면에 추가해 주세요':'에디핀을 홈 화면에 추가하세요',
-    embedded?inAppHelp+'에서 홈 화면에 먼저 추가해 주세요.':
+  display('done',embedded?(kakao?'브라우저가 열리지 않았나요?':'브라우저에서 열어 주세요'):needsIcon?'먼저 홈 화면에 추가해 주세요':'에디핀을 홈 화면에 추가하세요',
+    embedded?'설치 주소를 복사해 '+inAppHelp+'에서 열거나 아래 메뉴를 이용해 주세요.':
     needsIcon?'홈 화면의 에디핀 아이콘을 열면 구독을 신청할 수 있어요.':
     '아이콘을 누르면 최신 아침노트가 바로 열립니다.');
   showGuide(true);
@@ -239,7 +252,30 @@ function openHome(){
     done.onclick=()=>{closeDialog();btn.click();};
   }
 }
-homeLink.onclick=openHome;
+// The Kakao handoff must run inside the original tap. Do not redirect on page load.
+let handoffTimer=0;
+function cancelHandoff(){
+  clearTimeout(handoffTimer);handoffTimer=0;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelHandoff()});
+window.addEventListener('pagehide',cancelHandoff);
+function launchBrowser(){
+  if(handoffTimer||installed)return;
+  const help=()=>{
+    cancelHandoff();
+    if(!document.hidden&&!installed){
+      if(!dialog.open)openHome();
+      else show(status,'아래의 설치 주소 복사 또는 카카오톡 메뉴를 이용해 주세요.');
+    }
+  };
+  handoffTimer=setTimeout(help,1650);
+  try{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(homeUrl);}
+  catch{help()}
+}
+homeLink.onclick=()=>{
+  if(needsIcon&&kakao&&!installed){launchBrowser();return}
+  openHome();
+};
 const wantsHome=new URLSearchParams(location.search).get('install')==='1'&&!location.hash;
 if(wantsHome)queueMicrotask(()=>{
   try{
