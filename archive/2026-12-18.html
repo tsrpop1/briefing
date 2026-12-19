@@ -146,6 +146,26 @@ html:has(#pushDialog[open]){overflow:hidden}
 #stopExisting{display:block;margin:22px auto 0;padding:0 20px;min-height:44px;border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:4px}
 #stopExisting[hidden]{display:none}
 #stopExisting:focus-visible{outline:2px solid var(--tt);outline-offset:2px}
+#shareIssue{color:var(--tt);border-color:color-mix(in srgb,var(--tt) 32%,var(--line));background:color-mix(in srgb,var(--tt) 7%,var(--card))}
+#shareDialog{width:min(374px,calc(100% - 32px));max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:inherit;box-shadow:0 14px 48px #001a3033}
+#shareDialog:not([open]){display:none}
+#shareDialog::backdrop{background:rgba(7,23,39,.52)}
+#shareDialog.legacy[open]{position:fixed;inset:0;z-index:10000;display:block;height:fit-content;box-shadow:0 0 0 100vmax rgba(7,23,39,.52)}
+html:has(#shareDialog[open]){overflow:hidden}
+.shareSheet{padding:16px 22px 22px}
+.shareTop{display:flex;align-items:center;justify-content:space-between}
+#shareTitle{font-size:20px}
+#closeShare{border:none;width:44px;margin-right:-10px;color:var(--sub)}
+#closeShare svg{width:20px;height:20px}
+#issueName{margin:3px 0 18px;font-size:14px}
+.shareOptions{display:grid;gap:10px}
+#chatCopy,#textShare{display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:700;min-height:48px;border:0;border-radius:12px;text-decoration:none}
+#chatCopy{background:#fee500;color:#241e08}
+#textShare{background:var(--teal);color:white}
+.shareOptions svg{width:20px;height:20px}
+#shareTip{margin-top:14px}
+#externalShare{margin-top:8px;width:100%;color:var(--tt)}
+#sheetLink{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--bg);color:var(--ink)}
 #shareHelp{color:var(--tt)}
 @media(max-width:380px){#pushDialog .sheet{padding:20px 16px 16px}#pushTitle{font-size:19px}}
 #manualLink{width:100%;box-sizing:border-box;padding:10px;font:inherit;font-size:14px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
@@ -155,13 +175,29 @@ html:has(#pushDialog[open]){overflow:hidden}
 <section class="band push" id="push" data-app="56bc7003-098f-4cc8-bd9c-2ea3afdd8e53" data-safari="web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b" aria-label="공유와 알림">
  <div class="in">
   <div class="tools">
-   <button id="shareIssue" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>이 호 공유</button>
+   <button id="shareIssue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>공유하기</button>
    <button id="copyIssue" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>링크 복사</button>
    <button id="pushBtn" class="primary" type="button" aria-controls="pushDialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span id="pushLabel">알림 신청</span></button>
    <button type="button" id="pushRenew" aria-haspopup="dialog" hidden>동의 갱신</button>
   </div>
   <p role="status" id="shareHelp" hidden></p>
   <input id="manualLink" aria-label="이 호의 링크" readonly hidden>
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
+   <div class="shareSheet">
+    <div class="shareTop">
+     <h2 id="shareTitle">아침노트 공유하기</h2>
+     <button id="closeShare" type="button" aria-label="공유 닫기" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p id="issueName"></p>
+    <div class="shareOptions">
+     <button type="button" id="chatCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-9 8 11 11 0 0 1-3-.4L4 21l1.3-4.6A7.7 7.7 0 0 1 3 11a9 8 0 0 1 18 0Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>카카오톡용 링크 복사</button>
+     <a id="textShare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>문자 메시지 작성</a>
+    </div>
+    <p id="shareTip" role="status">복사한 링크를 카카오톡 대화방에 붙여넣으세요. 문자는 메시지 앱에서 직접 전송합니다.</p>
+    <input id="sheetLink" aria-label="공유할 아침노트 주소" readonly hidden>
+    <button id="externalShare" type="button" hidden>외부 브라우저에서 열기</button>
+   </div>
+  </dialog>
   <dialog id="pushDialog" aria-labelledby="pushTitle" aria-describedby="pushDetail">
    <div class="sheet">
     <div class="brand">에디핀의 아침노트</div>
@@ -189,7 +225,7 @@ html:has(#pushDialog[open]){overflow:hidden}
   <noscript>공유와 웹 푸시 설정을 이용하려면 자바스크립트를 허용해 주세요.</noscript>
  </div>
 </section>
-<script src="/edipin-controls-v2.js" defer></script>
+<script src="/edipin-controls-v3.js" defer></script>
 
 
 <style>
