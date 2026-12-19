@@ -159,7 +159,19 @@ html:has(#sheetViewer[open]){overflow:hidden}
 #hm .extra-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #hm .guide .work span{font-weight:600;color:#39625f}
 #hm .hero h1{text-shadow:0 1px 2px #0b254647}#hm .hero h1{font-size:clamp(22px,6.8vw,29px);line-height:1.35;letter-spacing:-.046em;word-break:keep-all}#hm .hero h1 span{color:#96efd9}#hm .planning h1{font-size:clamp(18px,5.85vw,26px)}
- .wrap{padding-top:10px} @media(max-width:440px){.wrap{padding-top:0}}.dial{color:#006f65;background:#f1f9f6;border:1px solid #b4d7cd;line-height:1.4;text-align:center;gap:12px;padding:11px 8px}.dial small{display:block;font-size:15px;letter-spacing:.012em;font-variant-numeric:tabular-nums;font-weight:550}.options .dial{margin-top:22px}.bottom .applyhint{font-size:13px;line-height:1.6;color:#48605e;text-align:center;margin:9px 0 13px}.bottom .extra{display:flex;justify-content:space-around;gap:7px;margin-top:7px;flex-wrap:wrap}.bottom .extra .sub{margin:0;min-height:44px;padding:0 3px;font-size:13px}.bottom .primary{flex-wrap:wrap}</style></head>
+ .wrap{padding-top:10px} @media(max-width:440px){.wrap{padding-top:0}}.dial{color:#006f65;background:#f1f9f6;border:1px solid #b4d7cd;line-height:1.4;text-align:center;gap:12px;padding:11px 8px}.dial small{display:block;font-size:15px;letter-spacing:.012em;font-variant-numeric:tabular-nums;font-weight:550}.options .dial{margin-top:22px}.bottom .applyhint{font-size:13px;line-height:1.6;color:#48605e;text-align:center;margin:9px 0 13px}.bottom .extra{display:flex;justify-content:space-around;gap:7px;margin-top:7px;flex-wrap:wrap}.bottom .extra .sub{margin:0;min-height:44px;padding:0 3px;font-size:13px}.bottom .primary{flex-wrap:wrap}
+#hm #consultNotice{padding:12px 13px 0;line-height:1.5}
+#hm #consultNotice strong,#hm #consultNotice b{color:#123448}
+#hm #consultNotice p{margin:0}
+#hm #consultNotice p+p{margin-top:6px}
+#hm #consultNotice details{border:0;border-top:1px solid #d3e4df;margin-top:10px}
+#hm #consultNotice summary{font-size:14px;line-height:1.45;color:#00685e;padding:10px 0;min-height:44px;gap:5px}
+#hm #consultNotice .noticeBody{padding:0 0 14px}
+#hm #consultNotice .noticeBody p+p{margin-top:12px}
+#hm #consultNotice details:not([open]) .less,#hm #consultNotice details[open] .more{display:none}
+#hm #consultNotice summary span span{white-space:nowrap}
+@media print{#hm #consultNotice details::details-content{content-visibility:visible}#hm #consultNotice summary{display:none}}
+</style></head>
 <body><main class="wrap"><div class="book"><div id="hm"></div></div><noscript>상담 안내를 보려면 자바스크립트를 허용해 주세요.</noscript><footer style="text-align:center;color:#385b61;font-size:14px;padding:20px"><a href="/privacy/" style="color:inherit;font-weight:700" target="_blank" rel="noopener noreferrer">에디핀 개인정보 처리방침</a></footer></main>
 <script>
 'use strict';
@@ -392,13 +404,17 @@ function application(manual=false){
  <div class="option"><label><input type="radio" id="operating" name="practice" value="open" required>병원명(운영중) :</label><input type="text" maxlength="60" id="clinic" aria-label="운영 중인 병원명" autocomplete="off"></div>
  <label class="option"><input type="radio" id="planning" name="practice" value="plan" required>개원예정의</label>
  </fieldset>
- <div class="privacy"><p><b>상담 접수와 회신에만 사용합니다</b></p>
- <p>이름, 전화번호, 병원명 또는 개원예정 여부, 동의 내역과 접수 시각을 이용합니다. ${manual?'이메일 신청 시 발신 주소도 전달됩니다. ':''}상담 목적을 달성하면 지체 없이 파기합니다. 광고 알림은 신청되지 않습니다.</p>
- <p>동의를 거부하실 수 있습니다. 수집·이용을 거부하면 이 양식으로 신청할 수 없습니다. <a href="/privacy/#consult" target="_blank" rel="noopener noreferrer">개인정보 처리방침</a></p></div>
- <div class="privacy" style="margin-top:6px"><p><b>${manual?'이메일 신청':'온라인 접수'} 시 국외 이전 안내</b></p>
- <p>${manual?'메일을 보낼 때 위 정보와 발신 주소를 Google 업무용 Gmail로 전달합니다.':'제출 시 위 정보를 암호화된 통신으로 Google 설문지에 보내고 업무용 메일로 접수를 확인합니다.'} Google LLC가 상담 목적 달성 시까지 처리합니다.</p>
- <p>미국 등 해외 데이터센터에서 처리될 수 있으며 응답별 저장 국가는 확인되지 않았습니다. <a href="/privacy/#transfer" target="_blank" rel="noopener noreferrer">처리 국가와 문의처</a> · <a href="https://policies.google.com/privacy/contact" target="_blank" rel="noopener noreferrer">Google 문의</a></p>
- <p>거부하면 ${manual?'이메일':'온라인'} 접수는 제한됩니다. 전화${manual?'나 문자':''}로 신청할 수 있습니다.</p></div>
+ <div class="privacy" id="consultNotice">
+ <p><strong>상담 접수·회신에만 이용한 뒤 파기합니다.</strong></p>
+ <p>이름, 전화번호, 병원명 또는 개원예정 여부, 동의 내역과 접수 시각${manual?'(이메일은 발신 주소 포함)':''}을 이용합니다.</p>
+ <p><b>국외 이전</b> · ${manual?'이메일 발송 시 위 정보를 업무용 Gmail을 통해':'제출 시 위 정보를 암호화된 통신으로'} <a href="https://policies.google.com/privacy/contact" target="_blank" rel="noopener noreferrer" aria-label="Google LLC 개인정보 문의 (새 창)">Google LLC</a>에 보냅니다. <a href="/privacy/#transfer" target="_blank" rel="noopener noreferrer" aria-label="처리 국가 및 문의처 (새 창)">미국 등 해외</a>에서 상담 목적 달성 시까지 처리할 수 있습니다.</p>
+ <p>${manual?'수집·이용에 동의하지 않으면 이 양식을 쓸 수 없습니다. 국외 이전을 거부하시면 이메일 대신 문자로 신청할 수 있습니다.':'동의하지 않으시면 온라인 접수 대신 전화로 신청하실 수 있습니다.'}</p>
+ <details><summary><span>개인정보 수집·이용 및 국외 이전 <span class="more">자세히 보기</span><span class="less">접기</span></span></summary>
+ <div class="noticeBody">
+ <p><b>개인정보 수집·이용</b><br>에이치메디톡은 위 정보를 상담 접수와 회신에만 이용하고 <strong>상담 목적을 달성하면 지체 없이 파기합니다.</strong> 상담을 신청해도 광고 알림은 신청되지 않습니다. 수집·이용에 동의하지 않으시면 이 양식으로 신청할 수 없습니다. <a href="/privacy/#consult" target="_blank" rel="noopener noreferrer">개인정보 처리방침</a></p>
+ <p><b>${manual?'이메일 신청':'온라인 접수'} 시 국외 이전</b><br>${manual?'메일 앱에서 전송할 때 신청 정보와 발신 주소가 Google 업무용 Gmail로 전달됩니다. 문자 신청에는 국외 이전 동의가 필요하지 않습니다.':'신청서를 제출할 때 위 정보를 암호화된 통신으로 Google 설문지에 보내고 업무용 메일로 접수를 확인합니다.'} Google LLC의 해외 데이터센터에서 처리될 수 있으며 개별 응답의 저장 국가는 확인되지 않았습니다. <a href="/privacy/#transfer" target="_blank" rel="noopener noreferrer">처리 국가와 문의처</a> · <a href="https://policies.google.com/privacy/contact" target="_blank" rel="noopener noreferrer">Google 문의</a></p>
+ <p>국외 이전을 원하지 않으시면 해당 동의란을 비워 두세요. ${manual?'이메일':'온라인'} 접수는 제한되며 <a href="tel:01035826764">전화</a>${manual?'나 문자':''}로 신청할 수 있습니다.</p>
+ </div></details></div>
  <label class="consent selectAll"><input type="checkbox" id="consultAll" autocomplete="off" aria-controls="agree transfer"><span>상담 신청 전체 동의<small>개인정보 수집·이용 및 국외 이전${manual?'(이메일 신청 시)':''} 포함</small></span></label>
  <label class="consent"><input type="checkbox" required autocomplete="off" id="agree">[필수] 상담을 위한 개인정보 수집·이용 동의</label>
  <label class="consent"><input type="checkbox" ${manual?'':'required'} autocomplete="off" id="transfer">[${manual?'이메일 신청 시':'온라인 접수 시'} 필수] 개인정보 국외 이전 동의</label>
