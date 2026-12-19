@@ -176,10 +176,7 @@ function panel(title,body,back){
  box.querySelector('h1').tabIndex=-1;box.querySelector('h1').focus({preventScroll:true});
 }
 function leave(){if(document.referrer.startsWith(location.origin+'/')&&history.length>1)history.back();else location.assign('/')}
-const requestForms={
- open:'https://docs.google.com/forms/d/e/1FAIpQLSfjqXiXMaVjavi7wvozmAO9gxK6fk_xPCn7WAQc37IOgne1Dg/viewform',
- plan:'https://docs.google.com/forms/d/e/1FAIpQLScDV9d8EIZ7u8D4vpZP6s74ylJ3jpd6ZExmBLI76Iaoqkh01w/viewform?usp=pp_url&entry.787932201=%EA%B0%9C%EC%9B%90%EC%98%88%EC%A0%95%EC%9D%98'
-};
+const requestForm='https://docs.google.com/forms/d/e/1FAIpQLScDV9d8EIZ7u8D4vpZP6s74ylJ3jpd6ZExmBLI76Iaoqkh01w/viewform?usp=sharing';
 const dial=`<a class="outline dial" href="tel:01035826764" aria-label="전화로 바로 상담하기 010-3582-6764"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-2.5 2a14 14 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-2.3 2C10.1 21.2 2.8 13.9 2 5.3 2 4 3 3 4 3Z"/></svg><span>전화로 바로 상담하기<small>010-3582-6764</small></span></a>`;
 function choose(){
  panel(originPage==='intro'?'첫 화면으로':'아침노트로',`<div class="picker"><span class="staff"><img src="/edipin-guide.webp" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="kicker">영양수액 · 실손보험 통합 컨설팅</div><h1>원장님은 지금<br>어느 단계에 계신가요?</h1><p class="lead">상황에 맞는 안내를 보여드릴게요.</p></div>
@@ -319,26 +316,35 @@ function guide(key,restore=false){
  <p class="fine">병원 안내물 디자인 예시입니다. 실제 치료는 환자 상태와 의료진의 판단에 따라 달라지며, 특정 효과나 보험금 지급을 보장하지 않습니다.</p></details>
  <details><summary>컨설팅은 어떻게 진행되나요?</summary><p><b>첫 상담</b><br>${isOpen?'현재 쓰는 수액 구성과 서류, 반복되는 환자 문의를 듣습니다.':'예정 진료과와 개원 일정, 전자차트 도입 계획을 듣습니다.'}</p><p><b>병원별 설계와 적용</b><br>원장님과 검토한 수액 구성을 전자차트에 설정하고, 직원에게 환자 상담 방법과 진료서류 발급 절차를 교육합니다.</p><p><b>운영 점검과 사후관리</b><br>약관이나 고시가 바뀌면 안내 기준을 검토합니다. 보험사의 추가 서류 요청이나 환자 민원에 대응할 때도 함께합니다.</p></details>
  <details><summary>진료과별 영양수액 월 매출 사례 6건</summary><table><thead><tr><th scope="col">진료과</th><th scope="col">월 매출</th></tr></thead><tbody>${[['내과','4,200'],['가정의학과','4,000'],['365의원(응급의학)','7,000'],['이비인후과','2,500'],['피부과','2,200'],['통증·정형계열','3,000']].map(([name,n])=>`<tr><td>${name}</td><td>${n}만 원</td></tr>`).join('')}</tbody></table><p class="fine">에이치메디톡 컨설팅을 받은 개별 병·의원의 과거 영양수액 월 매출입니다. 순이익이나 매출 증가액을 뜻하지 않으며, 컨설팅만의 효과나 동일한 성과를 보장하지 않습니다.</p></details></div>
- <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔.pdf" download="Hmeditalk 컨설팅 브로셔.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><a class="primary" id="apply" href="${requestForms[key]}" target="_blank" rel="noopener noreferrer">${t.cta} ${icon('M9 23L23 9M10 9h13v13')}</a><p class="applyhint">새 창에서 신청서를 작성하고 ‘제출’을 누르면<br>에이치메디톡이 확인 후 연락드립니다.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
+ <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔.pdf" download="Hmeditalk 컨설팅 브로셔.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><a class="primary" id="apply" href="${requestForm}" target="_blank" rel="noopener noreferrer">컨설팅 상담 신청 ${icon('M9 23L23 9M10 9h13v13')}</a><p class="applyhint">개원의는 병원명을 입력하고, 개원예정의는<br>‘개원예정의’를 선택해 주세요.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
  box.querySelectorAll('.paper').forEach(button=>button.onclick=()=>viewSheet(button));
  $('switch').onclick=()=>guide(isOpen?'plan':'open');
  $('manual').onclick=()=>{position=window.scrollY;application()};
  if(restore)window.scrollTo(0,position);
 }
 function application(){
- const current=role==='open', t=options[role];
- panel('안내로 돌아가기',`<div class="pad"><div class="kicker">${t.name} · ${current?'운영 점검':'개원 준비'}</div><h1>컨설팅 상담 신청</h1><p class="lead">${current?'운영 중인 병원명과 연락처를 남겨 주세요.':'이름과 전화번호를 입력하세요. 병원명은 ‘개원예정의’로 자동 입력됩니다.'}</p>
+ let current=true;
+ panel('안내로 돌아가기',`<div class="pad"><div class="kicker">에이치메디톡</div><h1>컨설팅 상담 신청</h1><p class="lead">병원명을 입력하거나 ‘개원예정의’를 선택해 주세요.</p>
  <p class="fine" style="margin-top:14px">입력 후 메일 또는 문자 앱에서 전송합니다. 환자 정보는 입력하지 마세요.</p>
  
  <form id="request" autocomplete="off" novalidate><label class="extra-field" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
  <label class="field">이름<input required id="applicant" maxlength="30" placeholder="성함을 입력해 주세요" autocomplete="off"></label>
  <label class="field">전화번호<input required id="tel" maxlength="15" type="tel" placeholder="010-0000-0000" autocomplete="off"></label>
- ${current?'<label class="field">병원명<input required id="clinic" maxlength="60" placeholder="병원명을 입력해 주세요" autocomplete="off"></label>':'<label class="field">병원명<input readonly id="clinic" value="개원예정의" autocomplete="off"></label>'}
- <div class="privacy"><p><b>개인정보 수집·이용 안내</b> · <a href="https://www.hmeditalk.com/shop_info/privacy.htm" target="_blank" rel="noreferrer">처리방침</a></p><p>에이치메디톡은 상담 접수와 회신을 위해 이름, 전화번호, 개원 구분${current?', 병원명':''}을 수집합니다. 상담 목적을 달성한 뒤 지체 없이 파기합니다. 이메일로 보내면 발신 이메일 주소도 함께 전달됩니다.</p><p>동의를 거부하실 수 있습니다. 동의하지 않으면 온라인 상담 신청이 어렵습니다.</p></div>
+ <label class="field">병원명<input required id="clinic" maxlength="60" placeholder="병원명을 입력해 주세요" autocomplete="off"></label>
+ <label class="consent"><input type="checkbox" id="planning">개원예정의</label>
+ <div class="privacy"><p><b>개인정보 수집·이용 안내</b> · <a href="https://www.hmeditalk.com/shop_info/privacy.htm" target="_blank" rel="noreferrer">처리방침</a></p><p>에이치메디톡은 상담 접수와 회신을 위해 이름, 전화번호, 병원명 또는 개원예정 여부를 수집합니다. 상담 목적을 달성한 뒤 지체 없이 파기합니다. 이메일로 보내면 발신 이메일 주소도 함께 전달됩니다.</p><p>동의를 거부하실 수 있습니다. 동의하지 않으면 온라인 상담 신청이 어렵습니다.</p></div>
  <label class="consent"><input type="checkbox" required id="agree">[필수] 상담을 위한 개인정보 수집·이용 동의</label>
  <p id="err" class="error" role="alert" hidden></p>
- <button class="primary" type="submit">신청 내용 확인하기</button></form>${dial}<button class="sub" id="change">개원 구분 다시 선택</button></div>`,()=>guide(role,true));
- $('change').onclick=choose;
+ <button class="primary" type="submit">신청 내용 확인하기</button></form>${dial}</div>`,()=>guide(role,true));
+ let savedClinic='';
+ $('planning').onchange=()=>{
+  current=!$('planning').checked;
+  const field=$('clinic');
+  if(!current)savedClinic=field.value;
+  field.readOnly=!current; field.required=current;
+  field.value=current?savedClinic:'개원예정의';
+  clearError();
+ };
 
  function clearError(){$('err').hidden=true;box.querySelectorAll('[aria-invalid]').forEach(x=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby')})}
  $('request').oninput=clearError;
@@ -350,13 +356,13 @@ function application(){
   if(!/^(?:010\d{8}|02\d{7,8}|0(?:1[16789]|[3-6][1-5]|70)\d{7,8})$/.test(tel))return fail('tel','전화번호를 확인해 주세요. 숫자와 하이픈만 입력해 주세요');
   if(current&&(!clinic||/^[=+@'-]|[<>]/.test(clinic)))return fail('clinic','운영 중인 병원명을 입력해 주세요.');
   if(!$('agree').checked)return fail('agree','상담을 신청하려면 개인정보 수집·이용에 동의해 주세요.');
-  const text=['[에디핀의 아침노트] 컨설팅 상담 신청','개원 구분  '+t.name,'이름  '+name,'연락처  '+tel.replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')];
+  const text=['[에디핀의 아침노트] 컨설팅 상담 신청','개원 구분  '+(current?'개원의':'개원예정의'),'이름  '+name,'연락처  '+tel.replace(/^(02|0\d{2})(\d{3,4})(\d{4})$/,'$1-$2-$3')];
   text.push('병원명  '+clinic);
   text.push('상담용 개인정보 수집·이용에 동의합니다.');
   const content=text.join('\r\n');
   const form=$('request');
-  const change=()=>{application();$('applicant').value=name;$('tel').value=tel;if(current)$('clinic').value=clinic;};
-  panel('입력 수정', `<div class="pad"><div class="kicker">상담 신청 · ${t.name}</div><h1>보낼 내용을 확인해 주세요</h1>
+  const change=()=>{application();$('applicant').value=name;$('tel').value=tel;if(current)$('clinic').value=clinic;else $('planning').click();};
+  panel('입력 수정', `<div class="pad"><div class="kicker">상담 신청 · ${current?'개원의':'개원예정의'}</div><h1>보낼 내용을 확인해 주세요</h1>
     <p class="lead">메일이나 문자 앱에서 <b>보내기</b>를 눌러야 에이치메디톡에 전달됩니다.</p>
     <div class="sample"><h2>상담 신청 내용</h2><p id="review" style="white-space:pre-line;padding:16px;overflow-wrap:anywhere"></p></div>
     <button class="primary" id="email">이메일로 신청하기</button>

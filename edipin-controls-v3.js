@@ -340,7 +340,7 @@ function open(){
   if(busy||dialog.open)return;
   if(Notification.permission==='denied'){notice(denied);showGuide(true);return;}
   submit.textContent='동의하고 신청하기';
-  display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'매일 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
+  display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'법정공휴일을 제외한 월~금 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
   showGuide(false);
 }
 function bounded(task,ms,reason){

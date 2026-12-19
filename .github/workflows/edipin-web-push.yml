@@ -2,8 +2,8 @@ name: Edipin web push
 on:
   schedule:
     # UTC, for Seoul 07:46, 07:56 and 08:04. OneSignal handles the 08:10 slot.
-    - cron: '46,56 22 * * *'
-    - cron: '4 23 * * *'
+    - cron: '46,56 22 * * 0-4'
+    - cron: '4 23 * * 0-4'
   push:
     branches: [main]
     paths:
@@ -158,9 +158,19 @@ jobs:
               raise ValueError("History check incomplete")
 
 
+          def closed(day):
+              source = Path("edipin-introduction.js").read_text(encoding="utf-8")
+              calendar = json.loads(re.search(r"^const EDIPIN_HOLIDAYS=(.+);$", source, re.M)[1])
+              dates = calendar.get(str(day.year))
+              return (day.weekday() >= 5 or not dates or day.strftime("%m-%d") in dates)
+
+
           def main():
               clock = now()
               day = clock.date()
+              if closed(day):
+                  print("Seoul non-publication day or calendar pending. No request sent.")
+                  return
               if os.getenv("PUSH_MODE") == "check":
                   key = os.getenv("APP_KEY", "").strip()
                   check(key, "Missing credential")
