@@ -48,7 +48,7 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch(
 const day=t=>Math.floor((t+32400000)/86400000);
 const dateStr=t=>new Date(t+32400000).toISOString().slice(0,16).replace('T',' ')+' (한국시간)';
 const denied='브라우저에서 알림이 차단돼 있습니다. 사이트 설정에서 알림 차단을 해제한 뒤 다시 신청해 주세요.';
-const lock=state=>{for(const n of [btn,submit,cancel,renew,...boxes])n.disabled=state;};
+const lock=state=>{for(const n of [btn,submit,cancel,renew,el('stopExisting'),...boxes])n.disabled=state;};
 const hide=()=>{panel.hidden=true;btn.setAttribute('aria-expanded','false');boxes.forEach(c=>c.checked=false);};
 let unsub=false,service=null,busy=false;
 function render(){
@@ -140,11 +140,58 @@ async function change(enable){
       '해지 완료를 확인하지 못했습니다. 브라우저 사이트 설정에서 알림을 차단하고 새로고침 후 다시 시도해 주세요.');
   }finally{busy=false;lock(false);}
 }
-btn.onclick=()=>{if(!panel.hidden){hide();hint('');}else if(unsub)return change(false);else open();};
-renew.onclick=open;el('stopExisting').onclick=()=>change(false);
+let stopDialog;
+function askToStop(){
+  if(busy||stopDialog?.open)return;
+  if(!stopDialog){
+    const dialog=document.createElement('dialog');
+    if(typeof dialog.showModal!=='function'){
+      if(window.confirm('이 브라우저에서 에디핀의 아침노트 알림을 해지할까요?\n취소하면 알림이 유지됩니다.'))return change(false);
+      return;
+    }
+    dialog.id='stopPushDialog';
+    dialog.setAttribute('aria-labelledby','stopPushTitle');
+    dialog.setAttribute('aria-describedby','stopPushDetail');
+    dialog.innerHTML=`
+      <style>
+        #stopPushDialog{margin:auto;padding:0;width:min(360px,calc(100% - 32px));border:none;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 14px 48px #001a3033}
+        #stopPushDialog::backdrop{background:rgba(7,23,39,.52)}
+        #stopPushDialog .question{padding:24px 20px 20px}
+        #stopPushTitle{font-size:19px;line-height:1.4}
+        #stopPushDetail{font-size:15px;margin:10px 0 22px}
+        #stopPushDialog .tools{gap:10px}
+        #stopPushDialog button{flex:1 1 98px;font-size:15px;min-height:46px;padding:8px}
+        #confirmStop{color:light-dark(#a32a2a,#ffaba4)}
+      </style>
+      <div class="question">
+        <h2 id="stopPushTitle">아침노트 알림을 해지할까요?</h2>
+        <p id="stopPushDetail">해지하면 이 브라우저에서 매일 아침 8시 10분에 보내는 알림을 받을 수 없습니다.</p>
+        <div class="tools">
+          <button type="button" class="primary" id="keepPush" autofocus>알림 유지</button>
+          <button type="button" id="confirmStop">해지하기</button>
+        </div>
+      </div>`;
+    el('push').appendChild(dialog);
+    const keep=el('keepPush');
+    keep.onclick=()=>dialog.close();
+    dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+    el('confirmStop').onclick=()=>{
+      if(!dialog.open||busy)return;
+      dialog.close();
+      return change(false);
+    };
+    stopDialog=dialog;
+  }
+  stopDialog.showModal();
+  el('keepPush').focus();
+}
+function dismissStop(){if(stopDialog?.open)stopDialog.close();}
+window.addEventListener('pagehide',dismissStop);
+btn.onclick=()=>{if(!panel.hidden){hide();hint('');}else if(unsub)return askToStop();else open();};
+renew.onclick=open;el('stopExisting').onclick=askToStop;
 cancel.onclick=()=>{hide();hint('');btn.focus();};
 submit.onclick=()=>change(true);
-window.addEventListener('storage',e=>{if(e.key===key&&!busy){hide();hint('');render();}});
+window.addEventListener('storage',e=>{if((e.key===key||e.key===null)&&!busy){dismissStop();hide();hint('');render();}});
 window.addEventListener('pageshow',()=>{if(!busy){hide();render();}});
 hide();render();
 })();
