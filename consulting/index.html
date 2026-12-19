@@ -26,6 +26,29 @@ dialog{color:inherit;background:#fff;border:0;padding:0;border-radius:22px;width
 #hm .posterPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #hm .posterPair .paper span{font-size:13px}
 #hm .materials>summary:focus-visible{outline:2px solid #08796c;outline-offset:2px}
+#hm .brochure{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;margin:3px 0 16px;border:1px solid #bdd4d1;border-radius:13px;background:#f6faf9;color:#10314a;text-decoration:none;line-height:1.5;font-size:16px;letter-spacing:-.04em}
+#hm .brochure small{display:block;font-size:13px;color:#43615f;margin-top:3px;letter-spacing:-.02em}
+#hm .brochure svg{color:#006f66;flex:none;width:26px;height:26px}
+#hm .brochure:hover,#hm .brochure:focus-visible{background:#e8f5f1;border-color:#00746b}
+#hm .changes{padding:27px var(--pad) 22px;background:#fff;word-break:keep-all;overflow-wrap:anywhere;border-bottom:1px solid #dce7e4}
+#hm .changes h2{font-size:clamp(19px,5.7vw,24px);line-height:1.4;letter-spacing:-.052em;margin:0;color:#10314a;outline:none}
+#hm .changes ol{padding:0;margin:22px 0 0;list-style:none}
+#hm .changes li{position:relative;padding:0 0 20px 25px;color:#006f66}
+#hm .changes li:before{content:"";position:absolute;left:5px;top:10px;bottom:-10px;width:2px;background:#addad1}
+#hm .changes li:nth-child(3):before{background:linear-gradient(#addad1,#d4b579)}
+#hm .changes li:last-child:before{display:none}
+#hm .changes li:after{content:"";position:absolute;left:0;top:5px;width:8px;height:8px;box-sizing:content-box;border:2px solid currentColor;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px white}
+#hm .changes li:last-child{color:#815d23}
+#hm .changes li:last-child:after{background:white}
+#hm .changes time{font-size:15px;line-height:22px;font-weight:750;letter-spacing:.01em}
+#hm .changes time span{display:inline-block;margin-left:9px;font-size:12px;line-height:20px;vertical-align:2px;background:#e9f6f2;border-radius:10px;padding:0 8px;letter-spacing:-.025em}
+#hm .changes li:last-child span{background:#faf1df}
+#hm .changes h3{margin:5px 0 4px;color:var(--ink);font-size:17px;line-height:1.45}
+#hm .changes p{margin:0;color:#395263;font-size:15px;line-height:1.64;letter-spacing:-.033em;text-wrap:pretty}
+#hm .changes .bridge{padding:14px 16px;color:#10534e;background:#eef8f5;border-radius:12px;font-weight:650}
+#hm .changes summary,#hm .changes a{font-size:13px;color:#47616b;padding:10px 0;cursor:pointer}
+#hm .changes details{margin:6px 0 -8px}
+#hm .changes a{display:block;text-decoration:underline;text-underline-offset:3px}
 #hm .why{background:linear-gradient(180deg,#fffdf8,#f6f8f7);padding:26px var(--pad);border-bottom:1px solid #dce7e4;scroll-margin-top:0}
 #hm .why h2{color:#007369;display:flex;align-items:center;gap:9px;font-size:15px;letter-spacing:-.03em;margin:0 0 8px;font-weight:750}
 #hm .why h2:before{content:"";width:23px;height:3px;background:#b99552}
@@ -211,6 +234,24 @@ function openingPlan(){
  <p class="takeaway">영양수액 진료와 실손보험 상담은 개원 전에 준비하세요. 병원이 자리 잡는 동안에도 에이치메디톡이 함께합니다.</p>
  </section>`;
 }
+function openingChanges(){
+ return `<section class="changes" aria-labelledby="changesTitle">
+ <div class="kicker">개원 전 확인할 네 가지 변화</div>
+ <h2 id="changesTitle" tabindex="-1">지금 개원하는 병원은<br>달라진 환경에서 시작합니다.</h2>
+ <ol>
+ <li><time datetime="2025-10">2025.10<span>확대 시행</span></time><h3>실손24 청구 전산화 확대</h3><p>의원과 약국까지 확대됐습니다. 전자차트를 선택할 때 실손24 연계 여부와 청구서류 전송 절차를 확인하세요.</p></li>
+ <li><time datetime="2026-05">2026.05<span>출시</span></time><h3>5세대 실손보험 출시</h3><p>5세대 실손보험의 비중증 비급여 특약은 비급여 주사제를 보장하지 않습니다. 환자가 가입한 상품에 따라 상담 내용을 구분하세요.</p></li>
+ <li><time datetime="2026-07">2026.07<span>시행</span></time><h3>도수치료 관리급여 전환</h3><p>도수치료를 계획하신다면 새 수가와 급여 인정 기준을 반영해 예상 매출과 원가를 다시 계산하세요.</p></li>
+ <li><time datetime="2027-01">2027.01<span>시행 예정</span></time><h3>검체검사 위·수탁 개편</h3><p>검사를 의뢰하는 병원과 검사기관의 청구 코드가 분리됩니다. 계약 전에 검사비 정산 방식과 전자차트 설정을 확인하세요.</p></li>
+ </ol>
+ <p class="bridge">영양수액 진료를 준비할 때도 수액 구성과 함께 진료기록에 남길 내용과 직원이 환자에게 안내할 범위를 미리 정해 두세요.</p>
+ <details><summary>공식 자료 보기 · 2026년 12월 기준</summary>
+ <a href="https://www.fsc.go.kr/no010101/85456" target="_blank" rel="noopener noreferrer">금융위원회 · 실손24 청구 전산화 확대 ↗</a>
+ <a href="https://www.fsc.go.kr/no010101/86831" target="_blank" rel="noopener noreferrer">금융위원회 · 5세대 실손보험 출시 ↗</a>
+ <a href="https://www.hira.or.kr/rc/insu/insuadtcrtr/InsuAdtCrtrPopup.do?brdScnBltNo=4&amp;isPopupYn=Y&amp;mtgHmeDd=20260701&amp;mtgMtrRegSno=1&amp;sno=4" target="_blank" rel="noopener noreferrer">건강보험심사평가원 · 도수치료 관리급여 전환 ↗</a>
+ <a href="https://www.hira.or.kr/bbsDummy.do?brdBltNo=12399&amp;brdScnBltNo=4&amp;pageIndex=1&amp;pgmid=HIRAA020002000100" target="_blank" rel="noopener noreferrer">건강보험심사평가원 · 검체검사 위·수탁 개편 ↗</a>
+ </details></section>`;
+}
 function whyHMediTalk(isOpen){
  const lead=isOpen?'같은 수액이라도<br>보장 조건은 다를 수 있습니다.':'“이 수액도 실손보험이 되나요?”<br>첫 상담부터 필요한 안내 기준';
  return `<section class="why" aria-labelledby="whyTitle">
@@ -249,7 +290,7 @@ function guide(key,restore=false){
  if(!restore)position=0;
  role=key;const t=options[key],isOpen=key==='open';
  panel('다시 선택',`<div class="guide"><div class="hero ${isOpen?'practice':'planning'}"><img src="${t.photo}" alt=""><div class="kicker">${isOpen?'개원의를 위한 컨설팅':'개원을 준비하는 원장님께'}</div><h1>${t.headline}</h1><small>AI 연출 이미지 · 실제 고객 병원과 무관합니다.</small></div>
- ${isOpen?'':openingPlan()}
+ ${isOpen?'':openingPlan()+openingChanges()}
  ${whyHMediTalk(isOpen)}
  <section class="strengths" aria-labelledby="strengthTitle">
  <p class="eyeline">${t.title}</p>
@@ -278,7 +319,7 @@ function guide(key,restore=false){
  <p class="fine">병원 안내물 디자인 예시입니다. 실제 치료는 환자 상태와 의료진의 판단에 따라 달라지며, 특정 효과나 보험금 지급을 보장하지 않습니다.</p></details>
  <details><summary>컨설팅은 어떻게 진행되나요?</summary><p><b>첫 상담</b><br>${isOpen?'현재 쓰는 수액 구성과 서류, 반복되는 환자 문의를 듣습니다.':'예정 진료과와 개원 일정, 전자차트 도입 계획을 듣습니다.'}</p><p><b>병원별 설계와 적용</b><br>원장님과 검토한 수액 구성을 전자차트에 설정하고, 직원에게 환자 상담 방법과 진료서류 발급 절차를 교육합니다.</p><p><b>운영 점검과 사후관리</b><br>약관이나 고시가 바뀌면 안내 기준을 검토합니다. 보험사의 추가 서류 요청이나 환자 민원에 대응할 때도 함께합니다.</p></details>
  <details><summary>진료과별 영양수액 월 매출 사례 6건</summary><table><thead><tr><th scope="col">진료과</th><th scope="col">월 매출</th></tr></thead><tbody>${[['내과','4,200'],['가정의학과','4,000'],['365의원(응급의학)','7,000'],['이비인후과','2,500'],['피부과','2,200'],['통증·정형계열','3,000']].map(([name,n])=>`<tr><td>${name}</td><td>${n}만 원</td></tr>`).join('')}</tbody></table><p class="fine">에이치메디톡 컨설팅을 받은 개별 병·의원의 과거 영양수액 월 매출입니다. 순이익이나 매출 증가액을 뜻하지 않으며, 컨설팅만의 효과나 동일한 성과를 보장하지 않습니다.</p></details></div>
- <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="primary" id="apply" href="${requestForms[key]}" target="_blank" rel="noopener noreferrer">${t.cta} ${icon('M9 23L23 9M10 9h13v13')}</a><p class="applyhint">새 창에서 신청서를 작성하고 ‘제출’을 누르면<br>에이치메디톡이 확인 후 연락드립니다.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
+ <div class="bottom"><p class="fine">진단과 처방은 담당 의료진이 실제 진료에 근거해 판단합니다. 보험금 지급이나 매출을 보장하지 않습니다.</p><a class="brochure" id="brochure" href="/consulting/${key}/Hmeditalk 컨설팅 브로셔.pdf" download="Hmeditalk 컨설팅 브로셔.pdf" target="_blank" rel="noopener noreferrer"><span><strong>Hmeditalk 컨설팅 브로셔</strong><small>PDF 다운로드 · 2쪽 · ${isOpen?'263 KB':'1.6 MB'}</small></span>${icon('M16 4v16m-7-7 7 7 7-7M5 21v6h22v-6')}</a><a class="primary" id="apply" href="${requestForms[key]}" target="_blank" rel="noopener noreferrer">${t.cta} ${icon('M9 23L23 9M10 9h13v13')}</a><p class="applyhint">새 창에서 신청서를 작성하고 ‘제출’을 누르면<br>에이치메디톡이 확인 후 연락드립니다.</p>${dial}<div class="extra"><button class="sub" id="manual">이메일·문자로 신청</button><button class="sub" id="switch">${t.other}</button></div></div></div>`,choose);
  box.querySelectorAll('.paper').forEach(button=>button.onclick=()=>viewSheet(button));
  $('switch').onclick=()=>guide(isOpen?'plan':'open');
  $('manual').onclick=()=>{position=window.scrollY;application()};
@@ -319,7 +360,7 @@ function application(){
     <p class="lead">메일이나 문자 앱에서 <b>보내기</b>를 눌러야 에이치메디톡에 전달됩니다.</p>
     <div class="sample"><h2>상담 신청 내용</h2><p id="review" style="white-space:pre-line;padding:16px;overflow-wrap:anywhere"></p></div>
     <button class="primary" id="email">이메일로 신청하기</button>
-    <p class="fine center" style="margin-top:6px">hmeditalk@naver.com</p>
+    <p class="fine center" style="margin-top:6px">tsrpop1@hmedit.com</p>
     <button class="outline" id="sms">문자로 신청하기</button>
     <p class="fine center" style="margin-top:6px">010-3582-6764 · 요금제에 따라 문자 비용이 발생할 수 있습니다.</p>
     <p class="previewNote" id="check" role="status" hidden></p>
@@ -332,7 +373,7 @@ function application(){
     note('앱에서 수신처와 신청 내용을 확인하고 보내 주세요. 앱이 열리지 않으면 신청 내용을 복사해 회사 이메일로 보내실 수 있습니다.');
     window.location.href=link;
   }
-  $('email').onclick=()=>compose('mailto:hmeditalk@naver.com?subject='+encodeURIComponent('[에디핀] 컨설팅 상담 신청')+'&body='+encodeURIComponent(content));
+  $('email').onclick=()=>compose('mailto:tsrpop1@hmedit.com?subject='+encodeURIComponent('[에디핀] 컨설팅 상담 신청')+'&body='+encodeURIComponent(content));
   $('sms').onclick=()=>compose('sms:01035826764'+(/iPhone|iPad|iPod/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(content));
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(content);note('신청 내용을 복사했습니다. 보내신 뒤에는 클립보드에서 지워 주세요.')}catch(e){note('위 신청 내용을 길게 눌러 복사하세요.')}};
   $('clear').onclick=()=>{box.replaceChildren();leave()};
@@ -343,6 +384,19 @@ window.addEventListener('pageshow',e=>{if(e.persisted)choose()});
 function startGuide(){
  const params=new URLSearchParams(location.search);
  if(params.get('guide')==='plan'){guide('plan');return}
+ const brochure=params.get('brochure');
+ if(brochure==='open'||brochure==='plan'){
+  guide(brochure);
+  $('brochure').focus({preventScroll:true});
+  $('brochure').scrollIntoView({block:'center'});
+  return;
+ }
+ if(params.get('changes')==='plan'){
+  guide('plan');
+  $('changesTitle').focus({preventScroll:true});
+  box.querySelector('.changes').scrollIntoView({block:'start'});
+  return;
+ }
  const strengths=params.get('strengths');
  if(strengths==='open'||strengths==='plan'){
   guide(strengths);
