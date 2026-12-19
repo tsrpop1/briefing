@@ -418,6 +418,37 @@ function observe(target,test,timeout,operation){
 function isRegistered(sub){
   return Notification.permission==='granted'&&sub.optedIn===true&&!!sub.id&&!!sub.token;
 }
+// In OneSignal v16, optIn() with permission already granted can just clear
+// the opt-out flag. Starting push registration is a separate operation.
+async function registerDevice(os,sub){
+  if(isRegistered(sub))return;
+  const end=Date.now()+35000;
+  let mode='register';
+  try{
+    if(!sub.token||!sub.id){
+      hint('이 기기에 아침 알림을 등록하고 있습니다.');
+      const started=await bounded(os.Notifications.requestPermission(),35000,'start timeout');
+      if(started===false&&!sub.token)throw Error('no registration');
+    }
+    if(Notification.permission!=='granted')throw Error('permission changed');
+    if(!sub.optedIn){
+      mode='activate';
+      await bounded(sub.optIn(),Math.max(1,end-Date.now()),'activation timeout');
+    }
+    if(!isRegistered(sub)){
+      mode='confirm';
+      await observe(sub,()=>isRegistered(sub),Math.max(1,end-Date.now()));
+    }
+  }catch(error){
+    if(isRegistered(sub))return;
+    if(error?.name==='NotAllowedError'||Notification.permission!=='granted')throw Object.assign(Error('permission'),{name:'NotAllowedError'});
+    if(mode==='register'&&['start timeout','no registration'].includes(error?.message))throw Error('registration unavailable');
+    if(!sub.token&&mode==='confirm')throw Error('missing token');
+    if(sub.token&&!sub.id)throw Error('missing id');
+    if(!sub.optedIn&&mode!=='register')throw Error('inactive');
+    throw error;
+  }
+}
 function report(stage,err,enable){
   const code=String(err?.message||'');
   const offline=navigator.onLine===false;
@@ -432,7 +463,10 @@ function report(stage,err,enable){
   }
   if(stage==='register'){
     if(err?.name==='NotAllowedError')return '기기에서 푸시 등록을 허용하지 않았습니다. 휴대폰과 브라우저의 알림 권한을 확인해 주세요. [P3]';
-    if(code==='pending')return '알림 등록 응답이 늦어지고 있습니다. 다시 시도하면 이 기기의 등록 상태부터 확인합니다. [R1]';
+    if(code==='registration unavailable')return '기기 등록 요청이 완료되지 않았습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요. [R3]';
+    if(code==='missing token')return '기기 알림 연결을 확인하지 못했습니다. 앱을 완전히 닫고 홈 화면에서 다시 열어 주세요. [R4]';
+    if(code==='missing id')return '기기 연결은 확인했지만 알림 서비스의 등록 번호가 아직 없습니다. 잠시 뒤 다시 시도해 주세요. [R5]';
+    if(code==='inactive')return '알림 수신이 활성화되지 않았습니다. 기기와 사이트의 알림 권한을 확인한 뒤 다시 시도해 주세요. [R6]';
     return '기기를 알림 서비스에 등록하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요. [R2]';
   }
   if(stage==='consent')return '기기 등록은 확인했지만 수신동의 기록을 확인하지 못했습니다. 다시 시도해 주세요. [C1]';
@@ -467,11 +501,7 @@ async function change(enable){
     if(enable){
       stage='register';hint('이 기기의 알림 등록 상태를 확인하고 있습니다.');
       slow=setTimeout(()=>hint('알림 서비스의 응답을 기다리고 있습니다. 이 화면에서 잠시 기다려 주세요.'),8000);
-      if(!isRegistered(sub)){
-        await observe(sub,()=>isRegistered(sub),35000,()=>{
-          if(!sub.optedIn||!sub.token)return sub.optIn();
-        });
-      }
+      await registerDevice(os,sub);
       clearTimeout(slow);
       stage='consent';hint('수신동의 기록을 확인하고 있습니다.');
       await bounded(os.User.addTag(tag,stamp),12000,'consent timeout');
