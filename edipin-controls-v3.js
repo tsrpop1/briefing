@@ -439,6 +439,7 @@ const denied='브라우저 설정에서 이 사이트의 알림을 허용한 뒤
 const lock=state=>{if(el('pushAll'))el('pushAll').disabled=state;for(const n of [btn,submit,cancel,renew,stopLink,stop,keep,...boxes])n.disabled=state;};
 let renewal='';
 function render(){
+  if(!busy)void checkConnection();
   const r=read(),permitted=Notification.permission==='granted';
   const known=r&&Number.isFinite(r.ts)&&r.ts>0&&r.ts<=Date.now();
   const age=known?day(Date.now())-day(r.ts):Infinity;
@@ -601,6 +602,7 @@ async function change(enable){
   }
   if(navigator.onLine===false){hint('인터넷 연결을 확인한 뒤 다시 시도해 주세요. [N1]');return;}
   busy=true;lock(true);
+  if(health){generation++;health.hidden=true;}
   const ts=Date.now(),stamp=String(Math.floor(ts/1000));
   let stage='storage',slow;
   try{
@@ -639,7 +641,6 @@ async function change(enable){
     if(previous?.ts)localStorage.removeItem(key+'.reminder.'+previous.ts);
     localStorage.setItem(key,result);
     if(localStorage.getItem(key)!==result)throw Error('receipt');
-    render();
     display('done',enable?'알림 신청이 완료됐습니다.':'알림이 해지됐습니다.',
       '에이치메디톡 · '+dateStr(ts)+'\n광고성 웹 푸시 수신동의'+(enable?'를 등록했습니다.':'를 철회했습니다.'));
     if(enable&&!installed){
@@ -650,8 +651,64 @@ async function change(enable){
   }catch(e){
     hint(report(stage,e,enable));
     if(enable)submit.textContent='다시 시도하기';
-    if(stage==='record'||stage==='consent'||stage==='register')render();
-  }finally{clearTimeout(slow);busy=false;lock(false);}
+  }finally{clearTimeout(slow);busy=false;lock(false);render();}
+}
+// Registration on this device is not proof of delivery. Never request permission,
+// opt in, update a consent tag or send a test message during a health check.
+const health=el('pushHealth'),healthText=el('pushHealthText');
+const recheck=el('pushRecheck'),repair=el('pushRepair');
+let generation=0;
+async function checkConnection(){
+  if(!health||busy)return;
+  const seq=++generation,r=read();
+  health.hidden=true;
+  if(!r||r.on!==true||!Number.isFinite(r.ts)||r.ts<=0||r.ts>Date.now()||needsIcon)return;
+  const age=day(Date.now())-day(r.ts);
+  function current(){
+    const saved=read();
+    return seq===generation&&!busy&&saved?.on===true&&saved.ts===r.ts;
+  }
+  function show(message,again=false,waiting=false){
+    if(!current())return;
+    healthText.textContent=message;
+    repair.hidden=!again;
+    recheck.disabled=waiting;
+    health.hidden=false;
+  }
+  if(age>=730)return show('알림 수신 기간이 만료됐습니다.',true);
+  if(Notification.permission==='denied')return show('이 기기에서 알림이 차단돼 있습니다. 사이트 알림 권한을 확인해 주세요.');
+  if(Notification.permission!=='granted')return show('알림 권한이 필요합니다.',true);
+  if(r.collection!==true||r.transfer!==true||r.webAd!==true)
+    return show('알림 동의 내역을 다시 확인해 주세요.',true);
+  if(navigator.onLine===false)return show('인터넷에 연결한 뒤 다시 확인해 주세요.');
+  show('알림 연결 확인 중…',false,true);
+  try{
+    const reg=await bounded(navigator.serviceWorker.getRegistration('/'),5000,'worker');
+    if(!current())return;
+    if(!reg)return show('이 기기에 알림이 등록되어 있지 않습니다.',true);
+    if(!reg.active||!reg.pushManager)throw Error('worker unavailable');
+    const push=await bounded(reg.pushManager.getSubscription(),5000,'browser');
+    if(!current())return;
+    if(!push||(push.expirationTime!=null&&push.expirationTime<=Date.now()))
+      return show('이 브라우저의 알림 연결이 끊겼습니다.',true);
+    if(Notification.permission!=='granted')throw Error('permission changed');
+    const os=await sdk();
+    if(!current())return;
+    const sub=os.User.PushSubscription;
+    const tags=await bounded(os.User.getTags(),5000,'tags');
+    if(!current())return;
+    if(!isRegistered(sub)||String(tags?.[tag])!==String(Math.floor(r.ts/1000)))
+      return show('알림 등록 정보를 확인할 수 없습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
+    show('이 기기의 알림 등록 정보가 확인됐습니다.');
+  }catch(e){show('현재 알림 연결을 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.');}
+}
+if(health){
+  recheck.onclick=checkConnection;
+  repair.onclick=()=>{if(!busy&&read()?.on===true&&!repair.hidden)open();};
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&!busy&&!dialog.open)render();
+  });
+  window.addEventListener('online',()=>{if(!busy&&!dialog.open)render();});
 }
 function askToStop(){
   if(busy||dialog.open)return;
