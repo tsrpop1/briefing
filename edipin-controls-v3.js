@@ -600,6 +600,11 @@ async function change(enable){
     hint('알림 신청에 필요한 세 항목을 확인해 주세요.');
     const missing=boxes.find(c=>!c.checked);if(missing)missing.focus();return;
   }
+  if(!enable){
+    // A pending withdrawal blocks renewal even if the network or SDK fails.
+    const saved=read();
+    if(saved?.on)try{localStorage.setItem(stopKey,String(saved.ts));localStorage.removeItem(proofKey);}catch{}
+  }
   if(navigator.onLine===false){hint('인터넷 연결을 확인한 뒤 다시 시도해 주세요. [N1]');return;}
   busy=true;lock(true);
   if(health){generation++;health.hidden=true;}
@@ -658,6 +663,60 @@ async function change(enable){
 const health=el('pushHealth'),healthText=el('pushHealthText');
 const recheck=el('pushRecheck'),repair=el('pushRepair');
 let generation=0;
+// Only remember times, never the endpoint or subscription ID. A missing
+// subscription is ambiguous: do not turn on global autoResubscribe or opt in.
+const stopKey=key+'.stopPending',proofKey=key+'.verifiedExpiry',attemptKey=key+'.renewAttempt';
+const expired=p=>Number.isFinite(p?.expirationTime)&&p.expirationTime<=Date.now();
+function matches(os,p,r,tags){
+  const sub=os.User.PushSubscription;
+  return !!p&&!expired(p)&&!!p.endpoint&&sub.token===p.endpoint&&isRegistered(sub)&&
+    String(tags?.[tag])===String(Math.floor(r.ts/1000));
+}
+function rememberExpiry(r,p){
+  if(Number.isFinite(p.expirationTime)&&p.expirationTime>r.ts)
+    localStorage.setItem(proofKey,r.ts+':'+p.expirationTime);
+  else localStorage.removeItem(proofKey);
+}
+let recovery=null;
+async function recoverExpired(reg,p,r){
+  const marker=r.ts+':'+p.expirationTime;
+  function eligible(){
+    const saved=read();
+    return !busy&&!dialog.open&&!document.hidden&&navigator.onLine!==false&&
+      saved?.on===true&&saved.ts===r.ts&&saved.ts<=Date.now()&&day(Date.now())-day(saved.ts)<730&&
+      saved.collection===true&&saved.transfer===true&&saved.webAd===true&&
+      saved.version===2&&saved.policy==='2026-12-19'&&Notification.permission==='granted'&&
+      localStorage.getItem(stopKey)!==String(r.ts)&&localStorage.getItem(proofKey)===marker;
+  }
+  if(!p.endpoint||!expired(p)||p.expirationTime<=r.ts||!navigator.locks?.request||!eligible())return false;
+  if(recovery)return recovery;
+  recovery=navigator.locks.request('edipin-push-renew',{ifAvailable:true},async held=>{
+    if(!held||!eligible())return false;
+    const fresh=await bounded(reg.pushManager.getSubscription(),5000,'browser');
+    if(!fresh||fresh.endpoint!==p.endpoint||fresh.expirationTime!==p.expirationTime||!eligible())return false;
+    // The SDK processes expiration during initialization. Never run a second
+    // registration in parallel or force an unsubscribe to obtain a new token.
+    if(service||localStorage.getItem(attemptKey)===marker)return false;
+    localStorage.setItem(attemptKey,marker);
+    if(localStorage.getItem(attemptKey)!==marker||!eligible())return false;
+    const os=await sdk();
+    if(!eligible())return false;
+    let renewed;
+    await observe(os.User.PushSubscription,async()=>{
+      if(!eligible())throw Error('cancelled');
+      const next=await reg.pushManager.getSubscription();
+      if(!next||expired(next))return false;
+      const tags=await os.User.getTags();
+      if(!eligible()||!matches(os,next,r,tags))return false;
+      renewed=next;
+      return true;
+    },8000);
+    if(!eligible())return false;
+    rememberExpiry(r,renewed);
+    return true;
+  }).finally(()=>{recovery=null;});
+  return recovery;
+}
 async function checkConnection(){
   if(!health||busy)return;
   const seq=++generation,r=read();
@@ -675,6 +734,10 @@ async function checkConnection(){
     recheck.disabled=waiting;
     health.hidden=false;
   }
+  try{
+    if(localStorage.getItem(stopKey)===String(r.ts))return show('알림 해지 처리를 확인해 주세요. 자동 복구는 중단됐습니다.');
+    if(Notification.permission!=='granted')localStorage.removeItem(proofKey);
+  }catch{return show('기기 저장 설정을 확인해 주세요.');}
   if(age>=730)return show('알림 수신 기간이 만료됐습니다.',true);
   if(Notification.permission==='denied')return show('이 기기에서 알림이 차단돼 있습니다. 사이트 알림 권한을 확인해 주세요.');
   if(Notification.permission!=='granted')return show('알림 권한이 필요합니다.',true);
@@ -685,20 +748,33 @@ async function checkConnection(){
   try{
     const reg=await bounded(navigator.serviceWorker.getRegistration('/'),5000,'worker');
     if(!current())return;
+    if(!reg)localStorage.removeItem(proofKey);
     if(!reg)return show('이 기기에 알림이 등록되어 있지 않습니다.',true);
     if(!reg.active||!reg.pushManager)throw Error('worker unavailable');
     const push=await bounded(reg.pushManager.getSubscription(),5000,'browser');
     if(!current())return;
-    if(!push||(push.expirationTime!=null&&push.expirationTime<=Date.now()))
-      return show('이 브라우저의 알림 연결이 끊겼습니다.',true);
+    if(!push){
+      localStorage.removeItem(proofKey);
+      return show('이 브라우저에 알림 구독이 없습니다. 계속 받으려면 다시 신청해 주세요.',true);
+    }
+    if(expired(push)){
+      show('만료된 알림 연결을 확인하고 있습니다.',false,true);
+      const ok=await recoverExpired(reg,push,r).catch(()=>false);
+      if(!current())return;
+      if(ok)return show('이 기기의 알림 연결을 복구했습니다.');
+      return show('알림 연결이 만료됐습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
+    }
     if(Notification.permission!=='granted')throw Error('permission changed');
     const os=await sdk();
     if(!current())return;
-    const sub=os.User.PushSubscription;
     const tags=await bounded(os.User.getTags(),5000,'tags');
+    const actual=await bounded(reg.pushManager.getSubscription(),5000,'browser');
     if(!current())return;
-    if(!isRegistered(sub)||String(tags?.[tag])!==String(Math.floor(r.ts/1000)))
+    if(!matches(os,actual,r,tags)){
+      localStorage.removeItem(proofKey);
       return show('알림 등록 정보를 확인할 수 없습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
+    }
+    rememberExpiry(r,actual);
     show('이 기기의 알림 등록 정보가 확인됐습니다.');
   }catch(e){show('현재 알림 연결을 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.');}
 }
@@ -718,7 +794,7 @@ btn.onclick=()=>{if(!unsub)open();};
 renew.onclick=open;stopLink.onclick=askToStop;
 submit.onclick=()=>change(true);
 stop.onclick=()=>change(false);
-window.addEventListener('storage',e=>{if((e.key===key||e.key===null)&&!busy){closeDialog();render();}});
+window.addEventListener('storage',e=>{if((e.key===key||e.key===stopKey||e.key===null)&&!busy){closeDialog();render();}});
 window.addEventListener('pageshow',()=>{if(!busy&&!dialog.open)render();});
 reset();render();
 function openFromNotification(){
