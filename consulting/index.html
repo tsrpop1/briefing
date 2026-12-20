@@ -171,6 +171,10 @@ html:has(#sheetViewer[open]){overflow:hidden}
 #hm #consultNotice details:not([open]) .less,#hm #consultNotice details[open] .more{display:none}
 #hm #consultNotice summary span span{white-space:nowrap}
 @media print{#hm #consultNotice details::details-content{content-visibility:visible}#hm #consultNotice summary{display:none}}
+
+.consult-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.consult-title>div{min-width:0;word-break:keep-all}
+.consult-title>img{display:block;flex:none;width:clamp(52px,18vw,72px);height:auto;object-fit:contain}
 </style></head>
 <body><main class="wrap"><div class="book"><div id="hm"></div></div><noscript>상담 안내를 보려면 자바스크립트를 허용해 주세요.</noscript><footer style="text-align:center;color:#385b61;font-size:14px;padding:20px"><a href="/privacy/" style="color:inherit;font-weight:700" target="_blank" rel="noopener noreferrer">에디핀 개인정보 처리방침</a></footer></main>
 <script>
@@ -394,7 +398,7 @@ function restoreConsult(s){
 window.addEventListener('popstate',e=>restoreConsult(e.state));
 function application(manual=false){
  let current=false;
- panel('안내로 돌아가기',`<div class="pad"><div class="kicker">에이치메디톡</div><h1>컨설팅 상담 신청</h1><p class="lead">병원명을 입력하거나 ‘개원예정의’를 선택해 주세요.</p>
+ panel('안내로 돌아가기',`<div class="pad"><div class="consult-title"><div><div class="kicker">에이치메디톡</div><h1>컨설팅 상담 신청</h1></div><img src="/consulting/edipin-headset.webp" width="256" height="256" alt=""></div><p class="lead">병원명을 입력하거나 ‘개원예정의’를 선택해 주세요.</p>
  <p class="fine" style="margin-top:14px">${manual?'입력 후 메일 또는 문자 앱에서 전송합니다. ':''}환자 정보는 입력하지 마세요.</p>
  
  <form id="request" autocomplete="off" novalidate><label class="extra-field" aria-hidden="true">Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label>
