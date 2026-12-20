@@ -207,7 +207,7 @@ function leave(){if(document.referrer.startsWith(location.origin+'/')&&history.l
 const dial=`<a class="outline dial" href="tel:01035826764" aria-label="전화로 바로 상담하기 010-3582-6764"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l2 5-2.5 2a14 14 0 0 0 6.5 6.5l2-2.5 5 2v4c0 1-1 2-2.3 2C10.1 21.2 2.8 13.9 2 5.3 2 4 3 3 4 3Z"/></svg><span>전화로 바로 상담하기<small>010-3582-6764</small></span></a>`;
 function choose(){
  if(window.history?.state?.screen==='consultGuide')history.replaceState(null,'');
- panel(originPage==='intro'?'첫 화면으로':'아침노트로',`<div class="picker"><span class="staff"><img src="/edipin-guide.webp" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="kicker">영양수액 · 실손보험 통합 컨설팅</div><h1>원장님은 지금<br>어느 단계에 계신가요?</h1><p class="lead">상황에 맞는 안내를 보여드릴게요.</p></div>
+ panel(originPage==='intro'?'첫 화면으로':'아침노트로',`<div class="picker"><span class="staff"><img src="/edipin-guide.webp?v=c1" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="kicker">영양수액 · 실손보험 통합 컨설팅</div><h1>원장님은 지금<br>어느 단계에 계신가요?</h1><p class="lead">상황에 맞는 안내를 보여드릴게요.</p></div>
  <div class="options"><button class="pick" id="open">${icon('M5 28V5h22v23M2 28h28M13 28v-7h6v7M16 9v7M12.5 12.5h7')}<span><strong>개원의</strong><small>우리 병원의 수액 진료와 실손보험 안내를 점검하고 싶어요.</small></span></button>
  <button class="pick" id="plan">${icon('M7 5h18q3 0 3 3v17q0 3-3 3H7q-3 0-3-3V8q0-3 3-3M10 3v5m12-5v5M4 12h24m-17 8 3.5 3.5 7-7')}<span><strong>개원 예정의</strong><small>개원 전에 수액 구성과 전자차트, 직원 상담 교육을 준비하고 싶어요.</small></span></button><p class="fine">상담 신청 없이도 안내를 모두 볼 수 있어요.</p>${dial}</div>`,leave);
  for(const key of ['open','plan'])$(key).onclick=()=>guide(key);

@@ -96,7 +96,7 @@ main.wrap{padding:0 8px 12px} .book{margin-top:0}
 
 <h1 id="welcome-name">에디핀의 아침노트</h1>
 <p class="tag">진료 전 1분, 원장님을 위한 의료계 소식</p>
-<div class="chat"><span class="staff"><img src="/edipin-guide.webp" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="bubble"><b>원장님, 반가워요!<br>저는 에디핀이에요.</b>의료정책부터 비급여·실손보험까지, 오늘 진료에 필요한 소식만 골라드릴게요.</div></div>
+<div class="chat"><span class="staff"><img src="/edipin-guide.webp?v=c1" alt="아침노트를 들고 안내하는 병원 직원 에디핀"></span><div class="bubble"><b>원장님, 반가워요!<br>저는 에디핀이에요.</b>의료정책부터 비급여·실손보험까지, 오늘 진료에 필요한 소식만 골라드릴게요.</div></div>
 </div>
 <div class="inside">
 <div class="company"><h2>영양수액과 실손보험 전문 컨설팅</h2><p><b>에이치메디톡</b>은 약제 허가사항과 실손 약관을 분석해 병원별 수액 구성부터 전자차트 설정, 직원 상담 교육까지 함께합니다.</p></div>
