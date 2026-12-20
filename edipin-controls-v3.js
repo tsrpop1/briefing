@@ -162,7 +162,7 @@ style.textContent=`
 document.head.appendChild(style);
 const guide=document.createElement('div');
 guide.id='homeGuide';guide.hidden=true;
-guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/icon-192.png?v=edipinC1" alt=""><b><span id="homeHeading">홈 화면에 추가</span><small>에디핀의 아침노트</small></b></div>
+guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/edipin-lens-192.png" alt=""><b><span id="homeHeading">홈 화면에 추가</span><small>에디핀의 아침노트</small></b></div>
 <button type="button" class="primary" id="installApp" hidden>홈 화면에 추가하기</button>
 <button type="button" id="copyHome" hidden>설치 주소 복사</button>
 <input type="text" readonly hidden id="manualHome" aria-label="설치 주소">
