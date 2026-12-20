@@ -460,7 +460,7 @@ function open(){
   if(Notification.permission==='denied'){notice(denied);showGuide(true);return;}
   const updating=unsub&&renew.textContent==='동의 갱신';
   submit.textContent=updating?'동의하고 갱신하기':'동의하고 신청하기';
-  display('apply',updating?'아침 알림 수신동의 확인':unsub?'아침 알림 다시 신청':'아침 알림 신청',renewal+'법정공휴일을 제외한 월~금 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
+  display('apply',updating?'아침 알림 수신동의 확인':unsub?'아침 알림 다시 신청':'아침 알림 신청',renewal+'법정공휴일을 제외한 월~금 오전 8시 10분에 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다. 정규 알림이 예약·발송되지 않은 날에는 오전 8시 40분에 대신 발송할 수 있습니다. 하루 최대 1회입니다.');
   showGuide(false);
 }
 function bounded(task,ms,reason){

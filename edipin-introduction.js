@@ -100,7 +100,7 @@ main.wrap{padding:0 8px 12px} .book{margin-top:0}
 </div>
 <div class="inside">
 <div class="company"><h2>영양수액과 실손보험 전문 컨설팅</h2><p><b>에이치메디톡</b>은 약제 허가사항과 실손 약관을 분석해 병원별 수액 구성부터 전자차트 설정, 직원 상담 교육까지 함께합니다.</p></div>
-<div class="invite"><h2>평일 아침, 제가 알려드릴까요?</h2><p>공휴일을 제외한 평일 오전 8시 10분, 의료계 소식과 컨설팅 안내를 보내드려요.</p></div>
+<div class="invite"><h2>평일 아침, 제가 알려드릴까요?</h2><p>공휴일을 제외한 평일 오전 8시 10분에 의료계 소식과 컨설팅 안내를 보내드려요. 정규 알림이 예약·발송되지 않은 날에는 오전 8시 40분에 대신 보내드릴 수 있어요. 하루 최대 1회예요.</p></div>
 <button class="primary" id="join" type="button" aria-haspopup="dialog"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a6 6 0 0 0-12 0c0 6-2 6-3 8h18c-1-2-3-2-3-8M10 21q2 2 4 0M12 2v2" stroke-linecap="round"/></svg>무료 구독하고 알림 받기</button>
 <div style="font-size:12px;text-align:center;color:#50636a;line-height:1.65;margin:14px 0 0">아침 알림은 선택 사항이며 컨설팅 안내를 포함합니다.<br><a href="/privacy/" style="display:inline-block;padding:6px 10px;font-weight:700">개인정보 처리방침</a></div>
 </div>
