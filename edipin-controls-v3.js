@@ -3,7 +3,11 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const show=(node,txt)=>{ node.textContent=txt;node.hidden=!txt; };
-const hint=txt=>show(el('pushHelp'),txt);
+const hint=txt=>{
+  show(el('pushHelp'),txt);
+  if(txt&&el('pushDialog').open&&!el('applyActions').hidden)
+    el('applyActions').scrollIntoView?.({block:'nearest'});
+};
 const share=el('shareIssue'),copy=el('copyIssue'),manual=el('manualLink');
 const date=document.querySelector('header.band.mast .dt').textContent.match(/(20\d{2})\.\s*(\d{2})\.\s*(\d{2})/);
 if(date){
@@ -84,8 +88,12 @@ if(allPush){
   boxes.forEach(box=>box.onchange=()=>{syncAllPush();hint('');});
 }
 const reset=()=>{boxes.forEach(c=>c.checked=false);syncAllPush();el('pushPrivacy').open=false;hint('');};
+let cancelPermissionWait=null;
 function closeDialog(){
-  if(busy)return;
+  if(busy){
+    if(!cancelPermissionWait)return;
+    cancelPermissionWait();
+  }
   if(dialog.open){
     if(typeof dialog.close==='function')dialog.close();
     else{dialog.removeAttribute('open');dialog.open=false;}
@@ -604,6 +612,61 @@ function report(stage,err,enable){
   if(stage==='record')return '알림 설정은 변경됐지만 이 기기에 결과를 저장하지 못했습니다. 사이트 데이터 저장 설정을 확인해 주세요. [S2]';
   return '알림 해지를 확인하지 못했습니다. 다시 시도하거나 브라우저에서 이 사이트의 알림을 차단해 주세요. [D1]';
 }
+// A browser permission sheet can outlive the in-page application. Keep the
+// native request separate from the user's cancellable enrollment attempt.
+let pendingPermission=null;
+function waitForPermission(){
+  if(Notification.permission!=='default')return Promise.resolve(Notification.permission);
+  if(pendingPermission)return Promise.resolve('pending');
+  const deadline=Date.now()+15000;
+  return new Promise(resolve=>{
+    let ended=false,poll,help,timeout;
+    function finish(result){
+      if(ended)return;
+      ended=true;
+      clearInterval(poll);clearTimeout(help);clearTimeout(timeout);
+      document.removeEventListener('visibilitychange',check);
+      window.removeEventListener('focus',check);
+      window.removeEventListener('pageshow',check);
+      cancelPermissionWait=null;
+      cancel.disabled=true;
+      resolve(result);
+    }
+    function check(){
+      if(ended)return;
+      if(Date.now()>=deadline)return finish('timeout');
+      if(Notification.permission==='granted'||Notification.permission==='denied')finish(Notification.permission);
+    }
+    cancelPermissionWait=()=>finish('cancelled');
+    cancel.disabled=false;
+    submit.textContent='권한 확인 중…';
+    hint('알림을 받으려면 휴대폰의 알림 요청에서 ‘허용’을 눌러 주세요.');
+    document.addEventListener('visibilitychange',check);
+    window.addEventListener('focus',check);
+    window.addEventListener('pageshow',check);
+    poll=setInterval(check,350);
+    help=setTimeout(()=>{
+      check();
+      if(!ended)hint('허용 창이 안 보이면 휴대폰의 앱 및 사이트 알림 설정을 확인해 주세요. 취소해도 기사를 읽을 수 있습니다.');
+    },4000);
+    timeout=setTimeout(()=>finish('timeout'),15000);
+    try{
+      // Stay in the original tap. Never prompt on a timer or on resume.
+      const request=Notification.requestPermission();
+      if(request&&typeof request.then==='function'){
+        pendingPermission=request;
+        const settle=value=>{
+          if(pendingPermission===request)pendingPermission=null;
+          if(ended)return;
+          check();
+          if(!ended&&value!=='granted')finish(value==='denied'?'denied':value==='default'?'default':'error');
+        };
+        request.then(settle,()=>settle('error'));
+      }
+      check();
+    }catch{finish('error');}
+  });
+}
 async function change(enable){
   if(busy||!dialog.open||mode!==(enable?'apply':'stop'))return;
   if(enable&&(panel.hidden||!boxes.every(c=>c.checked))){
@@ -625,12 +688,23 @@ async function change(enable){
       localStorage.setItem(key+'.check','1');localStorage.removeItem(key+'.check');
       stage='permission';
       if(Notification.permission!=='granted'){
-        hint('휴대폰에 알림 요청이 표시되면 허용을 눌러 주세요.');
-        const result=await bounded(Notification.requestPermission(),60000,'permission timeout');
-        if(result!=='granted'){
-          hint(Notification.permission==='denied'?denied+' [P1]':'알림을 허용해야 신청할 수 있습니다. [P0]');return;
+        const previousLabel=submit.textContent;
+        const result=await waitForPermission();
+        submit.textContent=previousLabel;
+        if(result==='cancelled'||!dialog.open||mode!=='apply')return;
+        if(result!=='granted'||Notification.permission!=='granted'){
+          if(result==='denied'||Notification.permission==='denied')hint(denied+' [P1]');
+          else if(result==='pending'||result==='timeout'){
+            hint(Notification.permission==='granted'
+              ?'알림이 허용됐습니다. 신청을 마치려면 아래 신청 버튼을 눌러 주세요. [P4]'
+              :'신청되지 않았습니다. 알림 요청이 없으면 앱과 사이트의 알림 설정을 확인해 주세요. 허용 후 다시 신청해 주세요. [P4]');
+          }else if(result==='default')hint('알림 요청이 닫혀 신청되지 않았습니다. 알림을 받으려면 다시 신청해 주세요. [P0]');
+          else hint('알림 권한을 확인하지 못했습니다. 휴대폰의 앱과 사이트 알림 설정을 확인해 주세요. [P2]');
+          return;
         }
-        if(Notification.permission!=='granted')await observe(null,()=>Notification.permission==='granted',4000);
+        if(!boxes.every(c=>c.checked)||navigator.onLine===false){
+          hint('동의 항목과 인터넷 연결을 확인한 뒤 다시 신청해 주세요.');return;
+        }
       }
     }
     stage='connect';hint('알림 서비스에 연결하고 있습니다.');
