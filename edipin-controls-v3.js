@@ -443,7 +443,7 @@ const key='edipin.web.consent.v1',tag='edipin_web_ad_v1';
 const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch(e){return null;}};
 const day=t=>Math.floor((t+32400000)/86400000);
 const dateStr=t=>new Date(t+32400000).toISOString().slice(0,10).replace(/-/g,'. ');
-const denied='브라우저 설정에서 이 사이트의 알림을 허용한 뒤 다시 신청해 주세요.';
+const denied='알림이 차단돼 있습니다. '+permissionGuide();
 const lock=state=>{if(el('pushAll'))el('pushAll').disabled=state;for(const n of [btn,submit,cancel,renew,stopLink,stop,keep,...boxes])n.disabled=state;};
 let renewal='';
 function render(){
@@ -466,6 +466,7 @@ function render(){
 }
 function open(){
   if(busy||dialog.open)return;
+  if(needsIcon){openHome();return;}
   if(Notification.permission==='denied'){notice(denied);showGuide(true);return;}
   const updating=unsub&&renew.textContent==='동의 갱신';
   submit.textContent=updating?'동의하고 갱신하기':'동의하고 신청하기';
@@ -614,10 +615,15 @@ function report(stage,err,enable){
 }
 // A browser permission sheet can outlive the in-page application. Keep the
 // native request separate from the user's cancellable enrollment attempt.
-let pendingPermission=null;
+function permissionGuide(){
+  if(ios)return '아이폰 설정에서 앱 → 에디핀 → 알림을 확인해 주세요. 에디핀이 없으면 홈 화면의 아이콘에서 열어 주세요.';
+  if(android)return '홈 화면의 에디핀 아이콘을 길게 눌러 앱 정보 → 알림을 확인해 주세요. 앱 정보가 없으면 설치한 브라우저에서 사이트 알림을 확인해 주세요.';
+  return '주소창 옆 사이트 설정에서 이 사이트의 알림을 확인해 주세요.';
+}
 function waitForPermission(){
   if(Notification.permission!=='default')return Promise.resolve(Notification.permission);
-  if(pendingPermission)return Promise.resolve('pending');
+  // busy guards double taps. After cancel or timeout, only another explicit
+  // tap may start a fresh request. A stale native promise cannot block it.
   const deadline=Date.now()+15000;
   return new Promise(resolve=>{
     let ended=false,poll,help,timeout;
@@ -647,16 +653,14 @@ function waitForPermission(){
     poll=setInterval(check,350);
     help=setTimeout(()=>{
       check();
-      if(!ended)hint('허용 창이 안 보이면 휴대폰의 앱 및 사이트 알림 설정을 확인해 주세요. 취소해도 기사를 읽을 수 있습니다.');
+      if(!ended)hint('허용 창이 안 보이면 설정을 확인해 주세요. 취소해도 기사를 읽을 수 있습니다.');
     },4000);
     timeout=setTimeout(()=>finish('timeout'),15000);
     try{
       // Stay in the original tap. Never prompt on a timer or on resume.
       const request=Notification.requestPermission();
       if(request&&typeof request.then==='function'){
-        pendingPermission=request;
         const settle=value=>{
-          if(pendingPermission===request)pendingPermission=null;
           if(ended)return;
           check();
           if(!ended&&value!=='granted')finish(value==='denied'?'denied':value==='default'?'default':'error');
@@ -669,6 +673,9 @@ function waitForPermission(){
 }
 async function change(enable){
   if(busy||!dialog.open||mode!==(enable?'apply':'stop'))return;
+  if(enable&&needsIcon){
+    closeDialog();openHome();return;
+  }
   if(enable&&(panel.hidden||!boxes.every(c=>c.checked))){
     hint('알림 신청에 필요한 세 항목을 확인해 주세요.');
     const missing=boxes.find(c=>!c.checked);if(missing)missing.focus();return;
@@ -694,10 +701,11 @@ async function change(enable){
         if(result==='cancelled'||!dialog.open||mode!=='apply')return;
         if(result!=='granted'||Notification.permission!=='granted'){
           if(result==='denied'||Notification.permission==='denied')hint(denied+' [P1]');
-          else if(result==='pending'||result==='timeout'){
+          else if(result==='timeout'){
             hint(Notification.permission==='granted'
               ?'알림이 허용됐습니다. 신청을 마치려면 아래 신청 버튼을 눌러 주세요. [P4]'
-              :'신청되지 않았습니다. 알림 요청이 없으면 앱과 사이트의 알림 설정을 확인해 주세요. 허용 후 다시 신청해 주세요. [P4]');
+              :'신청 전입니다. '+permissionGuide()+' [P4]');
+            submit.textContent='동의하고 다시 시도';
           }else if(result==='default')hint('알림 요청이 닫혀 신청되지 않았습니다. 알림을 받으려면 다시 신청해 주세요. [P0]');
           else hint('알림 권한을 확인하지 못했습니다. 휴대폰의 앱과 사이트 알림 설정을 확인해 주세요. [P2]');
           return;
