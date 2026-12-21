@@ -88,12 +88,13 @@ if(allPush){
   boxes.forEach(box=>box.onchange=()=>{syncAllPush();hint('');});
 }
 const reset=()=>{boxes.forEach(c=>c.checked=false);syncAllPush();el('pushPrivacy').open=false;hint('');};
-let cancelPermissionWait=null;
+let cancelPermissionWait=null,stopPermissionHelp=null;
 function closeDialog(){
   if(busy){
     if(!cancelPermissionWait)return;
     cancelPermissionWait();
   }
+  stopPermissionHelp?.();
   if(dialog.open){
     if(typeof dialog.close==='function')dialog.close();
     else{dialog.removeAttribute('open');dialog.open=false;}
@@ -620,6 +621,53 @@ function permissionGuide(){
   if(android)return '홈 화면의 에디핀 아이콘을 길게 눌러 앱 정보 → 알림을 확인해 주세요. 앱 정보가 없으면 설치한 브라우저에서 사이트 알림을 확인해 주세요.';
   return '주소창 옆 사이트 설정에서 이 사이트의 알림을 확인해 주세요.';
 }
+// A timeout ends the application. Only update the instructions if the user
+// changes the permission later. Never submit or prompt from these listeners.
+function permissionTimeout(){
+  stopPermissionHelp?.();
+  let state,last;
+  const cleanup=()=>{
+    document.removeEventListener('visibilitychange',refresh);
+    window.removeEventListener('focus',refresh);
+    window.removeEventListener('pageshow',refresh);
+    state?.removeEventListener?.('change',refresh);
+    stopPermissionHelp=null;
+  };
+  function refresh(){
+    if(stopPermissionHelp!==cleanup||!dialog.open||mode!=='apply'||document.hidden)return;
+    const permission=Notification.permission;
+    if(last===permission)return;
+    last=permission;
+    if(permission==='granted'){
+      hint('알림 권한이 허용됐습니다. 신청을 마치려면 아래 버튼을 눌러 주세요.');
+      submit.textContent='동의하고 신청 완료하기';
+    }else if(permission==='denied'){
+      hint(denied+' [P1]');
+      submit.textContent='동의하고 다시 시도';
+    }else{
+      const instructions=android&&samsung
+        ?'삼성 인터넷 메뉴 → 설정 → 사이트 및 다운로드 → 사이트 알림에서 에디핀을 확인해 주세요. 앱 정보 → 알림도 확인해 주세요.'
+        :android&&/Chrome\//i.test(navigator.userAgent)&&!/EdgA|OPR|YaBrowser|Whale/i.test(navigator.userAgent)
+        ?'홈 화면의 에디핀 아이콘을 길게 눌러 앱 정보 → 알림을 확인해 주세요. 이미 허용했다면 Chrome에서 briefing.hmedit.com을 열고 사이트 권한 → 알림을 확인해 주세요.'
+        :permissionGuide();
+      hint('아직 알림 허용을 확인하지 못했습니다. [P4]\n'+instructions);
+      submit.textContent='동의하고 다시 시도';
+    }
+  }
+  stopPermissionHelp=cleanup;
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('focus',refresh);
+  window.addEventListener('pageshow',refresh);
+  refresh();
+  try{
+    navigator.permissions?.query({name:'notifications'}).then(status=>{
+      if(stopPermissionHelp!==cleanup)return;
+      state=status;
+      state.addEventListener?.('change',refresh);
+      refresh();
+    }).catch(()=>{});
+  }catch{}
+}
 function waitForPermission(){
   if(Notification.permission!=='default')return Promise.resolve(Notification.permission);
   // busy guards double taps. After cancel or timeout, only another explicit
@@ -686,6 +734,7 @@ async function change(enable){
     if(saved?.on)try{localStorage.setItem(stopKey,String(saved.ts));localStorage.removeItem(proofKey);}catch{}
   }
   if(navigator.onLine===false){hint('인터넷 연결을 확인한 뒤 다시 시도해 주세요. [N1]');return;}
+  stopPermissionHelp?.();
   busy=true;lock(true);
   if(health){generation++;health.hidden=true;}
   const ts=Date.now(),stamp=String(Math.floor(ts/1000));
@@ -701,12 +750,8 @@ async function change(enable){
         if(result==='cancelled'||!dialog.open||mode!=='apply')return;
         if(result!=='granted'||Notification.permission!=='granted'){
           if(result==='denied'||Notification.permission==='denied')hint(denied+' [P1]');
-          else if(result==='timeout'){
-            hint(Notification.permission==='granted'
-              ?'알림이 허용됐습니다. 신청을 마치려면 아래 신청 버튼을 눌러 주세요. [P4]'
-              :'신청 전입니다. '+permissionGuide()+' [P4]');
-            submit.textContent='동의하고 다시 시도';
-          }else if(result==='default')hint('알림 요청이 닫혀 신청되지 않았습니다. 알림을 받으려면 다시 신청해 주세요. [P0]');
+          else if(result==='timeout')permissionTimeout();
+          else if(result==='default')hint('알림 요청이 닫혀 신청되지 않았습니다. 알림을 받으려면 다시 신청해 주세요. [P0]');
           else hint('알림 권한을 확인하지 못했습니다. 휴대폰의 앱과 사이트 알림 설정을 확인해 주세요. [P2]');
           return;
         }
