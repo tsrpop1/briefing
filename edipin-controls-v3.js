@@ -729,6 +729,12 @@ async function recoverExpired(reg,p,r){
   }).finally(()=>{recovery=null;});
   return recovery;
 }
+// This panel contains only diagnostics. The unsubscribe control is its sibling.
+function hideHealth(){
+  health.hidden=true;
+  repair.hidden=true;
+  healthText.textContent='';
+}
 // No implicit re-enrollment. This path runs only on a deliberate repair click.
 async function repairConnection(){
   if(busy||dialog.open||recovery)return;
@@ -757,8 +763,7 @@ async function repairConnection(){
       const live=await browserPush();
       if(!eligible()||!matches(os,live,receipt,checked))throw Error(live?'different endpoint':'missing browser');
       rememberExpiry(receipt,live);
-      healthText.textContent='이 기기의 알림 연결을 복구했습니다.';
-      repair.hidden=true;
+      hideHealth();
     }
     if(navigator.locks?.request)await navigator.locks.request('edipin-push-renew',{ifAvailable:true},held=>{
       if(!held)throw Error('pending');
@@ -780,10 +785,10 @@ async function repairConnection(){
     if(read()?.ts!==receipt?.ts||read()?.on!==true||localStorage.getItem(stopKey)===String(receipt?.ts))render();
   }
 }
-async function checkConnection(){
+async function checkConnection(manual=false){
   if(!health||busy)return;
   const seq=++generation,r=read();
-  health.hidden=true;
+  hideHealth();
   if(!r||r.on!==true||!Number.isFinite(r.ts)||r.ts<=0||r.ts>Date.now()||needsIcon)return;
   const age=day(Date.now())-day(r.ts);
   function current(){
@@ -809,7 +814,7 @@ async function checkConnection(){
   if(r.collection!==true||r.transfer!==true||r.webAd!==true)
     return show('알림 동의 내역을 다시 확인해 주세요.',true);
   if(navigator.onLine===false)return show('인터넷에 연결한 뒤 다시 확인해 주세요.');
-  show('알림 연결 확인 중…',false,true);
+  if(manual)show('알림 연결 확인 중…',false,true);
   try{
     const reg=await bounded(navigator.serviceWorker.getRegistration('/'),5000,'worker');
     if(!current())return;
@@ -823,10 +828,10 @@ async function checkConnection(){
       return show('브라우저 알림이 연결되지 않았습니다.',true,false,true);
     }
     if(expired(push)){
-      show('만료된 알림 연결을 확인하고 있습니다.',false,true);
+      if(manual)show('만료된 알림 연결을 확인하고 있습니다.',false,true);
       const ok=await recoverExpired(reg,push,r).catch(()=>false);
       if(!current())return;
-      if(ok)return show('이 기기의 알림 연결을 복구했습니다.');
+      if(ok)return hideHealth();
       return show('알림 연결이 만료됐습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
     }
     if(Notification.permission!=='granted')throw Error('permission changed');
@@ -840,11 +845,11 @@ async function checkConnection(){
       return show('알림 등록 정보를 확인할 수 없습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
     }
     rememberExpiry(r,actual);
-    show('이 기기의 알림 등록 정보가 확인됐습니다.');
+    hideHealth();
   }catch(e){show('현재 알림 연결을 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.');}
 }
 if(health){
-  recheck.onclick=checkConnection;
+  recheck.onclick=()=>checkConnection(true);
   repair.onclick=()=>{
     if(busy||read()?.on!==true||repair.hidden)return;
     if(repair.dataset.action==='restore')return repairConnection();
