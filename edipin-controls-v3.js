@@ -172,7 +172,9 @@ style.textContent=`
 #pushDialog.permissionStep #pushHelp{font-weight:500;color:var(--ink);word-break:keep-all}
 #pushDialog #permissionOptions button{width:100%;color:var(--tt);background:transparent;font-size:14px;margin-top:12px}
 #pushDialog #permissionOptions #editConsent{border:0;text-decoration:underline;font-weight:500;margin-top:0}
-#pushDialog #permissionSteps{white-space:pre-line;word-break:keep-all;font-size:14px;line-height:1.65}
+#pushDialog #permissionGuideBox summary{cursor:pointer;min-height:36px;line-height:36px;color:var(--tt)}
+#pushDialog #permissionGuideBox{padding:4px 12px}
+#pushDialog #permissionSteps{padding:4px 0 10px;white-space:pre-line;word-break:keep-all;font-size:14px;line-height:1.65}
 #pushDialog #permissionOrigin{font-size:12px;color:var(--sub);margin-top:6px}
 #pushDialog.permissionStep #applyActions{margin-top:12px}
 #homeGuide summary{margin-top:9px;color:var(--tt);font-size:14px}
@@ -202,6 +204,34 @@ copyHome.onclick=async()=>{
 manualHome.onclick=()=>manualHome.select();
 const samsung=/SamsungBrowser/i.test(ua);
 const android=/Android/i.test(ua);
+// Use capability checks to decide what can run. Browser labels are hints for
+// the instructions only. Do not infer the phone manufacturer from the browser.
+const browserRules=[
+  [/SamsungBrowser\/(\d+)/i,'삼성 인터넷'],[/Edg(?:A|iOS)?\/(\d+)/i,'Edge'],
+  [/Whale\/(\d+)/i,'웨일'],[/OPR\/(\d+)/i,'Opera'],[/YaBrowser\/(\d+)/i,'Yandex'],
+  [/(?:Firefox|FxiOS)\/(\d+)/i,'Firefox'],[/(?:Chrome|CriOS)\/(\d+)/i,'Chrome'],
+  [/Version\/(\d+).*Safari\//i,'Safari']
+];
+const browserMatch=browserRules.find(([pattern])=>pattern.test(ua));
+const browserName=kakao?'카카오톡':embedded?'앱 내 브라우저':
+  browserMatch?.[1]||(ios&&installed?'홈 화면 웹 앱':'웹 브라우저');
+const browserVersion=embedded?'':browserMatch?.[0].exec(ua)?.[1]||'';
+const chromeAndroid=android&&browserName==='Chrome';
+const osName=ios?(/iPhone/.test(ua)?'iPhone':'iPad'):android?'Android':'';
+function environmentLabel(){
+  return [osName,[browserName,browserVersion].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+}
+function unsupportedReason(){
+  if(!window.isSecureContext)return '보안 연결이 필요합니다. https://briefing.hmedit.com에서 다시 열어 주세요.';
+  if(!window.Notification||typeof Notification.requestPermission!=='function'||
+     !navigator.serviceWorker||typeof navigator.serviceWorker.getRegistration!=='function'||!window.PushManager){
+    if(ios)return '이 환경에서 웹 알림을 사용할 수 없어요. iOS 또는 iPadOS를 업데이트하고 홈 화면의 에디핀 아이콘으로 열어 주세요.';
+    if(android)return '이 환경에서 웹 알림을 사용할 수 없어요. Chrome이나 삼성 인터넷을 업데이트한 뒤 일반 모드에서 에디핀을 열어 주세요.';
+    return '이 환경에서는 웹 알림을 사용할 수 없어요. 최신 브라우저의 일반 창에서 다시 열어 주세요.';
+  }
+  return '';
+}
+
 // Display mode, not the URL or an install signal, controls access to the mobile note.
 const canLaunch=android && needsIcon && !embedded;
 const returning=canLaunch && new URLSearchParams(location.search).get('edipin')==='open';
@@ -445,9 +475,14 @@ if(embedded||ios&&!installed){
   btn.onclick=openHome;
   return;
 }
-if(!window.Notification||!navigator.serviceWorker||!window.PushManager){
+const unsupported=unsupportedReason();
+if(unsupported){
   if(location.hash==='#push')notice(guidance+' 문의 02-597-7582');
-  btn.onclick=()=>{notice('이 브라우저는 웹 푸시를 지원하지 않습니다. '+guidance);showGuide(true);};return;
+  btn.onclick=()=>{
+    if(needsIcon){openHome();return;}
+    display('done','알림 지원 확인',unsupported+'\n\n'+environmentLabel()+' [U1]');
+    done.textContent='확인';
+  };return;
 }
 const key='edipin.web.consent.v1',tag='edipin_web_ad_v1';
 const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null');}catch(e){return null;}};
@@ -482,8 +517,36 @@ function open(){
   submit.textContent=updating?'동의하고 갱신하기':'동의하고 신청하기';
   display('apply',updating?'아침 알림 수신동의 확인':unsub?'아침 알림 다시 신청':'아침 알림 신청',renewal+'법정공휴일을 제외한 월~금 오전 8시 10분에 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다. 정규 알림이 예약·발송되지 않은 날에는 오전 8시 40분에 대신 발송할 수 있습니다. 하루 최대 1회입니다.');
   showGuide(false);
-  if(Notification.permission==='denied')permissionHelp('denied',false);
+  preflight();
 }
+// Only inspect the current environment. A prompt must remain synchronous
+// with the user's own consent tap. No SDK enrollment from focus/online.
+function withdrawalPending(){
+  const saved=read();
+  return saved?.on===true&&localStorage.getItem(stopKey)===String(saved.ts);
+}
+function preflight(){
+  if(!dialog.open||mode!=='apply'||busy||stopPermissionHelp||document.hidden)return;
+  if(Notification.permission==='denied'){
+    permissionHelp('denied',boxes.every(c=>c.checked));
+    return;
+  }
+  if(navigator.onLine===false){
+    hint('인터넷 연결을 기다리고 있어요. 연결되면 이 화면에서 계속할 수 있습니다. [N1]');
+    return;
+  }
+  try{
+    if(withdrawalPending()){
+      hint('이전 알림 해지 처리가 끝나지 않았어요. 하단에서 알림 해지를 먼저 확인해 주세요. [D1]');
+      return;
+    }
+    localStorage.setItem(key+'.check','1');
+    localStorage.removeItem(key+'.check');
+  }catch{hint('동의 기록을 저장할 수 없어요. 일반 창에서 사이트 데이터 저장을 허용해 주세요. [S1]');return;}
+  if(/\[(N1|S1)\]$/.test(el('pushHelp').textContent))hint('');
+}
+for(const event of ['online','offline','focus','pageshow'])window.addEventListener(event,preflight);
+document.addEventListener('visibilitychange',preflight);
 function bounded(task,ms,reason){
   let timeout;
   return Promise.race([Promise.resolve(task),new Promise((_,reject)=>{
@@ -570,7 +633,15 @@ function paired(sub,p){
   return !!p?.endpoint&&!expired(p)&&p.endpoint===sub.token&&isRegistered(sub);
 }
 async function registerDevice(os,sub,canRepair=null){
-  const initial=await browserPush();
+  let initial;
+  try{initial=await browserPush();}
+  catch(error){
+    // The registration may not be active yet. Retry the read, never opt in twice.
+    if(error?.message!=='worker'||navigator.onLine===false||document.hidden)throw error;
+    await new Promise(resolve=>setTimeout(resolve,600));
+    if(Notification.permission!=='granted'||(canRepair&&!canRepair())||withdrawalPending())throw error;
+    initial=await browserPush();
+  }
   if(paired(sub,initial))return;
   if(Notification.permission!=='granted')throw Error('permission changed');
   const needsRegistration=!initial?.endpoint||expired(initial)||initial.endpoint!==sub.token||!sub.id;
@@ -600,6 +671,7 @@ async function registerDevice(os,sub,canRepair=null){
 function report(stage,err,enable){
   const code=String(err?.message||'');
   const offline=navigator.onLine===false;
+  if(code==='withdrawal')return '알림 해지 요청이 있어 신청을 중단했습니다. [D1]';
   if(offline)return '인터넷 연결이 끊겼습니다. 연결 후 다시 시도해 주세요. [N1]';
   if(enable&&Notification.permission==='denied')return denied+' [P1]';
   if(stage==='storage')return '이 기기에 동의 기록을 저장할 수 없습니다. 일반 모드에서 사이트 데이터 저장을 허용해 주세요. [S1]';
@@ -636,17 +708,44 @@ function permissionGuide(){
 const options=document.createElement('div');
 options.id='permissionOptions';
 options.innerHTML=`<button type="button" id="missingPrompt">허용 창이 안 보여요</button>
-<div class="info" id="permissionSteps" hidden></div>
+<details id="permissionGuideBox" class="info" hidden><summary>해결 방법 보기</summary><div id="permissionSteps"></div></details>
 <p id="permissionOrigin" hidden></p>
 <button type="button" id="editConsent">동의 항목 다시 보기</button>`;
 el('pushHelp').after(options);
 const missingPrompt=el('missingPrompt'),editConsent=el('editConsent');
-const permissionSteps=el('permissionSteps'),originLabel=el('permissionOrigin');
-const chromeAndroid=android&&!samsung&&/Chrome\//i.test(ua)&&!/EdgA|OPR|YaBrowser|Whale/i.test(ua);
-const browserName=ios?'아이폰·아이패드':android&&samsung?'삼성 인터넷':chromeAndroid?'Chrome':android?'안드로이드':'웹 브라우저';
-function directionsForDevice(){
-  if(android&&samsung)return '삼성 인터넷 → ☰ → 설정 → 사이트 및 다운로드 → 사이트 알림\n에디핀 또는 briefing.hmedit.com을 허용해 주세요.';
-  if(chromeAndroid)return '에디핀 아이콘을 길게 눌러 앱 정보 → 알림을 켜 주세요.\n이미 켜져 있다면 Chrome에서 briefing.hmedit.com의 사이트 알림을 확인해 주세요.';
+const guideBox=el('permissionGuideBox'),permissionSteps=el('permissionSteps'),originLabel=el('permissionOrigin');
+// Only look up optional device hints for a visible problem. Show the local
+// result as plain text. Never put it in storage, request URLs or SDK tags.
+async function describeProblem(code,active){
+  const display=(os,model)=>{
+    if(!active())return;
+    const label=[os,model,[browserName,browserVersion].filter(Boolean).join(' ')].filter(Boolean);
+    originLabel.textContent=label.join(' · ')+' ['+code+']';
+    if(chromeAndroid&&/^SM-/i.test(model))permissionSteps.textContent=directionsForDevice(Notification.permission==='denied',true);
+  };
+  const cleanModel=value=>typeof value==='string'&&/^[A-Za-z0-9][A-Za-z0-9+ ._-]{1,31}$/.test(value)?value:'';
+  const model=android?cleanModel(ua.match(/\bSM-[A-Z0-9]{3,12}\b/i)?.[0]):'';
+  const version=ios?ua.match(/OS (\d{1,2})_/i)?.[1]:
+    android&&!/Android 10; K\)/i.test(ua)?ua.match(/Android (\d{1,2})\b/i)?.[1]:'';
+  const os=[osName,version].filter(Boolean).join(' ');
+  display(os,model);
+  if(!android)return;
+  try{
+    if(!navigator.userAgentData?.getHighEntropyValues)return;
+    const info=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);
+    const major=info.platformVersion?.match(/^([1-9]\d?)(?:\.|$)/)?.[1];
+    display(major?'Android '+major:os,cleanModel(info.model)||model);
+  }catch{} // Missing or restricted device hints never block enrollment.
+}
+function directionsForDevice(blocked=false,galaxy=false){
+  if(android&&samsung)return '삼성 인터넷 → ☰ → 설정 → 사이트 및 다운로드 → 사이트 알림\n에디핀 또는 briefing.hmedit.com을 허용해 주세요.\n목록에 없다면 휴대폰 설정 → 알림 → 앱 알림에서 삼성 인터넷도 확인해 주세요.';
+  if(chromeAndroid){
+    const prompt=blocked?'':'허용 창 대신 주소창 아래에 작은 알림 요청이 표시될 수 있어요.\n';
+    const app=galaxy?'갤럭시 설정 → 알림 → 앱 알림에서 에디핀 또는 Chrome도 확인해 주세요.':'이미 허용했다면 에디핀 아이콘을 길게 눌러 앱 정보 → 알림을 확인해 주세요.';
+    return prompt+'Chrome에서 briefing.hmedit.com을 열고 주소창 옆 사이트 정보 → 권한 → 알림을 확인해 주세요.\n'+app;
+  }
+  if(ios)return '설정 → 알림 → 에디핀에서 알림 허용을 켜 주세요. 목록에 없다면 홈 화면 아이콘으로 에디핀을 열어 주세요.';
+  if(android)return browserName+'에서 briefing.hmedit.com의 사이트 알림을 허용하고 휴대폰 설정 → 알림 → 앱 알림도 확인해 주세요.';
   return permissionGuide();
 }
 let formTitle='',formButton='';
@@ -658,7 +757,7 @@ function permissionStep(heading,waiting=false){
   title.textContent=heading;
   missingPrompt.hidden=!waiting;
   editConsent.hidden=waiting;
-  permissionSteps.hidden=originLabel.hidden=true;
+  guideBox.open=false;guideBox.hidden=originLabel.hidden=true;
   dialog.scrollTop=0;
 }
 function backToConsent(){
@@ -673,6 +772,13 @@ editConsent.onclick=()=>{if(!busy)backToConsent();};
 missingPrompt.onclick=()=>cancelPermissionWait?.('help');
 // Once waiting stops, even a late grant only updates the UI. A new tap is
 // required. Some browsers do not dispatch Permissions API change events.
+function subscribedBeforeBlock(){
+  const r=read();
+  if(Notification.permission!=='granted'||!unsub||r?.on!==true||!Number.isFinite(r.ts)||
+     r.ts<=0||r.ts>Date.now()||day(Date.now())-day(r.ts)>=730||
+     r.collection!==true||r.transfer!==true||r.webAd!==true||r.version!==2||r.policy!=='2026-12-19')return false;
+  try{return !withdrawalPending();}catch{return false;}
+}
 function permissionHelp(reason,agreed=true){
   stopPermissionHelp?.();
   let last,state,poll;
@@ -693,19 +799,22 @@ function permissionHelp(reason,agreed=true){
     const granted=permission==='granted',blocked=permission==='denied';
     const code=blocked?'P1':reason==='default'?'P0':reason==='error'?'P2':'P4';
     editConsent.hidden=!agreed;
-    permissionSteps.hidden=originLabel.hidden=granted;
+    guideBox.hidden=originLabel.hidden=granted;
     if(granted){
       title.textContent='알림이 허용됐어요';
-      hint(agreed?'아래 버튼을 눌러 신청을 마쳐 주세요.':'수신 동의를 확인한 후 신청해 주세요.');
-      submit.textContent=agreed?'신청 마치기':'동의 항목 보기';
+      const existing=!agreed&&subscribedBeforeBlock();
+      hint(existing?'기존 동의는 유지됩니다. 알림 연결 상태를 확인해 주세요.':agreed?'아래 버튼을 눌러 신청을 마쳐 주세요.':'수신 동의를 확인한 후 신청해 주세요.');
+      submit.textContent=existing?'기존 연결 확인':agreed?'신청 마치기':'동의 항목 보기';
     }else{
-      title.textContent=blocked?'알림이 꺼져 있어요':reason==='default'?'알림 요청이 닫혔어요':
+      title.textContent=blocked?'알림 설정을 확인해 주세요':reason==='default'?'알림 요청이 닫혔어요':
         reason==='timeout'?'아직 신청이 끝나지 않았어요':'알림 허용 창이 안 보이나요?';
-      permissionSteps.textContent=directionsForDevice();
-      originLabel.textContent=browserName+' · '+location.hostname+' ['+code+']';
-      hint(blocked?'알림을 켠 뒤 이 화면으로 돌아와 주세요.':
+      permissionSteps.textContent=directionsForDevice(blocked);
+      guideBox.open=blocked||reason==='help'||reason==='timeout';
+      void describeProblem(code,()=>stopPermissionHelp===cleanup&&dialog.open&&last===permission&&!originLabel.hidden);
+      hint(blocked?browserName+'에서 알림이 차단돼 있어요. 설정을 바꾼 뒤 돌아와 주세요.':
         !agreed?'동의 항목을 확인한 뒤 알림을 요청해 주세요.':
-        '아래에서 허용 창을 다시 요청해 보세요. 그래도 뜨지 않으면 설정을 확인해 주세요.');
+        reason==='error'?'알림 권한을 확인할 수 없어요. 해결 방법을 확인한 뒤 다시 시도해 주세요.':
+        '아직 허용 여부가 확인되지 않았어요. 허용 창을 다시 요청하거나 해결 방법을 확인해 주세요.');
       submit.textContent=blocked?'설정 다시 확인':agreed?'허용 창 다시 요청':'동의 항목 보기';
     }
   }
@@ -786,6 +895,13 @@ async function change(enable){
     hint('알림 신청에 필요한 세 항목을 확인해 주세요.');
     const missing=boxes.find(c=>!c.checked);if(missing)missing.focus();return;
   }
+  if(enable){
+    try{
+      if(withdrawalPending()){
+        hint('해지 처리 중에는 신청할 수 없어요. 기존 알림 해지를 먼저 확인해 주세요. [D1]');return;
+      }
+    }catch{hint('동의 기록을 저장할 수 없어요. 사이트 데이터 저장을 허용해 주세요. [S1]');return;}
+  }
   if(!enable){
     // A pending withdrawal blocks renewal even if the network or SDK fails.
     const saved=read();
@@ -818,16 +934,28 @@ async function change(enable){
     }
     if(enable&&dialog.classList.contains('permissionStep')){
       title.textContent='아침 알림 신청 중';
-      missingPrompt.hidden=editConsent.hidden=permissionSteps.hidden=originLabel.hidden=true;
+      missingPrompt.hidden=editConsent.hidden=guideBox.hidden=originLabel.hidden=true;
       submit.textContent='등록 중…';
     }
     stage='connect';hint('알림 서비스에 연결하고 있습니다.');
-    const os=await sdk(),sub=os.User.PushSubscription;
+    let os;
+    try{os=await sdk();}
+    catch(error){
+      // Only retry a failed script download once. Do not replay a permission
+      // request, subscription, withdrawal, tag write or ambiguous timeout.
+      if(!enable||error?.message!=='SDK unavailable'||loadedSDK||navigator.onLine===false||
+         !dialog.open||document.hidden||Notification.permission!=='granted'||!boxes.every(c=>c.checked))throw error;
+      hint('알림 서비스에 다시 연결하고 있어요.');
+      os=await sdk();
+    }
+    const sub=os.User.PushSubscription;
     if(enable){
+      if(withdrawalPending())throw Error('withdrawal');
       stage='register';hint('이 기기의 알림 등록 상태를 확인하고 있습니다.');
       slow=setTimeout(()=>hint('알림 서비스의 응답을 기다리고 있습니다. 이 화면에서 잠시 기다려 주세요.'),8000);
       await registerDevice(os,sub);
       clearTimeout(slow);
+      if(withdrawalPending())throw Error('withdrawal');
       stage='consent';hint('수신동의 기록을 확인하고 있습니다.');
       await bounded(os.User.addTag(tag,stamp),12000,'consent timeout');
       await observe(os.User,async()=>String((await os.User.getTags())?.[tag])===stamp,15000);
@@ -855,6 +983,7 @@ async function change(enable){
     }
   }catch(e){
     if(enable&&dialog.classList.contains('permissionStep'))backToConsent();
+    if(enable&&Notification.permission==='denied'){permissionHelp('denied',boxes.every(c=>c.checked));return;}
     hint(report(stage,e,enable));
     if(enable)submit.textContent='다시 시도하기';
   }finally{clearTimeout(slow);busy=false;lock(false);render();}
@@ -998,7 +1127,11 @@ async function checkConnection(manual=false){
     if(Notification.permission!=='granted')localStorage.removeItem(proofKey);
   }catch{return show('기기 저장 설정을 확인해 주세요.');}
   if(age>=730)return show('알림 수신 기간이 만료됐습니다.',true);
-  if(Notification.permission==='denied')return show('이 기기에서 알림이 차단돼 있습니다. 사이트 알림 권한을 확인해 주세요.');
+  if(Notification.permission==='denied'){
+    show(browserName+'에서 알림이 차단돼 있어요.',true);
+    repair.textContent='해결 방법 보기';
+    return;
+  }
   if(Notification.permission!=='granted')return show('알림 권한이 필요합니다.',true);
   if(r.collection!==true||r.transfer!==true||r.webAd!==true)
     return show('알림 동의 내역을 다시 확인해 주세요.',true);
@@ -1061,7 +1194,11 @@ submit.onclick=()=>{
     const agreed=boxes.every(c=>c.checked);
     if(Notification.permission==='denied'){
       permissionHelp('denied',agreed);
-      hint('아직 알림이 꺼져 있어요. 설정을 바꾼 뒤 다시 확인해 주세요.');
+      hint(browserName+'에서 아직 알림이 차단돼 있어요. 아래 순서대로 확인해 주세요.');
+      return;
+    }
+    if(!agreed&&subscribedBeforeBlock()){
+      closeDialog();render();
       return;
     }
     if(!agreed){backToConsent();return;}
