@@ -539,35 +539,42 @@ function observe(target,test,timeout,operation){
 function isRegistered(sub){
   return Notification.permission==='granted'&&sub.optedIn===true&&!!sub.id&&!!sub.token;
 }
-// In OneSignal v16, optIn() with permission already granted can just clear
-// the opt-out flag. Starting push registration is a separate operation.
-async function registerDevice(os,sub){
-  if(isRegistered(sub))return;
-  const end=Date.now()+35000;
-  let mode='register';
+// Both enrollment and the footer must see the same live browser endpoint.
+async function browserPush(){
+  const reg=await bounded(navigator.serviceWorker.getRegistration('/'),5000,'worker');
+  if(!reg)return null;
+  if(!reg.active||!reg.pushManager)throw Error('worker');
+  return bounded(reg.pushManager.getSubscription(),5000,'browser');
+}
+function paired(sub,p){
+  return !!p?.endpoint&&!expired(p)&&p.endpoint===sub.token&&isRegistered(sub);
+}
+async function registerDevice(os,sub,canRepair=null){
+  const initial=await browserPush();
+  if(paired(sub,initial))return;
+  if(Notification.permission!=='granted')throw Error('permission changed');
+  const needsRegistration=!initial?.endpoint||expired(initial)||initial.endpoint!==sub.token||!sub.id;
+  if(needsRegistration){
+    if(canRepair){
+      if(!canRepair())throw Error('consent changed');
+    }else hint('이 기기에 아침 알림을 등록하고 있습니다.');
+    const started=await bounded(os.Notifications.requestPermission(),35000,'registration unavailable');
+    if(started===false&&!paired(sub,await browserPush()))throw Error('registration unavailable');
+  }
+  if(Notification.permission!=='granted')throw Error('permission changed');
+  if(!sub.optedIn&&!canRepair)await bounded(sub.optIn(),10000,'activation timeout');
+  if(!canRepair)hint('브라우저와 알림 서비스의 등록 정보를 대조하고 있습니다.');
+  let last;
   try{
-    if(!sub.token||!sub.id){
-      hint('이 기기에 아침 알림을 등록하고 있습니다.');
-      const started=await bounded(os.Notifications.requestPermission(),35000,'start timeout');
-      if(started===false&&!sub.token)throw Error('no registration');
-    }
-    if(Notification.permission!=='granted')throw Error('permission changed');
-    if(!sub.optedIn){
-      mode='activate';
-      await bounded(sub.optIn(),Math.max(1,end-Date.now()),'activation timeout');
-    }
-    if(!isRegistered(sub)){
-      mode='confirm';
-      await observe(sub,()=>isRegistered(sub),Math.max(1,end-Date.now()));
-    }
+    await observe(sub,async()=>{
+      last=await browserPush();
+      return paired(sub,last);
+    },15000);
   }catch(error){
-    if(isRegistered(sub))return;
-    if(error?.name==='NotAllowedError'||Notification.permission!=='granted')throw Object.assign(Error('permission'),{name:'NotAllowedError'});
-    if(mode==='register'&&['start timeout','no registration'].includes(error?.message))throw Error('registration unavailable');
-    if(!sub.token&&mode==='confirm')throw Error('missing token');
-    if(sub.token&&!sub.id)throw Error('missing id');
-    if(!sub.optedIn&&mode!=='register')throw Error('inactive');
-    throw error;
+    if(!sub.token)throw Error('missing token');
+    if(!sub.id)throw Error('missing id');
+    if(!sub.optedIn)throw Error('inactive');
+    throw Error(last?.endpoint?'different endpoint':'missing browser');
   }
 }
 function report(stage,err,enable){
@@ -583,6 +590,9 @@ function report(stage,err,enable){
     return '알림 서비스 초기화에 실패했습니다. 앱을 닫고 홈 화면에서 다시 열어 주세요. [N4]';
   }
   if(stage==='register'){
+    if(code==='missing browser')return '브라우저에 구독이 생성되지 않았습니다. 신청을 완료하지 못했습니다. [R7]';
+    if(code==='different endpoint')return '브라우저와 알림 서비스의 연결 정보가 다릅니다. [R8]';
+    if(code==='worker'||code==='browser')return '기기의 알림 등록 상태를 읽을 수 없습니다. [R9]';
     if(err?.name==='NotAllowedError')return '기기에서 푸시 등록을 허용하지 않았습니다. 휴대폰과 브라우저의 알림 권한을 확인해 주세요. [P3]';
     if(code==='registration unavailable')return '기기 등록 요청이 완료되지 않았습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요. [R3]';
     if(code==='missing token')return '기기 알림 연결을 확인하지 못했습니다. 앱을 완전히 닫고 홈 화면에서 다시 열어 주세요. [R4]';
@@ -634,7 +644,9 @@ async function change(enable){
       await bounded(os.User.addTag(tag,stamp),12000,'consent timeout');
       await observe(os.User,async()=>String((await os.User.getTags())?.[tag])===stamp,15000);
       stage='register';
-      if(!isRegistered(sub))throw Error('changed');
+      const tags=await bounded(os.User.getTags(),5000,'tags');
+      const live=await browserPush();
+      if(!matches(os,live,{ts},tags))throw Error(live?'different endpoint':'missing browser');
     }else{
       stage='stop';hint('알림 해지를 처리하고 있습니다.');
       await observe(sub,()=>sub.optedIn===false,30000,()=>sub.optOut());
@@ -669,7 +681,7 @@ const stopKey=key+'.stopPending',proofKey=key+'.verifiedExpiry',attemptKey=key+'
 const expired=p=>Number.isFinite(p?.expirationTime)&&p.expirationTime<=Date.now();
 function matches(os,p,r,tags){
   const sub=os.User.PushSubscription;
-  return !!p&&!expired(p)&&!!p.endpoint&&sub.token===p.endpoint&&isRegistered(sub)&&
+  return paired(sub,p)&&
     String(tags?.[tag])===String(Math.floor(r.ts/1000));
 }
 function rememberExpiry(r,p){
@@ -717,6 +729,57 @@ async function recoverExpired(reg,p,r){
   }).finally(()=>{recovery=null;});
   return recovery;
 }
+// No implicit re-enrollment. This path runs only on a deliberate repair click.
+async function repairConnection(){
+  if(busy||dialog.open||recovery)return;
+  const receipt=read();
+  busy=true;lock(true);generation++;
+  repair.disabled=recheck.disabled=true;
+  healthText.textContent='기존 동의와 알림 연결을 확인하고 있습니다.';
+  let fallback=false;
+  try{
+    const eligible=()=>{
+      const r=read();
+      return r?.on===true&&r.ts===receipt?.ts&&Number.isFinite(r.ts)&&r.ts>0&&r.ts<=Date.now()&&
+        r.collection===true&&r.transfer===true&&r.webAd===true&&r.policy==='2026-12-19'&&r.version===2&&
+        day(Date.now())-day(r.ts)<730&&localStorage.getItem(stopKey)!==String(r.ts)&&
+        Notification.permission==='granted'&&navigator.onLine!==false&&!needsIcon;
+    };
+    async function restore(){
+      if(!eligible())throw Error('consent changed');
+      const os=await sdk(),sub=os.User.PushSubscription;
+      const tags=await bounded(os.User.getTags(),5000,'tags');
+      const allowed=()=>eligible()&&isRegistered(sub)&&String(tags?.[tag])===String(Math.floor(receipt.ts/1000));
+      if(!allowed()){fallback=true;return;}
+      healthText.textContent='기존 동의일을 유지하고 알림 연결을 복구하고 있습니다.';
+      await registerDevice(os,sub,allowed);
+      const checked=await bounded(os.User.getTags(),5000,'tags');
+      const live=await browserPush();
+      if(!eligible()||!matches(os,live,receipt,checked))throw Error(live?'different endpoint':'missing browser');
+      rememberExpiry(receipt,live);
+      healthText.textContent='이 기기의 알림 연결을 복구했습니다.';
+      repair.hidden=true;
+    }
+    if(navigator.locks?.request)await navigator.locks.request('edipin-push-renew',{ifAvailable:true},held=>{
+      if(!held)throw Error('pending');
+      return restore();
+    });
+    else await restore();
+    if(fallback){
+      healthText.textContent='기존 등록과 동의 정보를 확인할 수 없습니다. 계속 받으려면 다시 신청해 주세요.';
+      repair.textContent='다시 신청';
+      repair.dataset.action='apply';
+    }
+  }catch(e){
+    const reason=e?.message;
+    healthText.textContent=reason==='missing browser'?'브라우저에 구독이 생성되지 않았습니다. [R7]':
+      reason==='different endpoint'?'브라우저와 알림 서비스의 등록 정보가 다릅니다. [R8]':
+      '연결 복구를 확인하지 못했습니다. 잠시 후 다시 확인해 주세요. [R9]';
+  }finally{
+    busy=false;lock(false);repair.disabled=recheck.disabled=false;
+    if(read()?.ts!==receipt?.ts||read()?.on!==true||localStorage.getItem(stopKey)===String(receipt?.ts))render();
+  }
+}
 async function checkConnection(){
   if(!health||busy)return;
   const seq=++generation,r=read();
@@ -727,10 +790,12 @@ async function checkConnection(){
     const saved=read();
     return seq===generation&&!busy&&saved?.on===true&&saved.ts===r.ts;
   }
-  function show(message,again=false,waiting=false){
+  function show(message,again=false,waiting=false,restore=false){
     if(!current())return;
     healthText.textContent=message;
     repair.hidden=!again;
+    repair.dataset.action=restore?'restore':'apply';
+    repair.textContent=restore?'알림 연결 복구':'다시 신청';
     recheck.disabled=waiting;
     health.hidden=false;
   }
@@ -755,7 +820,7 @@ async function checkConnection(){
     if(!current())return;
     if(!push){
       localStorage.removeItem(proofKey);
-      return show('이 브라우저에 알림 구독이 없습니다. 계속 받으려면 다시 신청해 주세요.',true);
+      return show('브라우저 알림이 연결되지 않았습니다.',true,false,true);
     }
     if(expired(push)){
       show('만료된 알림 연결을 확인하고 있습니다.',false,true);
@@ -768,7 +833,7 @@ async function checkConnection(){
     const os=await sdk();
     if(!current())return;
     const tags=await bounded(os.User.getTags(),5000,'tags');
-    const actual=await bounded(reg.pushManager.getSubscription(),5000,'browser');
+    const actual=await browserPush();
     if(!current())return;
     if(!matches(os,actual,r,tags)){
       localStorage.removeItem(proofKey);
@@ -780,7 +845,11 @@ async function checkConnection(){
 }
 if(health){
   recheck.onclick=checkConnection;
-  repair.onclick=()=>{if(!busy&&read()?.on===true&&!repair.hidden)open();};
+  repair.onclick=()=>{
+    if(busy||read()?.on!==true||repair.hidden)return;
+    if(repair.dataset.action==='restore')return repairConnection();
+    open();
+  };
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'&&!busy&&!dialog.open)render();
   });
