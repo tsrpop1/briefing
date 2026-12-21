@@ -16,13 +16,91 @@ const today=seoulDay(Date.now());
 const mainPage=['/','/index.html'].includes(location.pathname);
 const rest=mainPage&&closed(today);
 const restTitle='오늘은 아침노트도 쉬어 갑니다';
-if(mainPage){
- const refresh=()=>{if(seoulDay(Date.now())!==today&&!document.hidden&&!document.querySelector('dialog[open]'))location.reload()};
- document.addEventListener('visibilitychange',refresh);
- window.addEventListener('pageshow',refresh);
- document.addEventListener('close',refresh,true);
- setInterval(refresh,60000);
+// Read the same issue only. Never send the URL's query, fragment or form data
+// with an update check. A date-specific push link must stay on that issue.
+function watchIssue(){
+ const path=location.pathname;
+ const archive=path.match(/^\/archive\/(\d{4}-\d\d-\d\d)\.html$/);
+ if((!mainPage&&!archive)||location.protocol!=='https:')return;
+ const launch=new URL(location.href);
+ const previous=launch.searchParams.get('_eprev');
+ if(previous!==null){
+   launch.searchParams.delete('_eprev');
+   try{history.replaceState(history.state,'',launch.href)}catch{}
+ }
+ // Take the initial snapshot before the holiday and welcome views change it.
+ // Ignore controls, consent state, generated title spans and SDK markup.
+ function snapshot(root){
+   const mast=root.querySelector('header.band.mast');
+   const day=mast?.querySelector('.dt')?.textContent.match(/(20\d\d)\.\s*(\d\d)\.\s*(\d\d)/);
+   const headline=mast?.querySelector('h1')?.textContent.trim();
+   const sections=[...root.querySelectorAll('section.band:not(.push)')];
+   const scripts=[...root.querySelectorAll('script[src^="/edipin-"]')].map(s=>s.getAttribute('src'));
+   if(!day||!headline||!root.querySelector('footer.band.foot')||!root.querySelector('#pushDialog')||
+      !root.querySelector('.dec')||!scripts.some(s=>s.startsWith('/edipin-introduction.js'))||
+      !scripts.some(s=>s.startsWith('/edipin-controls-v3.js')))return null;
+   return {date:day.slice(1).join('-'),content:JSON.stringify([headline,mast.querySelector('.lv')?.innerHTML,
+     scripts,sections.map(s=>s.outerHTML)])};
+ }
+ const initial=snapshot(document);
+ if(!initial)return;
+ let modified=Date.parse(document.lastModified);
+ let request=null,leaving=false;
+ const blocked=()=>leaving||document.hidden||navigator.onLine===false||
+   !!document.querySelector('dialog[open],form,[contenteditable="true"],#pushBtn:disabled,#edipinHome[data-launch="checking"]')||
+   document.activeElement?.matches('input,textarea,select')||location.pathname!==path;
+ function navigate(revision){
+   if(blocked()||revision===previous)return;
+   const target=new URL(location.href);
+   target.searchParams.set('_eprev',revision);
+   leaving=true;
+   location.replace(target.href);
+ }
+ async function check(){
+   if(blocked()||request)return;
+   const day=seoulDay(Date.now());
+   if(mainPage&&day!==today){navigate(day);return;}
+   const controller=new AbortController();
+   request=controller;
+   const timeout=setTimeout(()=>controller.abort(),10000);
+   try{
+     // One CDN key per minute for all readers. GitHub Pages can return 304
+     // with no article body when the issue has not been modified.
+     const url=new URL(path,location.origin);
+     url.searchParams.set('_epcheck',String(Math.floor(Date.now()/60000)));
+     const headers=Number.isFinite(modified)?{'If-Modified-Since':new Date(modified).toUTCString()}:{};
+     const response=await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+       mode:'same-origin',redirect:'error',headers,signal:controller.signal});
+     if(response.status!==200||!response.headers.get('Content-Type')?.includes('text/html'))return;
+     const stamp=Date.parse(response.headers.get('Last-Modified'));
+     if(!Number.isFinite(stamp)||stamp<=modified||String(stamp)===previous)return;
+     const html=await response.text();
+     if(controller.signal.aborted||blocked()||!/<\/html>\s*$/i.test(html))return;
+     // Parse in an inert template. Do not attach fetched markup to the page.
+     const template=document.createElement('template');
+     template.innerHTML=html;
+     const next=snapshot(template.content);
+     if(!next||next.date<initial.date||next.date>seoulDay(Date.now())||
+         (archive&&next.date!==archive[1]))return;
+     if(next.date===initial.date&&next.content===initial.content){modified=stamp;return;}
+     navigate(String(stamp));
+   }catch{
+     // Keep the current issue usable on a timeout, failed request or offline return.
+   }finally{
+     clearTimeout(timeout);
+     if(request===controller)request=null;
+   }
+ }
+ function pause(){request?.abort();request=null;}
+ document.addEventListener('visibilitychange',()=>document.hidden?pause():check());
+ window.addEventListener('pagehide',()=>{leaving=true;pause()});
+ window.addEventListener('pageshow',event=>{if(event.persisted){leaving=false;check()}});
+ window.addEventListener('online',check);
+ document.addEventListener('close',check,true);
+ setInterval(check,60000);
+ queueMicrotask(check);
 }
+try{watchIssue()}catch{} // Updating must never block opening the note.
 if(rest){
  const mast=document.querySelector('header.band.mast');
  const day=new Date(today+'T00:00:00Z');
