@@ -60,7 +60,13 @@ function refresh(reason){
 function check(){refresh();}
 button.onclick=()=>{
   if(pending||Notification.permission!=='default'){check();return;}
+  if(document.hidden||navigator.userActivation?.isActive===false)return;
   const attempt=pending={};
+  const reply=value=>queueMicrotask(()=>settle(value));
+  try{
+    const result=Notification.requestPermission(reply);
+    if(result&&typeof result.then==='function')result.then(reply,()=>reply('error'));
+  }catch{reply('error');}
   button.disabled=true;
   show('알림 요청을 확인해 주세요','허용 창이 보이면 ‘허용’을 눌러 주세요.','권한 확인 중…');
   attempt.poll=setInterval(check,500);
@@ -70,11 +76,7 @@ button.onclick=()=>{
     if(pending!==attempt)return;
     refresh(value==='granted'?undefined:'closed');
   }
-  try{
-    const result=Notification.requestPermission(settle);
-    if(result&&typeof result.then==='function')result.then(settle,()=>settle('error'));
-    check();
-  }catch{settle('error');}
+  check();
 };
 document.addEventListener('visibilitychange',check);
 window.addEventListener('pageshow',check);

@@ -14,7 +14,7 @@ async function open(ua,path,app=false,permission='default'){
   const page=await browser.newPage({userAgent:ua,viewport:{width:360,height:700},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   page.setDefaultTimeout(4000);
   page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/*',route=>{
+  await page.context().route('**/*',route=>{
     const url=new URL(route.request().url());
     const name=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'');
     if(url.origin===origin&&files.includes(name))
@@ -25,7 +25,8 @@ async function open(ua,path,app=false,permission='default'){
     return route.abort();
   });
   await page.clock.install();
-  await page.addInitScript(({app,permission})=>{
+  await page.context().addInitScript(({app,permission,path})=>{
+    if(path==='/'&&location.pathname==='/notify/')app=false;
     const t=window.test={permission,requests:0,sdk:0,registrations:0,tags:0};
     Object.defineProperty(navigator,'standalone',{value:app});
     Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async writeText(url){
@@ -35,6 +36,10 @@ async function open(ua,path,app=false,permission='default'){
     Object.defineProperty(Notification,'permission',{get:()=>t.permission});
     Notification.requestPermission=cb=>{
       t.requests++;
+      const button=document.getElementById(app?'confirmPush':location.pathname==='/notify/'?'request':'tabRequest');
+      t.fromTap=navigator.userActivation.isActive&&document.visibilityState==='visible'&&
+        button.matches(':enabled')&&button.getClientRects().length>0;
+      t.waiting=document.querySelector('#pushDialog')?.classList.contains('permissionStep');
       return new Promise(resolve=>{t.answer=value=>{cb(value);resolve(value);};});
     };
     if(!app)return;
@@ -48,7 +53,7 @@ async function open(ua,path,app=false,permission='default'){
         Object.assign(sub,{optedIn:true,id:'mock',token:'https://push.invalid/example'});
         return true;
       }}};
-  },{app,permission});
+  },{app,permission,path});
   await page.goto(origin+path);
   return page;
 }
@@ -60,7 +65,8 @@ async function waitForRoute(ua,label){
   const p=await open(ua,'/',true);
   await p.click('#join');
   await p.check('#pushAll');
-  await p.click('#confirmPush');
+  await p.tap('#confirmPush');
+  assert.deepEqual(await p.evaluate(()=>[test.fromTap,test.waiting]),[true,false]);
   assert.ok((await p.innerText('#permissionContext')).includes(label+' · 홈 화면 앱'));
   assert.equal(await p.isVisible('#copyPermissionUrl'),false);
   await p.clock.fastForward(4100);
@@ -72,6 +78,56 @@ async function waitForRoute(ua,label){
 try{
   for(const [ua,label,family,other] of [[chrome,'Chrome 135','chrome',samsung],[samsung,'삼성 인터넷 28','samsung',chrome]]){
     const path='/notify/#'+family;
+    const install=await open(ua,'/?install=1');
+    assert.equal(await install.evaluate(()=>test.requests),0);
+    await install.tap('#tabRequest');
+    await install.evaluate(()=>tabRequest.click());
+    assert.deepEqual(await install.evaluate(()=>[test.requests,test.fromTap]),[1,true]);
+    await install.evaluate(()=>{test.permission='granted';test.answer('granted');});
+    assert.match(await install.innerText('#tabNotice'),/사이트 알림이 허용/);
+    await idle(install);
+    await install.close();
+    console.log('PASS',family,'browser permission before launch, no enrollment');
+    const timed=await open(ua,'/?install=1');
+    await timed.tap('#tabRequest');
+    await timed.clock.fastForward(46000);
+    assert.equal(await timed.isEnabled('#tabRequest'),true);
+    assert.equal(await timed.evaluate(()=>test.requests),1);
+    await timed.tap('#tabRequest');
+    await timed.click('#donePush');
+    await timed.evaluate(()=>{test.permission='granted';test.answer('granted');});
+    assert.equal(await timed.isVisible('#pushDialog'),false);
+    await idle(timed);
+    await timed.close();
+    console.log('PASS',family,'tab timeout, retry, close before reply');
+    for(const perm of ['granted','denied']){
+      const decided=await open(ua,'/?install=1',false,perm);
+      assert.equal(await decided.isVisible('#tabRequest'),false);
+      assert.equal(await decided.evaluate(()=>test.requests),0);
+      await idle(decided);
+      await decided.close();
+    }
+    console.log('PASS',family,'no new prompt for an existing decision');
+    const embedded=await open(ua+' KAKAOTALK','/?install=1');
+    assert.equal(await embedded.isVisible('#tabRequest'),false);
+    assert.equal(await embedded.evaluate(()=>test.requests),0);
+    await embedded.close();
+    console.log('PASS',family,'no request in Kakao');
+    const existing=await waitForRoute(ua,label);
+    const [opened]=await Promise.all([existing.waitForEvent('popup'),existing.tap('#openPermissionTab')]);
+    await opened.waitForLoadState();
+    assert.equal(opened.url(),origin+path);
+    assert.equal(await opened.evaluate(()=>test.requests),0);
+    await opened.tap('#request');
+    assert.deepEqual(await opened.evaluate(()=>[test.requests,test.fromTap]),[1,true]);
+    await opened.evaluate(()=>{test.permission='granted';test.answer('granted');});
+    await idle(opened);
+    await opened.close();
+    await existing.evaluate(()=>{test.permission='granted';test.answer('granted');dispatchEvent(new Event('focus'));});
+    assert.equal(await existing.innerText('#confirmPush'),'신청 마치기');
+    await idle(existing);
+    await existing.close();
+    console.log('PASS',family,'direct tab, explicit prompt, no implicit enrollment');
     const app=await waitForRoute(ua,label);
     await app.click('#copyPermissionUrl');
     assert.equal(await app.evaluate(()=>test.url),origin+path);
