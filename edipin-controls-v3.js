@@ -87,7 +87,8 @@ if(allPush){
   allPush.onchange=()=>{boxes.forEach(c=>c.checked=allPush.checked);syncAllPush();hint('');};
   boxes.forEach(box=>box.onchange=()=>{syncAllPush();hint('');});
 }
-const reset=()=>{dialog.classList.remove('permissionStep');boxes.forEach(c=>c.checked=false);syncAllPush();el('pushPrivacy').open=false;hint('');};
+let copyAttempt=0,stopTabRequest=null;
+const reset=()=>{++copyAttempt;dialog.classList.remove('permissionStep');boxes.forEach(c=>c.checked=false);syncAllPush();el('pushPrivacy').open=false;hint('');};
 let cancelPermissionWait=null,stopPermissionHelp=null;
 function closeDialog(){
   if(busy){
@@ -95,6 +96,7 @@ function closeDialog(){
     cancelPermissionWait();
   }
   stopPermissionHelp?.();
+  stopTabRequest?.();
   if(dialog.open){
     if(typeof dialog.close==='function')dialog.close();
     else{dialog.removeAttribute('open');dialog.open=false;}
@@ -171,12 +173,19 @@ style.textContent=`
 #pushDialog.permissionStep #permissionOptions{display:block}
 #pushDialog.permissionStep #pushHelp{font-weight:500;color:var(--ink);word-break:keep-all}
 #pushDialog #permissionOptions button{width:100%;color:var(--tt);background:transparent;font-size:14px;margin-top:12px}
+#pushDialog #openPermissionTab{display:block;padding:12px 8px;text-align:center;border-radius:12px;background:var(--teal);color:white;margin-top:10px;font-size:15px;font-weight:700;text-decoration:none}
+#pushDialog #permissionOptions #copyPermissionUrl{margin-top:6px}
+#homeGuide #tabNotice{font-size:13px;line-height:1.5}
+#homeGuide #tabRequest{color:var(--tt);background:var(--card)}
+#pushDialog #permissionContext{font-size:13px;color:var(--tt);font-weight:600}
+#pushDialog #manualPermissionUrl{width:100%;padding:10px 6px;margin-top:8px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
 #pushDialog #permissionOptions #editConsent{border:0;text-decoration:underline;font-weight:500;margin-top:0}
 #pushDialog #permissionGuideBox summary{cursor:pointer;min-height:36px;line-height:36px;color:var(--tt)}
 #pushDialog #permissionGuideBox{padding:4px 12px}
 #pushDialog #permissionSteps{padding:4px 0 10px;white-space:pre-line;word-break:keep-all;font-size:14px;line-height:1.65}
 #pushDialog #permissionOrigin{font-size:12px;color:var(--sub);margin-top:6px}
-#pushDialog.permissionStep #applyActions{margin-top:12px}
+#pushDialog.permissionStep #applyActions{margin-top:12px;position:sticky;bottom:0;background:var(--card);padding:8px 0;z-index:1}
+#pushDialog.permissionStep{scroll-padding-bottom:72px}
 #homeGuide summary{margin-top:9px;color:var(--tt);font-size:14px}
 `;
 document.head.appendChild(style);
@@ -187,6 +196,10 @@ guide.innerHTML=`<div class="homeHead"><img width="42" height="42" src="/edipin-
 <button type="button" id="copyHome" hidden>설치 주소 복사</button>
 <input type="text" readonly hidden id="manualHome" aria-label="설치 주소">
 <p id="homeStatus" role="status" hidden></p>
+<div id="tabPermission" hidden>
+  <button type="button" id="tabRequest">이 브라우저에서 알림 허용 요청</button>
+  <p id="tabNotice" role="status"></p>
+</div>
 <details id="homeSteps"><summary>홈 화면에 추가하는 방법</summary><ol></ol></details>`;
 detail.after(guide);
 const action=el('installApp'),steps=el('homeSteps'),status=el('homeStatus');
@@ -239,11 +252,74 @@ const launch=document.createElement('button');
 launch.type='button';launch.id='openEdipin';launch.className='primary';
 launch.textContent='에디핀 열기';launch.hidden=true;
 done.after(launch);
+// Invoke the browser synchronously while the original tap still has focus.
+// Normalize synchronous callbacks and both forms of the browser API without
+// making a second request. The caller checks the live state independently.
+function requestFromTap(settle){
+  const reply=value=>queueMicrotask(()=>settle(value));
+  try{
+    if(window.top!==window||document.hidden||navigator.userActivation?.isActive===false){
+      reply('error');return;
+    }
+    const result=Notification.requestPermission(reply);
+    if(result&&typeof result.then==='function')result.then(reply,()=>reply('error'));
+  }catch{reply('error');}
+}
+
+// This Android tab can ask the browser directly even when the installed
+// container does not forward permission prompts. Never register from here.
+const tabPermission=el('tabPermission'),tabRequest=el('tabRequest'),tabNotice=el('tabNotice');
+function renderTabPermission(){
+  tabPermission.hidden=!(canLaunch&&(samsung||chromeAndroid)&&window.top===window&&
+    !unsupportedReason()&&!asking&&phase!=='checking'&&Notification.permission==='default');
+  if(tabPermission.hidden||stopTabRequest)return;
+  tabRequest.hidden=tabRequest.disabled=false;
+  tabRequest.textContent=browserName+'에서 알림 허용 요청';
+  tabNotice.textContent='선택 사항입니다. 사이트 알림만 허용하며 구독은 홈 화면의 에디핀에서 신청합니다.';
+}
+tabRequest.onclick=()=>{
+  if(stopTabRequest||tabPermission.hidden||!dialog.open||mode!=='done'||guide.hidden||asking)return;
+  if(Notification.permission!=='default'){renderTabPermission();return;}
+  let poll,timeout;
+  function stop(){
+    clearInterval(poll);clearTimeout(timeout);
+    window.removeEventListener('focus',check);
+    document.removeEventListener('visibilitychange',check);
+    stopTabRequest=null;
+    tabRequest.disabled=false;
+  }
+  function check(){
+    if(stopTabRequest!==stop||Notification.permission==='default')return;
+    stop();
+    tabRequest.hidden=true;
+    tabNotice.textContent=Notification.permission==='granted'?
+      '사이트 알림이 허용됐어요. 홈 화면의 에디핀을 열고 구독을 신청해 주세요.':
+      '이 브라우저에서 알림이 차단되어 있어요. 설치는 계속할 수 있어요.';
+  }
+  function settle(value){
+    if(stopTabRequest!==stop)return;
+    check();
+    if(stopTabRequest!==stop||value==='granted')return;
+    stop();
+    tabRequest.textContent='알림 허용 다시 요청';
+    tabNotice.textContent='허용이 확인되지 않았어요. 설치는 계속할 수 있어요.';
+  }
+  stopTabRequest=stop;
+  requestFromTap(settle);
+  tabRequest.disabled=true;
+  tabNotice.textContent='알림 요청에서 허용을 눌러 주세요.';
+  window.addEventListener('focus',check);
+  document.addEventListener('visibilitychange',check);
+  poll=setInterval(check,500);
+  timeout=setTimeout(()=>settle('timeout'),45000);
+  check();
+};
 let phase='', probeTimer=0, probeId=0, until=0;
 const confirmedText='홈 화면에 설치 완료';
 const iconHelp='바로 열리지 않으면 홈 화면의 에디핀 아이콘을 눌러 주세요.';
 function renderLaunch(){
   if(!phase||!dialog.open||mode!=='done'||guide.hidden)return;
+  renderTabPermission();
   const waiting=phase==='checking';
   title.textContent=phase==='ready'?confirmedText:waiting?'에디핀 설치 중':'설치를 요청했습니다';
   detail.textContent=waiting?'설치가 완료되었는지 확인하고 있어요.':phase==='ready'?'에디핀을 열고 아침노트를 시작하세요.':'휴대폰에서 설치가 끝나면 아래 버튼을 눌러 주세요.';
@@ -330,6 +406,7 @@ const directions=embedded?
 steps.querySelector('ol').innerHTML=directions.map(s=>'<li>'+s+'</li>').join('');
 function refreshAction(){
   if(phase){renderLaunch();return;}
+  renderTabPermission();
   action.hidden=installed||(!kakao&&!offer);
   action.disabled=asking;
   action.textContent=kakao&&!offer?'브라우저로 다시 열기':'홈 화면에 추가하기';
@@ -707,13 +784,71 @@ function permissionGuide(){
 // never a request to subscribe. Return to the form when consent is still needed.
 const options=document.createElement('div');
 options.id='permissionOptions';
-options.innerHTML=`<button type="button" id="missingPrompt">허용 창이 안 보여요</button>
+options.innerHTML=`<p id="permissionContext" hidden></p>
+<div id="permissionRecovery" hidden>
+  <p id="permissionRoute" role="status"></p>
+  <a id="openPermissionTab" target="_blank" rel="noopener noreferrer">브라우저에서 열기</a>
+  <button id="copyPermissionUrl" type="button">열리지 않으면 주소 복사</button>
+  <input id="manualPermissionUrl" aria-label="알림 권한 확인 주소" readonly hidden>
+</div>
+<button type="button" id="missingPrompt">허용 창이 안 보여요</button>
 <details id="permissionGuideBox" class="info" hidden><summary>해결 방법 보기</summary><div id="permissionSteps"></div></details>
 <p id="permissionOrigin" hidden></p>
 <button type="button" id="editConsent">동의 항목 다시 보기</button>`;
 el('pushHelp').after(options);
 const missingPrompt=el('missingPrompt'),editConsent=el('editConsent');
 const guideBox=el('permissionGuideBox'),permissionSteps=el('permissionSteps'),originLabel=el('permissionOrigin');
+// A normal tab may have different permission from the installed app.
+// Transfer only the browser family, never consent or a device identifier.
+const permissionContext=el('permissionContext'),permissionRecovery=el('permissionRecovery');
+const openTab=el('openPermissionTab');
+const copyUrl=el('copyPermissionUrl'),manualUrl=el('manualPermissionUrl'),routeText=el('permissionRoute');
+const tabFamily=android&&!embedded&&(samsung||chromeAndroid)?(samsung?'samsung':'chrome'):'';
+function showRoute(offer=false){
+  manualUrl.hidden=true;
+  copyUrl.disabled=false;
+  const available=tabFamily&&installedMode()&&Notification.permission!=='granted';
+  permissionContext.hidden=!available;
+  permissionRecovery.hidden=!available||!offer;
+  if(!available)return;
+  const status=Notification.permission==='denied'?'차단됨':'허용 미확인';
+  permissionContext.textContent=[browserName,browserVersion].filter(Boolean).join(' ')+' · 홈 화면 앱 · '+status;
+  if(!offer)return;
+  routeText.textContent=Notification.permission==='denied'?'브라우저에서 차단 상태를 확인할 수 있어요.':
+    '일반 탭에서 ‘알림 허용 요청’을 누르고 이 앱으로 돌아오세요.';
+  openTab.textContent=browserName+'에서 열기';
+  openTab.href=manualUrl.value=location.origin+'/notify/#'+tabFamily;
+}
+openTab.onclick=event=>{
+  if(!dialog.open||mode!=='apply'||permissionRecovery.hidden||Notification.permission==='granted'){
+    event.preventDefault();return;
+  }
+  // Follow the native link in this tap. Never prompt automatically in a new tab.
+  cancelPermissionWait?.('transfer');
+};
+manualUrl.onclick=()=>manualUrl.select();
+async function copyPermissionAddress(){
+  try{
+    await navigator.clipboard.writeText(manualUrl.value);
+    return true;
+  }catch{return false;}
+}
+copyUrl.onclick=async()=>{
+  if(!dialog.open||mode!=='apply'||permissionRecovery.hidden||Notification.permission==='granted')return;
+  // End this enrollment attempt before leaving the app. A late callback
+  // must not subscribe while the user is deciding in the other window.
+  cancelPermissionWait?.('transfer');
+  const attempt=++copyAttempt;
+  copyUrl.disabled=true;
+  // Even a missing Clipboard API must reach the new help view before
+  // revealing the selectable address.
+  const copied=await copyPermissionAddress();
+  if(attempt!==copyAttempt||!dialog.classList.contains('permissionStep')||!dialog.open||mode!=='apply'||permissionRecovery.hidden)return;
+  copyUrl.disabled=false;
+  manualUrl.hidden=copied;
+  routeText.textContent=(copied?'복사했어요. ':'아래 주소를 길게 눌러 복사하세요. ')+browserName+' 일반 탭 주소창에 붙여 넣고 허용한 뒤 홈 화면의 에디핀으로 돌아오세요.';
+  if(!copied){manualUrl.focus();manualUrl.select();}
+};
 // Only look up optional device hints for a visible problem. Show the local
 // result as plain text. Never put it in storage, request URLs or SDK tags.
 async function describeProblem(code,active){
@@ -755,12 +890,15 @@ function permissionStep(heading,waiting=false){
   }
   dialog.classList.add('permissionStep');
   title.textContent=heading;
+  if(waiting)++copyAttempt;
+  showRoute();
   missingPrompt.hidden=!waiting;
   editConsent.hidden=waiting;
   guideBox.open=false;guideBox.hidden=originLabel.hidden=true;
   dialog.scrollTop=0;
 }
 function backToConsent(){
+  ++copyAttempt;
   stopPermissionHelp?.();
   dialog.classList.remove('permissionStep');
   title.textContent=formTitle;submit.textContent=formButton;
@@ -794,12 +932,19 @@ function permissionHelp(reason,agreed=true){
   function refresh(force=false){
     if(stopPermissionHelp!==cleanup||!dialog.open||mode!=='apply'||(document.hidden&&force!==true))return;
     const permission=Notification.permission;
-    if(last===permission&&force!==true)return;
+    if(last===permission&&force!==true){
+      if(reason==='transfer'&&permission==='default'&&['focus','pageshow','visibilitychange'].includes(force?.type)){
+        title.textContent='앱에서는 아직 허용되지 않았어요';
+        hint('일반 탭에서 이미 허용했다면 에디핀 아이콘을 길게 눌러 앱 정보 → 알림을 확인해 주세요.');
+      }
+      return;
+    }
     last=permission;
     const granted=permission==='granted',blocked=permission==='denied';
     const code=blocked?'P1':reason==='default'?'P0':reason==='error'?'P2':'P4';
     editConsent.hidden=!agreed;
     guideBox.hidden=originLabel.hidden=granted;
+    showRoute(agreed||blocked);
     if(granted){
       title.textContent='알림이 허용됐어요';
       const existing=!agreed&&subscribedBeforeBlock();
@@ -813,9 +958,12 @@ function permissionHelp(reason,agreed=true){
       void describeProblem(code,()=>stopPermissionHelp===cleanup&&dialog.open&&last===permission&&!originLabel.hidden);
       hint(blocked?browserName+'에서 알림이 차단돼 있어요. 설정을 바꾼 뒤 돌아와 주세요.':
         !agreed?'동의 항목을 확인한 뒤 알림을 요청해 주세요.':
+        reason==='transfer'?'이 앱에서 허용이 확인되면 ‘신청 마치기’가 나타나요.':
+        !permissionRecovery.hidden?'허용 창이 뜨지 않으면 '+browserName+'에서 직접 확인해 보세요.':
         reason==='error'?'알림 권한을 확인할 수 없어요. 해결 방법을 확인한 뒤 다시 시도해 주세요.':
         '아직 허용 여부가 확인되지 않았어요. 허용 창을 다시 요청하거나 해결 방법을 확인해 주세요.');
       submit.textContent=blocked?'설정 다시 확인':agreed?'허용 창 다시 요청':'동의 항목 보기';
+      if(!permissionRecovery.hidden)dialog.scrollTop=0;
     }
   }
   stopPermissionHelp=cleanup;
@@ -857,7 +1005,13 @@ function waitForPermission(){
       if(Date.now()>=deadline)return finish('timeout');
       if(Notification.permission==='granted'||Notification.permission==='denied')finish(Notification.permission);
     }
-    cancelPermissionWait=reason=>finish(reason==='help'?'help':'cancelled');
+    cancelPermissionWait=reason=>finish(reason==='help'||reason==='transfer'?reason:'cancelled');
+    requestFromTap(value=>{
+      if(ended)return;
+      check();
+      if(!ended&&value!=='granted')finish(value==='denied'?'denied':value==='default'?'default':'error');
+    });
+    lock(true);
     permissionStep('알림 요청에서 ‘허용’을 눌러 주세요',true);
     cancel.disabled=false;
     submit.textContent='권한 확인 중…';
@@ -868,22 +1022,21 @@ function waitForPermission(){
     poll=setInterval(check,350);
     help=setTimeout(()=>{
       check();
-      if(!ended)hint('휴대폰의 응답을 기다리고 있어요. 창이 뜨지 않으면 아래 버튼을 눌러 주세요.');
+      if(ended)return;
+      showRoute(true);
+      if(permissionRecovery.hidden){
+        hint('휴대폰의 응답을 기다리고 있어요. 창이 뜨지 않으면 아래 버튼을 눌러 주세요.');
+      }else{
+        missingPrompt.hidden=true;
+        guideBox.hidden=false;
+        permissionSteps.textContent=directionsForDevice();
+        title.textContent='허용 창이 안 보이나요?';
+        hint('허용 창이 안 뜨면 설치한 브라우저에서 요청할 수 있어요.');
+        dialog.scrollTop=0;
+      }
     },4000);
     timeout=setTimeout(()=>finish('timeout'),waitMs);
-    try{
-      // Stay in the original tap. Never prompt on a timer or on resume.
-      // Request once, directly in the click handler, with both response
-      // styles. Never accept a reported grant without live permission.
-      const settle=value=>{
-        if(ended)return;
-        check();
-        if(!ended&&value!=='granted')finish(value==='denied'?'denied':value==='default'?'default':'error');
-      };
-      const request=Notification.requestPermission(settle);
-      if(request&&typeof request.then==='function')request.then(settle,()=>settle('error'));
-      check();
-    }catch{finish('error');}
+    check();
   });
 }
 async function change(enable){
@@ -909,7 +1062,7 @@ async function change(enable){
   }
   if(navigator.onLine===false){hint('인터넷 연결을 확인한 뒤 다시 시도해 주세요. [N1]');return;}
   stopPermissionHelp?.();
-  busy=true;lock(true);
+  busy=true;
   if(health){generation++;health.hidden=true;}
   const ts=Date.now(),stamp=String(Math.floor(ts/1000));
   let stage='storage',slow;
@@ -932,9 +1085,11 @@ async function change(enable){
         }
       }
     }
+    lock(true);
     if(enable&&dialog.classList.contains('permissionStep')){
       title.textContent='아침 알림 신청 중';
       missingPrompt.hidden=editConsent.hidden=guideBox.hidden=originLabel.hidden=true;
+      permissionContext.hidden=permissionRecovery.hidden=true;
       submit.textContent='등록 중…';
     }
     stage='connect';hint('알림 서비스에 연결하고 있습니다.');
