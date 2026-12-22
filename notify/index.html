@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>알림 권한 확인 · 에디핀의 아침노트</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef5f5;color:#142f3d;font:1rem/1.65 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{margin:clamp(20px,10vh,88px) auto;width:min(440px,92%);border-radius:20px;background:white;padding:clamp(20px,6vw,32px);box-shadow:0 10px 40px #0426340d}
+strong{color:#00695f;font-size:.9rem}
+h1{font-size:1.5rem;line-height:1.4;margin:12px 0}
+p{margin:12px 0}
+#browser,footer{color:#48616b;font-size:.88rem}
+button{display:block;width:100%;border:0;border-radius:12px;background:#00695f;color:white;font:inherit;font-weight:700;min-height:52px;padding:10px;margin:20px 0;cursor:pointer}
+button[hidden]{display:none}
+button:focus-visible{outline:3px solid #236fc4;outline-offset:3px}
+button:disabled{background:#4b6773}
+footer{margin-top:22px;border-top:1px solid #dce7e6;padding-top:16px}
+@media(prefers-color-scheme:dark){
+body{background:#101a21;color:#eff8ff}main{background:#1e2d35}
+strong{color:#7ee4d2}#browser,footer{color:#becfd6}footer{border-color:#41515d}
+button{background:#8defdb;color:#102d33}button:disabled{color:#fff}
+}
+</style>
+<script src="./permission.js" defer></script>
+</head>
+<body>
+<main>
+<strong>에디핀의 아침노트</strong>
+<p id="browser"></p>
+<div role="status" aria-atomic="true">
+<h1 id="heading">알림 권한 확인</h1>
+<p id="message"></p>
+</div>
+<button id="request" type="button" hidden>알림 허용 요청</button>
+<noscript>브라우저에서 자바스크립트를 켜고 다시 열어 주세요.</noscript>
+<footer>이 화면에서는 사이트 권한만 확인합니다. 알림 신청은 홈 화면의 에디핀에서 마쳐 주세요.</footer>
+</main>
+</body>
+</html>
