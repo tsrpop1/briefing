@@ -95,6 +95,7 @@ function closeDialog(){
     if(!cancelPermissionWait)return;
     cancelPermissionWait();
   }
+  cancelHandoff();
   stopPermissionHelp?.();
   stopTabRequest?.();
   if(dialog.open){
@@ -107,7 +108,7 @@ function closeDialog(){
 function display(next,heading,description){
   mode=next;reset();
   el('homeManage')?.remove();
-  guide.hidden=true;launch.hidden=true;
+  guide.hidden=true;launch.hidden=true;chromePanel.hidden=true;
   done.textContent='확인';done.onclick=closeDialog;
   title.textContent=heading;detail.textContent=description;
   panel.hidden=el('applyActions').hidden=next!=='apply';
@@ -166,6 +167,10 @@ style.textContent=`
 #homeGuide #copyHome{background:transparent;color:var(--tt);border:1px solid #83b8b1}
 #homeGuide #manualHome{width:100%;font:14px sans-serif;padding:10px 6px;margin:8px 0 0;background:white;color:#143c48;border:1px solid #83b8b1;border-radius:6px}
 #homeGuide a{color:var(--tt)}
+#chromePanel button{width:100%;margin-top:10px}
+#chromePanel #otherInstall{background:transparent;color:var(--tt);border:0;text-decoration:underline}
+#chromePanel #chromeAddress,#pushDialog #chromeRecoveryAddress{width:100%;font-size:16px;padding:8px;margin-top:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#pushDialog:has(#chromePanel:not([hidden])) #donePush{color:var(--tt);background:transparent;border-color:var(--line)}
 #pushDialog #doneActions:has(#openEdipin:not([hidden])) #donePush{background:transparent;color:var(--tt);border-color:var(--line);flex-grow:1}
 #pushDialog #openEdipin{flex-grow:3}
 #pushDialog.permissionStep #enrol,#pushDialog.permissionStep #pushDetail{display:none}
@@ -230,6 +235,40 @@ const browserName=kakao?'카카오톡':embedded?'앱 내 브라우저':
   browserMatch?.[1]||(ios&&installed?'홈 화면 웹 앱':'웹 브라우저');
 const browserVersion=embedded?'':browserMatch?.[0].exec(ua)?.[1]||'';
 const chromeAndroid=android&&browserName==='Chrome';
+// Android does not expose the default browser. Route by the current surface.
+// Never transfer the incoming URL, a referral query, identifiers or consent.
+const chromeHome='https://briefing.hmedit.com/?install=1';
+const chromeIntent='intent://briefing.hmedit.com/?install=1#Intent;scheme=https;package=com.android.chrome;'+
+  'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'+
+  'S.browser_fallback_url='+encodeURIComponent(chromeHome)+';end';
+function hasEnrollment(){
+  try{return JSON.parse(localStorage.getItem('edipin.web.consent.v1')||'null')?.on===true;}
+  catch{return false;}
+}
+const chromeFirst=needsIcon&&android&&!ios&&(kakao||samsung)&&!hasEnrollment();
+homeLink.dataset.chromeFirst=chromeFirst?'yes':'no';
+const chromePanel=document.createElement('div');
+chromePanel.id='chromePanel';chromePanel.hidden=true;
+chromePanel.innerHTML=`<button type="button" class="primary" id="tryChrome">Chrome에서 설치하기</button>
+<button type="button" id="copyChrome">설치 주소 복사</button>
+<input type="text" readonly hidden id="chromeAddress" aria-label="Chrome에 붙여 넣을 설치 주소">
+<p hidden role="status" id="chromeStatus"></p>
+<button type="button" id="otherInstall"></button>`;
+guide.after(chromePanel);
+const chromeAddress=el('chromeAddress'),chromeStatus=el('chromeStatus');
+chromeAddress.value=chromeHome;
+chromeAddress.onclick=()=>chromeAddress.select();
+el('copyChrome').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(chromeHome);
+    chromeAddress.hidden=true;
+    show(chromeStatus,'복사했어요. Chrome 주소창에 붙여 넣으세요.');
+  }catch{
+    if(!dialog.open||chromePanel.hidden)return;
+    chromeAddress.hidden=false;chromeAddress.focus();chromeAddress.select();
+    show(chromeStatus,'주소를 길게 눌러 복사하고 Chrome 주소창에 붙여 넣으세요.');
+  }
+};
 const osName=ios?(/iPhone/.test(ua)?'iPhone':'iPad'):android?'Android':'';
 function environmentLabel(){
   return [osName,[browserName,browserVersion].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
@@ -318,6 +357,9 @@ let phase='', probeTimer=0, probeId=0, until=0;
 const confirmedText='홈 화면에 설치 완료';
 const iconHelp='바로 열리지 않으면 홈 화면의 에디핀 아이콘을 눌러 주세요.';
 function renderLaunch(){
+  if(phase&&dialog.open&&!chromePanel.hidden){
+    chromePanel.hidden=true;guide.hidden=false;
+  }
   if(!phase||!dialog.open||mode!=='done'||guide.hidden)return;
   renderTabPermission();
   const waiting=phase==='checking';
@@ -406,10 +448,11 @@ const directions=embedded?
 steps.querySelector('ol').innerHTML=directions.map(s=>'<li>'+s+'</li>').join('');
 function refreshAction(){
   if(phase){renderLaunch();return;}
+  if(!chromePanel.hidden&&dialog.open)return;
   renderTabPermission();
   action.hidden=installed||(!kakao&&!offer);
   action.disabled=asking;
-  action.textContent=kakao&&!offer?'브라우저로 다시 열기':'홈 화면에 추가하기';
+  action.textContent=kakao&&!offer?'브라우저로 다시 열기':chromeAndroid?'에디핀 설치하기':'홈 화면에 추가하기';
   if(offer&&needsIcon&&!guide.hidden&&dialog.open){
     title.textContent='에디핀을 설치할 수 있어요';
     detail.textContent='아래 버튼을 누른 뒤 휴대폰의 설치 창에서 확인해 주세요.';
@@ -498,6 +541,10 @@ function openHome(){
   if(needsIcon){
     done.textContent='닫기';
     if(!embedded&&!offer)show(status,'이미 추가했다면 홈 화면에서 에디핀 아이콘을 눌러 주세요.');
+    if(chromeAndroid&&!offer){
+      title.textContent='Chrome에서 에디핀 설치하기';
+      detail.textContent='아래 순서대로 설치하세요. 설치 버튼이 나타나면 바로 누르셔도 됩니다.';
+    }
   }
   if(needsIcon&&!stopLink.hidden&&typeof stopLink.onclick==='function'){
     const manage=document.createElement('button');
@@ -531,8 +578,45 @@ function launchBrowser(){
   try{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(homeUrl);}
   catch{help()}
 }
+// A tap can open Chrome, but Chrome must obtain its own install gesture.
+// The HTTPS fallback shows choices only. Never launch an intent on page load.
+function chromeChoices(retry){
+  if(!chromeFirst||phase||installed||document.hidden)return;
+  if(!dialog.open){
+    display('done','Chrome에서 에디핀 설치하기','');
+    chromePanel.hidden=false;
+    chromeAddress.hidden=true;show(chromeStatus,'');
+    done.textContent='닫기';
+    el('otherInstall').textContent=kakao?'기본 브라우저로 열기':'삼성 인터넷에서 계속하기';
+  }
+  if(chromePanel.hidden)return;
+  title.textContent=retry?'Chrome이 열리지 않았나요?':'Chrome에서 에디핀 설치하기';
+  detail.textContent=retry?'설치 주소를 복사해 Chrome 주소창에 붙여 넣으세요.':'기본 브라우저를 바꾸지 않고 Chrome에서 설치를 진행합니다.';
+  el('tryChrome').textContent=retry?'Chrome 다시 열기':'Chrome에서 설치하기';
+  el('tryChrome').focus({preventScroll:true});
+}
+function openChrome(onBlocked){
+  if(handoffTimer||document.hidden||window.top!==window)return;
+  const help=()=>{
+    cancelHandoff();
+    if(!document.hidden)onBlocked();
+  };
+  handoffTimer=setTimeout(help,1800);
+  try{location.href=chromeIntent;}catch{help();}
+}
+el('tryChrome').onclick=()=>openChrome(()=>{if(dialog.open)chromeChoices(true);});
+el('otherInstall').onclick=()=>{
+  cancelHandoff();
+  closeDialog();
+  if(kakao){launchBrowser();return;}
+  openHome();
+  if(offer&&dialog.open&&!guide.hidden&&!asking)action.click();
+};
 homeLink.onclick=()=>{
   if(phase){launchApp();return;}
+  if(chromeFirst&&!installed&&!hasEnrollment()){
+    openChrome(()=>chromeChoices(true));return;
+  }
   if(needsIcon&&kakao&&!installed&&!offer){launchBrowser();return}
   openHome();
   if(needsIcon&&offer&&dialog.open&&!guide.hidden&&!asking)action.click();
@@ -543,7 +627,8 @@ if(wantsHome)queueMicrotask(()=>{
     const url=new URL(location.href);url.searchParams.delete('install');
     history.replaceState(null,'',url.pathname+url.search);
   }catch{}
-  if(!installed||phase)openHome();
+  if(chromeFirst&&!installed&&!phase)chromeChoices(false);
+  else if(!installed||phase)openHome();
 });
 const guidance='알림을 신청하거나 해지하려면 '+(ios?'사파리에서 추가한 홈 화면 아이콘':'신청에 사용할 브라우저')+'으로 열어 주세요.';
 if(location.hash==='#push'&&(embedded||ios&&!installed))notice(guidance+' 문의 02-597-7582');
@@ -789,6 +874,8 @@ options.innerHTML=`<p id="permissionContext" hidden></p>
   <p id="permissionRoute" role="status"></p>
   <a id="openPermissionTab" target="_blank" rel="noopener noreferrer">브라우저에서 열기</a>
   <button id="copyPermissionUrl" type="button">열리지 않으면 주소 복사</button>
+  <button type="button" id="chromeRecovery" hidden>Chrome에서 에디핀 설치하기</button>
+  <input id="chromeRecoveryAddress" aria-label="Chrome 설치 주소" readonly hidden>
   <input id="manualPermissionUrl" aria-label="알림 권한 확인 주소" readonly hidden>
 </div>
 <button type="button" id="missingPrompt">허용 창이 안 보여요</button>
@@ -804,8 +891,23 @@ const permissionContext=el('permissionContext'),permissionRecovery=el('permissio
 const openTab=el('openPermissionTab');
 const copyUrl=el('copyPermissionUrl'),manualUrl=el('manualPermissionUrl'),routeText=el('permissionRoute');
 const tabFamily=android&&!embedded&&(samsung||chromeAndroid)?(samsung?'samsung':'chrome'):'';
+const chromeRecovery=el('chromeRecovery'),recoveryAddress=el('chromeRecoveryAddress');
+recoveryAddress.value=chromeHome;
+recoveryAddress.onclick=()=>recoveryAddress.select();
+chromeRecovery.onclick=()=>{
+  if(chromeRecovery.hidden||permissionRecovery.hidden||!dialog.open||mode!=='apply'||
+     tabFamily!=='samsung'||Notification.permission==='granted'||hasEnrollment())return;
+  cancelPermissionWait?.('chrome');
+  openChrome(()=>{
+    if(!dialog.open||mode!=='apply'||permissionRecovery.hidden||chromeRecovery.hidden||
+       Notification.permission==='granted')return;
+    routeText.textContent='Chrome이 열리지 않으면 아래 설치 주소를 복사해 Chrome 주소창에 붙여 넣으세요.';
+    recoveryAddress.hidden=false;recoveryAddress.focus();recoveryAddress.select();
+  });
+};
 function showRoute(offer=false){
-  manualUrl.hidden=true;
+  recoveryAddress.hidden=manualUrl.hidden=true;
+  chromeRecovery.hidden=!offer||tabFamily!=='samsung'||hasEnrollment();
   copyUrl.disabled=false;
   const available=tabFamily&&installedMode()&&Notification.permission!=='granted';
   permissionContext.hidden=!available;
@@ -958,6 +1060,7 @@ function permissionHelp(reason,agreed=true){
       void describeProblem(code,()=>stopPermissionHelp===cleanup&&dialog.open&&last===permission&&!originLabel.hidden);
       hint(blocked?browserName+'에서 알림이 차단돼 있어요. 설정을 바꾼 뒤 돌아와 주세요.':
         !agreed?'동의 항목을 확인한 뒤 알림을 요청해 주세요.':
+        reason==='chrome'?'Chrome에서 설치한 에디핀을 열고 알림을 신청해 주세요.':
         reason==='transfer'?'이 앱에서 허용이 확인되면 ‘신청 마치기’가 나타나요.':
         !permissionRecovery.hidden?'허용 창이 뜨지 않으면 '+browserName+'에서 직접 확인해 보세요.':
         reason==='error'?'알림 권한을 확인할 수 없어요. 해결 방법을 확인한 뒤 다시 시도해 주세요.':
@@ -1005,7 +1108,7 @@ function waitForPermission(){
       if(Date.now()>=deadline)return finish('timeout');
       if(Notification.permission==='granted'||Notification.permission==='denied')finish(Notification.permission);
     }
-    cancelPermissionWait=reason=>finish(reason==='help'||reason==='transfer'?reason:'cancelled');
+    cancelPermissionWait=reason=>finish(reason==='help'||reason==='transfer'||reason==='chrome'?reason:'cancelled');
     requestFromTap(value=>{
       if(ended)return;
       check();

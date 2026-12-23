@@ -75,11 +75,129 @@ async function waitForRoute(ua,label){
   await idle(p);
   return p;
 }
+const chromeHome='https://briefing.hmedit.com/?install=1';
+async function observeIntents(page){
+  const cdp=await page.context().newCDPSession(page),links=[];
+  await cdp.send('Page.enable');
+  cdp.on('Page.frameRequestedNavigation',({url})=>{
+    if(/^(intent|kakaotalk):/.test(url))links.push(url);
+  });
+  return links;
+}
+function offerInstall(page){
+  return page.evaluate(()=>{
+    test.prompts=0;
+    const ev=new Event('beforeinstallprompt',{cancelable:true});
+    ev.prompt=async()=>{
+      test.prompts++;
+      test.active=navigator.userActivation.isActive;
+      return {outcome:'accepted'};
+    };
+    window.dispatchEvent(ev);
+  });
+}
+function checkIntent(links){
+  assert.deepEqual(links,['intent://briefing.hmedit.com/?install=1#Intent;scheme=https;package=com.android.chrome;'+
+    'action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;'+
+    'S.browser_fallback_url='+encodeURIComponent(chromeHome)+';end']);
+}
+async function testInstall(){
+  for(const [ua,label] of [[samsung,'Samsung'],[chrome+' KAKAOTALK','Kakao']]){
+    const p=await open(ua,'/?ref=private#example');
+    const links=await observeIntents(p);
+    await offerInstall(p);
+    assert.match(await p.innerText('#join'),/Chrome/);
+    await p.tap('#join');
+    await p.tap('#join');
+    await p.clock.fastForward(2100);
+    checkIntent(links);
+    assert.equal(await p.evaluate(()=>test.prompts),0);
+    await offerInstall(p);
+    assert.equal(await p.isVisible('#tryChrome'),true);
+    await p.tap('#copyChrome');
+    assert.equal(await p.evaluate(()=>test.url),chromeHome);
+    await p.evaluate(()=>{test.noClipboard=true;});
+    await p.tap('#copyChrome');
+    assert.equal(await p.isVisible('#chromeAddress'),true);
+    assert.equal(await p.inputValue('#chromeAddress'),chromeHome);
+    await p.tap('#otherInstall');
+    if(ua===samsung)assert.deepEqual(await p.evaluate(()=>[test.prompts,test.active]),[1,true]);
+    else assert.match(links[1],/^kakaotalk:\/\/web\/openExternal/);
+    assert.equal(await p.evaluate(()=>test.requests),0);
+    await idle(p);
+    await p.close();
+    console.log('PASS',label,'explicit Chrome package, debounce, copy and alternate install');
+    const retry=await open(ua,'/');
+    const attempts=await observeIntents(retry);
+    await retry.goto(origin+'/?install=1');
+    await retry.clock.fastForward(3000);
+    assert.deepEqual(attempts,[]);
+    await retry.tap('#tryChrome');
+    await retry.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+    await retry.clock.fastForward(3000);
+    checkIntent(attempts);
+    assert.doesNotMatch(await retry.innerText('#pushTitle'),/열리지/);
+    await idle(retry);
+    await retry.close();
+    console.log('PASS',label,'no automatic loop on fallback or spurious help on pagehide');
+  }
+  const dest=await open(chrome,'/?install=1');
+  assert.equal(await dest.isVisible('#homeSteps'),true);
+  await offerInstall(dest);
+  assert.equal(await dest.evaluate(()=>test.prompts),0);
+  await dest.tap('#installApp');
+  assert.deepEqual(await dest.evaluate(()=>[test.prompts,test.active,test.requests]),[1,true,0]);
+  await idle(dest);
+  await dest.close();
+  console.log('PASS Chrome install guide and late prompt only from a tap');
+  const direct=await open(chrome,'/');
+  await offerInstall(direct);
+  await direct.tap('#join');
+  assert.deepEqual(await direct.evaluate(()=>[test.prompts,test.active]),[1,true]);
+  await direct.close();
+  console.log('PASS direct Chrome install preserved');
+  const ios=await open('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile Safari','/');
+  assert.doesNotMatch(await ios.innerText('#join'),/Chrome/);
+  await ios.tap('#join');
+  assert.equal(await ios.isVisible('#homeSteps'),true);
+  assert.equal(await ios.isVisible('#tryChrome'),false);
+  await ios.close();
+  console.log('PASS iOS unaffected');
+  const existing=await open(samsung,'/',false,'granted');
+  const redirects=await observeIntents(existing);
+  const receipt=await existing.evaluate(()=>{
+    const value=JSON.stringify({on:true,ts:Date.now(),collection:true,webAd:true,transfer:true,version:2,policy:'2026-12-19'});
+    localStorage.setItem('edipin.web.consent.v1',value);
+    return value;
+  });
+  await existing.goto(origin+'/?install=1');
+  await existing.clock.fastForward(2200);
+  assert.equal(await existing.getAttribute('#edipinHome','data-chrome-first'),'no');
+  assert.equal(await existing.isVisible('#tryChrome'),false);
+  assert.deepEqual(redirects,[]);
+  assert.equal(await existing.evaluate(()=>localStorage.getItem('edipin.web.consent.v1')),receipt);
+  await existing.close();
+  console.log('PASS existing Samsung enrollment retained without Chrome redirection');
+  const app=await waitForRoute(samsung,'삼성 인터넷 28');
+  const links=await observeIntents(app);
+  await app.tap('#chromeRecovery');
+  await app.clock.fastForward(2100);
+  checkIntent(links);
+  assert.equal(await app.isVisible('#chromeRecoveryAddress'),true);
+  assert.equal(await app.inputValue('#chromeRecoveryAddress'),chromeHome);
+  await app.evaluate(()=>{test.permission='granted';test.answer('granted');});
+  await app.clock.fastForward(46000);
+  await idle(app);
+  await app.close();
+  console.log('PASS installed Samsung recovery cancels enrollment even on late grant');
+}
 try{
+  await testInstall();
   for(const [ua,label,family,other] of [[chrome,'Chrome 135','chrome',samsung],[samsung,'삼성 인터넷 28','samsung',chrome]]){
     const path='/notify/#'+family;
     const install=await open(ua,'/?install=1');
     assert.equal(await install.evaluate(()=>test.requests),0);
+    if(family==='samsung')await install.tap('#otherInstall');
     await install.tap('#tabRequest');
     await install.evaluate(()=>tabRequest.click());
     assert.deepEqual(await install.evaluate(()=>[test.requests,test.fromTap]),[1,true]);
@@ -89,6 +207,7 @@ try{
     await install.close();
     console.log('PASS',family,'browser permission before launch, no enrollment');
     const timed=await open(ua,'/?install=1');
+    if(family==='samsung')await timed.tap('#otherInstall');
     await timed.tap('#tabRequest');
     await timed.clock.fastForward(46000);
     assert.equal(await timed.isEnabled('#tabRequest'),true);
@@ -102,6 +221,7 @@ try{
     console.log('PASS',family,'tab timeout, retry, close before reply');
     for(const perm of ['granted','denied']){
       const decided=await open(ua,'/?install=1',false,perm);
+      if(family==='samsung')await decided.tap('#otherInstall');
       assert.equal(await decided.isVisible('#tabRequest'),false);
       assert.equal(await decided.evaluate(()=>test.requests),0);
       await idle(decided);
