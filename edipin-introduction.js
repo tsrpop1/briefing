@@ -210,6 +210,11 @@ function present(){
       root.querySelector('.invite p').textContent='설치 창이 열리지 않으면 휴대폰 브라우저에서 이어서 설치해 주세요.';
     }
     join.querySelector('svg').innerHTML='<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if(home.dataset.chromeFirst==='yes'&&!home.dataset.launch){
+      join.lastChild.textContent='Chrome에서 에디핀 설치하기';
+      root.querySelector('.invite h2').textContent='홈 화면에 에디핀을 추가해 주세요';
+      root.querySelector('.invite p').textContent='알림을 받으실 수 있도록 Chrome에서 설치를 진행합니다. 기본 브라우저는 바뀌지 않아요.';
+    }
     if(home.dataset.launch){
       const phase=home.dataset.launch,waiting=phase==='checking';
       join.disabled=waiting;
