@@ -135,6 +135,7 @@ const consent='edipin.web.consent.v1';
 const dialog=document.getElementById('pushDialog');
 if(!start||typeof start.onclick!=='function')return;
 function subscribed(){
+  if(home?.dataset.entry)return home.dataset.entry==='article'&&window.Notification?.permission==='granted';
   try{
     const d=JSON.parse(localStorage.getItem(consent)||'null');
     const day=t=>Math.floor((t+32400000)/86400000);
@@ -143,7 +144,7 @@ function subscribed(){
 }
 function skip(){
   if(needsIcon)return false;
-  return location.hash==='#push'||dialog?.open||query.get('install')==='1'||(!query.has('welcome')&&subscribed());
+  return location.hash==='#push'||dialog?.open||(!home?.dataset.entry&&query.get('install')==='1')||(!query.has('welcome')&&subscribed());
 }
 const screen=document.createElement('div');
 screen.id='edipin-introduction';
@@ -197,6 +198,8 @@ function dismiss(){
   window.scrollTo(0,0);
 }
 function present(){
+  if(home?.dataset.entry==='checking'&&!dialog?.open&&location.hash!=='#push')return;
+  document.documentElement.classList.remove('edipin-starting');
   if(skip()){dismiss();return;}
   if(needsIcon){
     join.disabled=false;
@@ -234,11 +237,12 @@ join.onclick=()=>{
     return;
   }
   dismiss();
-  const target=subscribed()?(home&&!home.hidden?home:null):start.hidden&&renew&&!renew.hidden?renew:start;
+  const target=subscribed()?(home&&!home.hidden?home:null):start.hidden&&renew?renew:start;
   if(target){target.focus({preventScroll:true});target.click();}
 };
 window.addEventListener('hashchange',()=>{if(!needsIcon)dismiss();});
 home?.addEventListener('edipinlaunch',present);
+home?.addEventListener('edipinentry',present);
 window.addEventListener('appinstalled',()=>{
   if(!needsIcon||home.dataset.launch)return;
   join.lastChild.textContent='에디핀 아이콘으로 여는 방법';

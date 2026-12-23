@@ -286,7 +286,9 @@ function unsupportedReason(){
 
 // Display mode, not the URL or an install signal, controls access to the mobile note.
 const canLaunch=android && needsIcon && !embedded;
-const returning=canLaunch && new URLSearchParams(location.search).get('edipin')==='open';
+const openLink=new URLSearchParams(location.search).get('edipin')==='open';
+const returning=canLaunch&&openLink;
+const androidApp=android&&installedMode();
 const launch=document.createElement('button');
 launch.type='button';launch.id='openEdipin';launch.className='primary';
 launch.textContent='에디핀 열기';launch.hidden=true;
@@ -427,7 +429,7 @@ if(canLaunch){
   window.addEventListener('pageshow',e=>{if(e.persisted)checkApp();});
   checkApp();
 }
-if(android&&new URLSearchParams(location.search).get('edipin')==='open'){
+if(android&&openLink){
   try{
     const url=new URL(location.href);url.searchParams.delete('edipin');
     history.replaceState(history.state,'',url.pathname+url.search+url.hash);
@@ -653,8 +655,25 @@ const dateStr=t=>new Date(t+32400000).toISOString().slice(0,10).replace(/-/g,'. 
 const denied='알림이 차단돼 있습니다. '+permissionGuide();
 const lock=state=>{if(el('pushAll'))el('pushAll').disabled=state;for(const n of [btn,submit,cancel,renew,stopLink,stop,keep,...boxes])n.disabled=state;};
 let renewal='';
+// Re-evaluate the welcome screen whenever the installed app sees an updated
+// permission. A saved consent alone does not mean this installation can push.
+let lastPermission,openingReceipt=null,openingTimer=0;
+function updateEntry(){
+  if(!androidApp)return;
+  const ts=read()?.ts;
+  const state=!subscribedBeforeBlock()?'welcome':
+    openingReceipt?.ts===ts?openingReceipt.state:'article';
+  if(homeLink.dataset.entry===state)return;
+  homeLink.dataset.entry=state;
+  homeLink.dispatchEvent(new Event('edipinentry'));
+}
+function resolveOpening(receipt,state){
+  if(openingReceipt?.state!=='checking'||openingReceipt.ts!==receipt.ts)return;
+  clearTimeout(openingTimer);
+  openingReceipt={ts:receipt.ts,state};
+  updateEntry();
+}
 function render(){
-  if(!busy)void checkConnection();
   const r=read(),permitted=Notification.permission==='granted';
   const known=r&&Number.isFinite(r.ts)&&r.ts>0&&r.ts<=Date.now();
   const age=known?day(Date.now())-day(r.ts):Infinity;
@@ -664,6 +683,16 @@ function render(){
   renew.textContent=age>=730||!permitted?'다시 신청':'동의 갱신';
   stopLink.hidden=!unsub&&(!!known||!permitted);
   stopLink.textContent=unsub?'알림 해지':'기존 알림 해지';
+  // Only the installer's Open link waits briefly for the existing local
+  // push check. Do not wait on the network or the OneSignal SDK.
+  if(androidApp&&openLink&&lastPermission===undefined&&subscribedBeforeBlock()&&
+     health&&navigator.onLine!==false&&location.hash!=='#push'){
+    openingReceipt={ts:r.ts,state:'checking'};
+    openingTimer=setTimeout(()=>resolveOpening(r,'article'),2000);
+  }
+  lastPermission=Notification.permission;
+  updateEntry();
+  if(!busy)void checkConnection();
   renewal='';
   if(unsub){
     const expires=dateStr((day(r.ts)+730)*86400000-32400000);
@@ -1398,11 +1427,15 @@ async function checkConnection(manual=false){
   try{
     const reg=await bounded(navigator.serviceWorker.getRegistration('/'),5000,'worker');
     if(!current())return;
-    if(!reg)localStorage.removeItem(proofKey);
-    if(!reg)return show('이 기기에 알림이 등록되어 있지 않습니다.',true);
+    if(!reg){
+      resolveOpening(r,'welcome');
+      localStorage.removeItem(proofKey);
+      return show('이 기기에 알림이 등록되어 있지 않습니다.',true);
+    }
     if(!reg.active||!reg.pushManager)throw Error('worker unavailable');
     const push=await bounded(reg.pushManager.getSubscription(),5000,'browser');
     if(!current())return;
+    resolveOpening(r,push?.endpoint&&!expired(push)?'article':'welcome');
     if(!push){
       localStorage.removeItem(proofKey);
       return show('브라우저 알림이 연결되지 않았습니다.',true,false,true);
@@ -1467,6 +1500,23 @@ stop.onclick=()=>change(false);
 window.addEventListener('storage',e=>{if((e.key===key||e.key===stopKey||e.key===null)&&!busy){closeDialog();render();}});
 window.addEventListener('pageshow',()=>{if(!busy&&!dialog.open)render();});
 reset();render();
+if(androidApp){
+  const refreshPermission=()=>{
+    if(!busy&&!dialog.open&&!document.hidden&&lastPermission!==Notification.permission)render();
+  };
+  window.addEventListener('focus',refreshPermission);
+  // A late permission update may arrive without a Permissions API event.
+  if(openLink){
+    setTimeout(refreshPermission,500);
+    setTimeout(refreshPermission,2500);
+  }
+  try{
+    navigator.permissions?.query({name:'notifications'}).then(status=>{
+      status.addEventListener('change',refreshPermission);
+      refreshPermission();
+    }).catch(()=>{});
+  }catch{}
+}
 function openFromNotification(){
   if(dialog.open||busy)return;
   if(location.hash==='#push'){
