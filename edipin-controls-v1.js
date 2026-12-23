@@ -165,7 +165,7 @@ function askToStop(){
       </style>
       <div class="question">
         <h2 id="stopPushTitle">아침노트 알림을 해지할까요?</h2>
-        <p id="stopPushDetail">해지하면 이 브라우저에서 매일 아침 8시 10분에 보내는 알림을 받을 수 없습니다.</p>
+        <p id="stopPushDetail">해지하면 이 브라우저에서 공휴일을 제외한 평일 아침 8시 30분에 보내는 알림을 받을 수 없습니다.</p>
         <div class="tools">
           <button type="button" class="primary" id="keepPush" autofocus>알림 유지</button>
           <button type="button" id="confirmStop">해지하기</button>
