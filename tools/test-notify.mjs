@@ -10,7 +10,7 @@ const samsung=chrome.replace('Chrome/','SamsungBrowser/28.0 Chrome/');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
 const errors=[];
 const files=['index.html','edipin-introduction.js','edipin-controls-v3.js','notify/index.html','notify/permission.js'];
-async function open(ua,path,app=false,permission='default'){
+async function open(ua,path,app=false,permission='default',beforeLoad=null){
   const page=await browser.newPage({userAgent:ua,viewport:{width:360,height:700},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   page.setDefaultTimeout(4000);
   page.on('pageerror',e=>errors.push(e.message));
@@ -54,6 +54,7 @@ async function open(ua,path,app=false,permission='default'){
         return true;
       }}};
   },{app,permission,path});
+  if(beforeLoad)await beforeLoad(page);
   await page.goto(origin+path);
   return page;
 }
@@ -122,7 +123,11 @@ async function testInstall(){
     assert.equal(await p.inputValue('#chromeAddress'),chromeHome);
     await p.tap('#otherInstall');
     if(ua===samsung)assert.deepEqual(await p.evaluate(()=>[test.prompts,test.active]),[1,true]);
-    else assert.match(links[1],/^kakaotalk:\/\/web\/openExternal/);
+    else{
+      // The CDP navigation event may be delivered after tap() resolves.
+      for(let i=0;links.length<2&&i<50;i++)await new Promise(resolve=>setTimeout(resolve,20));
+      assert.match(links[1],/^kakaotalk:\/\/web\/openExternal/);
+    }
     assert.equal(await p.evaluate(()=>test.requests),0);
     await idle(p);
     await p.close();
@@ -191,7 +196,83 @@ async function testInstall(){
   await app.close();
   console.log('PASS installed Samsung recovery cancels enrollment even on late grant');
 }
+async function testEntry(){
+  const path='/?edipin=open';
+  const prior=async(page,mode)=>page.addInitScript(mode=>{
+    const k='edipin.web.consent.v1',ts=Date.now()-60000;
+    const receipt={on:true,ts,collection:true,webAd:true,transfer:true,version:2,policy:'2026-12-19'};
+    if(mode==='invalid')delete receipt.transfer;
+    localStorage.setItem(k,JSON.stringify(receipt));
+    document.addEventListener('DOMContentLoaded',()=>{
+      if(mode==='drop')test.permission='default';
+    });
+    // Install the mock before the deferred controls execute.
+    document.addEventListener('readystatechange',()=>{
+      if(document.readyState!=='interactive')return;
+      if(mode==='missing-worker')navigator.serviceWorker.getRegistration=async()=>null;
+      if(mode==='active'||mode==='drop'||mode==='late'||mode==='silent'||mode==='invalid'){
+        Object.assign(mockSDK.User.PushSubscription,{optedIn:true,id:'mock',token:'https://push.invalid/example'});
+        mockSDK.User.getTags().edipin_web_ad_v1=String(Math.floor(ts/1000));
+      }
+    });
+  },mode);
+  const fresh=await open(chrome,path,true);
+  assert.match(await fresh.innerText('#join'),/무료 구독하고 알림 받기/);
+  assert.equal(await fresh.isVisible('header.mast'),false);
+  await idle(fresh);
+  await fresh.tap('#join');
+  assert.equal(await fresh.isVisible('#pushAll'),true);
+  assert.equal(await fresh.evaluate(()=>test.requests),0);
+  await fresh.close();
+  console.log('PASS first app launch from Open goes to free subscription before consent');
+  for(const mode of ['drop','late','silent','missing-worker','missing-push','invalid','active']){
+    const p=await open(chrome,path,true,'granted',page=>prior(page,mode));
+    if(mode==='silent'){
+      await p.evaluate(()=>{test.permission='default';});
+      await p.clock.fastForward(2600);
+    }
+    if(mode==='late'){
+      assert.equal(await p.isVisible('header.mast'),true);
+      await p.evaluate(()=>{test.permission='default';document.dispatchEvent(new Event('visibilitychange'));});
+    }
+    if(mode==='active'){
+      assert.equal(await p.isVisible('header.mast'),true);
+      assert.equal(await p.isVisible('#join'),false);
+    }else{
+      assert.equal(await p.isVisible('header.mast'),false);
+      assert.match(await p.innerText('#join'),/무료 구독하고 알림 받기/);
+      await p.tap('#join');
+      assert.equal(await p.isVisible('#pushAll'),true);
+      assert.equal(await p.isChecked('#pushAll'),false);
+    }
+    assert.deepEqual(await p.evaluate(()=>[test.requests,test.tags,test.registrations]),[0,0,0]);
+    if(mode==='drop'){
+      await p.check('#pushAll');
+      await p.tap('#confirmPush');
+      assert.deepEqual(await p.evaluate(()=>[test.requests,test.fromTap]),[1,true]);
+      await p.evaluate(()=>{test.permission='granted';test.answer('granted');});
+      await p.waitForFunction(()=>pushTitle.textContent==='알림 신청이 완료됐습니다.');
+      await p.tap('#donePush');
+      assert.equal(await p.isVisible('header.mast'),true);
+    }
+    await p.close();
+    console.log('PASS installed app opening with earlier consent',mode);
+  }
+  const slow=await open(chrome,path,true);
+  await slow.route('**/edipin-introduction.js*',route=>route.abort());
+  await slow.reload();
+  await slow.clock.fastForward(5100);
+  assert.equal(await slow.isVisible('header.mast'),false);
+  assert.equal(await slow.isVisible('#edipin-retry'),true);
+  await slow.unroute('**/edipin-introduction.js*');
+  await slow.tap('#edipin-retry');
+  await slow.waitForSelector('#join');
+  await idle(slow);
+  await slow.close();
+  console.log('PASS interrupted welcome script keeps article hidden and reload works');
+}
 try{
+  await testEntry();
   await testInstall();
   for(const [ua,label,family,other] of [[chrome,'Chrome 135','chrome',samsung],[samsung,'삼성 인터넷 28','samsung',chrome]]){
     const path='/notify/#'+family;
