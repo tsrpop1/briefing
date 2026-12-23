@@ -1,9 +1,9 @@
 name: Edipin web push
 on:
   schedule:
-    # UTC Sun-Thu. KST 07:46/56 and 08:04 for 08:10, then 08:14/25/34 for 08:40.
-    - cron: '46,56 22 * * 0-4'
-    - cron: '4,14,25,34 23 * * 0-4'
+    # UTC Sun-Thu. KST Mon-Fri. Publishing also triggers a check.
+    # 08:19/24/27 for 08:30, then 08:32/39/46 for 08:50 if still unscheduled.
+    - cron: '19,24,27,32,39,46 23 * * 0-4'
   push:
     branches: [main]
     paths:
@@ -196,10 +196,10 @@ jobs:
                   print("OneSignal history check succeeded (read-only).")
               # One slot per run, chosen by actual KST even for delayed cron jobs.
               # Never reuse a failed request with a new key or a second send path.
-              regular = clock.replace(hour=8, minute=10, second=0, microsecond=0)
+              regular = clock.replace(hour=8, minute=30, second=0, microsecond=0)
               fallback = clock >= regular
-              delivery = regular + dt.timedelta(minutes=30) if fallback else regular
-              start = regular if fallback else regular - dt.timedelta(minutes=40)
+              delivery = regular + dt.timedelta(minutes=20) if fallback else regular
+              start = regular if fallback else regular - dt.timedelta(minutes=12)
               cutoff = delivery - dt.timedelta(seconds=30)
               edition_data = edition(day)
               if not edition_data:

@@ -104,7 +104,7 @@ function render(){
 function open(){
   if(busy||dialog.open)return;
   if(Notification.permission==='denied'){notice(denied);return;}
-  display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'매일 오전 8시 10분, 에이치메디톡이 의료계 소식과 컨설팅 안내를 보내드립니다.');
+  display('apply',unsub?renew.textContent:'아침 알림 신청',renewal+'공휴일을 제외한 평일 오전 8시 30분, 에이치메디톡이 전날~당일 오전 주요 소식과 컨설팅 안내를 보내드립니다.');
 }
 const wait=ms=>new Promise(res=>setTimeout(res,ms));
 async function until(test){
