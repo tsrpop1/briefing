@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>에디핀의 아침노트 | 에이치메디톡</title>
+<meta name="description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑 · 에이치메디톡">
+<meta property="og:title" content="오늘의 H메디톡 – 에디핀의 아침노트">
+<meta property="og:description" content="진료 전 1분, 원장님을 위한 의료계 핵심 브리핑">
+<meta property="og:type" content="website">
+
+<link rel="icon" type="image/png" sizes="192x192" href="/edipin-lens-192.png">
+<script>
+window.edipinEarlyOffer=function(event){
+ if(typeof event.prompt==='function'){event.preventDefault();window.edipinInstallEvent=event;}
+};
+window.addEventListener('beforeinstallprompt',window.edipinEarlyOffer);
+</script>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#102438">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="에디핀">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f9f7,#0b1520);--card:light-dark(#ffffff,#101d2b);--ink:light-dark(#102438,#e8edf2);--sub:light-dark(#5b6876,#9eabb8);--navy:#102438;--teal:#087f78;--tt:light-dark(#087f78,#5cc7bf);--line:light-dark(#e3e6e2,#1f3042)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;font-variant-numeric:tabular-nums}
+.band{padding:30px max(6vw,24px)}
+.in{max-width:640px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.25}
+h2{font-size:20px;font-weight:800}
+.serif{font-family:"Noto Serif KR",serif}
+.k{font-size:13px;font-weight:700;color:var(--tt);margin-bottom:8px}
+a{color:inherit}
+.src{font-size:12.5px;color:var(--sub)}
+.src a{text-decoration-color:var(--line)}
+.new{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--tt);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-right:6px;vertical-align:1px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>html.edipin-starting body>:not(#edipin-loading){display:none!important}
+html.edipin-starting #edipin-loading{display:block;text-align:center;padding:25vh 18px;font-size:16px}
+#edipin-loading{display:none}
+html.edipin-intro-visible body{background:#eaf0ed}html.edipin-intro-visible body>:not(#edipin-introduction):not(#edipin-modal-layer){display:none!important}
+.foot .ct.consulting{display:block}.foot .consulting .btn{width:100%;justify-content:center;background:#006f65;color:white;min-height:52px;text-align:center;font-size:16px}</style>
+</head>
+<body>
+<script>
+/* Hide the article before the deferred introduction script runs on phones. */
+if((/KAKAOTALK|Android|Mobi|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.userAgentData?.mobile||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&!matchMedia('(display-mode: minimal-ui)').matches){
+  document.documentElement.classList.add('edipin-intro-visible');
+}else if(/Android/i.test(navigator.userAgent)&&location.hash!=='#push'){
+  // The app must decide between welcome and article before showing either.
+  document.documentElement.classList.add('edipin-starting');
+  setTimeout(()=>{
+    const retry=document.getElementById('edipin-retry');
+    if(retry&&document.documentElement.classList.contains('edipin-starting'))retry.hidden=false;
+  },5000);
+}
+</script>
+<div id="edipin-loading" role="status">에디핀을 열고 있어요<br><button id="edipin-retry" hidden type="button" onclick="location.reload()">다시 열기</button></div>
+
+<style>
+.mast{overflow:hidden;--gutter:max(6vw,24px);padding:20px var(--gutter) 22px;color:#f3f5f2;background:linear-gradient(112deg,#0c2236,#072637 53%,#031e2b)}
+.mast .in{max-width:640px;--photo:min(50vw,356px)}
+.mast .edipin-face{margin-right:clamp(8px,2.2vw,12px)}
+.mast .lead{position:relative}
+.mast .in .row .dt{color:#f5f8fa;font-weight:600;text-shadow:0 1px 4px #001b2b}
+.mast .in .row .subtitle{margin-top:9px;color:#e0edf4;text-shadow:0 1px 4px #021622,0 0 9px #062336}
+.mast .in::before{
+ content:"";pointer-events:none;position:absolute;
+ width:var(--photo);height:var(--photo);top:12px;right:calc(0px - var(--gutter) - min(14vw,100px));opacity:.95;
+ background:radial-gradient(ellipse 116px 41px at calc(100% - clamp(42px,100vw - 280px,190px)) 54px, #062336ae,transparent 100%),url(/edipin-sunlit-note.webp) center/contain no-repeat;
+ --edges:linear-gradient(to right,transparent,#0008 7%,#000 18%,#000 94%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent 100%);
+ -webkit-mask-image:var(--edges);-webkit-mask-composite:source-in;
+ mask-image:var(--edges);mask-composite:intersect
+}
+.mast h1{display:grid;align-items:center;position:relative;min-height:max(31vw,calc(var(--photo) - 84px));width:63.5%;padding:14px 0;color:#fffdf9;font-size:clamp(18.5px,5.78vw,41px);line-height:1.38;font-weight:700;letter-spacing:-.043em;text-wrap:pretty;overflow-wrap:anywhere}
+.mast .lv>span:not(.milestone){display:none}
+.mast .lv{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 0;color:#dfebf1;font-size:clamp(13px,3.6vw,16px);line-height:1.55;font-weight:500;letter-spacing:-.028em;overflow-wrap:anywhere}
+.mast .lv span+span::before{content:"";display:inline-block;vertical-align:-.04em;background:#83a8b4aa;width:1px;height:.86em;margin:0 1em}
+.mast .lv time{font-weight:700;color:#82edc9;white-space:nowrap;margin-left:.24em}
+@media(max-width:359px){
+ .mast{--gutter:18px;padding:var(--gutter)}
+ .mast .in .row .dt{font-size:11px}
+ .mast .edipin-face{width:39px;height:39px}
+ .mast .lv span+span::before{margin:0 .68em}
+}
+@media(min-width:630px){
+ .mast{padding-top:24px;padding-bottom:20px}
+ .mast .lead{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--photo) - 110px)}
+ .mast .in::before{top:-20px;background:url(/edipin-sunlit-note.webp) center/contain no-repeat}
+ .mast h1{min-height:0;padding:0;line-height:1.34;width:64%}
+ .mast .lv{width:62%}
+}
+@media(min-width:728px){
+ .mast .in::before{right:clamp(-144px,calc(40vw - 450px),-6%);--edges:linear-gradient(to right,transparent,#0001 22%,#000c 34%,#000 53%,#000 88%,transparent),linear-gradient(to bottom,transparent,#0005 15%,#0009 37%,#000 62%,#000 87%,transparent)}
+}
+.mast .lv.with-dates{margin-top:8px;padding-top:13px;border-top:1px solid #8cd6d34f}
+@media(min-width:630px){.mast .lv.with-dates{margin-top:21px;padding-top:16px}}
+</style>
+<style>.mast .nm{display:flex;align-items:center}.mast .identity{line-height:1.2}.mast .nm .imprint{display:block;color:#76e0d0;font-size:13px;font-weight:700;letter-spacing:.015em;margin:0 0 4px}.mast .nm strong{font-size:clamp(22px,5.9vw,26px);letter-spacing:-.035em;color:#fff;font-weight:800}.edipin-face{flex:none;border-radius:15px;display:block}.mast .row{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;justify-content:space-between;padding-bottom:15px;position:relative;z-index:1}.mast .row .subtitle{flex:1 0 100%;font-size:clamp(13px,3.45vw,14.5px);line-height:1.5;color:#d1deec;letter-spacing:-.025em}.mast .dt{font-size:12.5px;line-height:1.4;color:#bbcbda}.mast .row .nm{border:0;padding:0}@media(max-width:425px){.mast .row{column-gap:6px}.mast .row .dt{font-size:11.5px}.mast .nm strong{font-size:clamp(18px,5.5vw,22px)}.edipin-face{width:44px;height:44px;border-radius:12px}}</style>
+<header class="band mast">
+ <div class="in" style="position:relative">
+  <div class="row"><div class="nm"><img class="edipin-face" src="/edipin.webp?v=c1" alt="" width="54" height="54"><div class="identity"><span class="imprint">오늘의 H메디톡</span><strong>에디핀의 아침노트</strong></div></div><div class="dt">2026. 12. 31 목요일</div><div class="subtitle">진료 전 1분, 원장님을 위한 의료계 핵심 브리핑</div></div>
+  <div class="lead">
+  <h1 class="serif">도수치료, 새 수술·골절과 6세 미만 사경은 연 최대 48회</h1>
+  <div class="lv"><span class="milestone">관리급여 시행 <time datetime="2027-01-01">1월 1일</time></span></div>
+ </div>
+ </div>
+</header>
+<script>
+(function(){
+ const title=document.querySelector('.mast h1');
+ const headline=title.textContent;
+ const dates=/(\d{1,2}월 +\d{1,2}일)/g;
+ if(!title.childElementCount && headline.search(dates)>=0){
+  const line=document.createElement('span');title.textContent='';title.appendChild(line);
+  headline.split(dates).forEach(function(part,index){
+   if(index%2===0){line.appendChild(document.createTextNode(part));return;}
+   const date=document.createElement('span');
+   date.style.whiteSpace='nowrap';
+   date.textContent=part;
+   line.appendChild(date);
+  });
+ }
+ const schedule=document.querySelector('.mast .lv'); if(schedule?.querySelector('time')) schedule.classList.add('with-dates');
+})();
+</script>
+
+<style>
+.push{padding:14px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.push [hidden]{display:none!important}
+.push .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.push button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14px;line-height:1.4;font-weight:700;min-height:44px;border:1px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+.push button:hover{border-color:var(--tt)}
+.push svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px;flex-shrink:0}
+.push .primary{background:var(--teal);color:white;border-color:transparent}
+#pushBtn{margin-left:auto}
+.push button:disabled{opacity:.6;cursor:wait}
+.push :focus-visible{outline:3px solid var(--tt);outline-offset:3px}
+.push p,.push .info{font-size:13.5px;color:var(--sub);line-height:1.62;margin:9px 0 0;overflow-wrap:anywhere}
+.push .info{background:var(--bg);padding:14px 16px;border-radius:10px}
+.push .info b{color:var(--ink)}
+.push .info a{color:var(--tt);text-decoration:underline}
+.push .info p{margin:5px 0}
+#pushDialog{padding:0;margin:auto;width:min(400px,calc(100% - 32px));max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 14px 48px #001a3033;font:inherit}
+#pushDialog.legacy[open]{position:fixed;inset:0;z-index:10000;display:block;height:fit-content;box-shadow:0 0 0 100vmax rgba(7,23,39,.52)}
+#pushDialog:not([open]){display:none}
+#pushDialog::backdrop{background:rgba(7,23,39,.52)}
+html:has(#pushDialog[open]){overflow:hidden}
+#pushDialog .sheet{padding:24px 22px 20px;overflow-wrap:anywhere}
+#pushDialog .brand{font-size:13px;color:var(--tt);font-weight:700;margin-bottom:6px}
+#pushTitle{font-size:21px;line-height:1.35;outline:none}
+#pushDialog p{font-size:14px;margin:8px 0 0;line-height:1.6;white-space:pre-line}
+#pushDialog .tools{margin-top:18px;gap:10px}
+#pushDialog button{font-size:15px;flex:1 1 auto;min-height:46px;padding:8px}
+#pushDialog .tools .primary{flex-grow:2}
+#pushDialog #confirmStop{color:light-dark(#a32a2a,#ffaba4)}
+#pushDialog #pushHelp{font-weight:600;margin-top:12px;color:var(--tt)}
+#pushDialog .info{margin:14px 0 10px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+#pushDialog .info p{font-size:13px;white-space:normal}
+#pushDialog summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--ink)}
+#enrol label{display:flex;align-items:center;gap:10px;min-height:43px;padding:5px 0;font-size:14px;line-height:1.45;cursor:pointer}
+#enrol input{width:19px;height:19px;flex:none;accent-color:var(--teal);margin:0}
+#pushDialog #pushTerms{font-size:13px}
+#enrol .required{flex:none;color:var(--tt);font-size:12px;line-height:1.5;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--tt) 9%,transparent);padding:2px 5px;border-radius:5px}
+#enrol label{gap:8px}
+#enrol label.selectAll{border:1px solid color-mix(in srgb,var(--tt) 32%,transparent);background:color-mix(in srgb,var(--tt) 7%,var(--card));border-radius:12px;margin:10px 0 5px;padding:10px 12px;color:var(--tt);font-size:15px}
+#enrol .selectAll small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:2px}
+#pushRenew{margin-left:auto;color:var(--tt);border:0;text-decoration:underline;padding:0}
+#stopExisting{display:block;margin:22px auto 0;padding:0 20px;min-height:44px;border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;text-align:center;text-decoration:underline;text-underline-offset:4px}
+#stopExisting[hidden]{display:none}
+#stopExisting:focus-visible{outline:2px solid var(--tt);outline-offset:2px}
+#shareIssue{color:var(--tt);border-color:color-mix(in srgb,var(--tt) 32%,var(--line));background:color-mix(in srgb,var(--tt) 7%,var(--card))}
+#shareDialog{width:min(374px,calc(100% - 32px));max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:0;border-radius:20px;background:var(--card);color:var(--ink);font:inherit;box-shadow:0 14px 48px #001a3033}
+#shareDialog:not([open]){display:none}
+#shareDialog::backdrop{background:rgba(7,23,39,.52)}
+#shareDialog.legacy[open]{position:fixed;inset:0;z-index:10000;display:block;height:fit-content;box-shadow:0 0 0 100vmax rgba(7,23,39,.52)}
+html:has(#shareDialog[open]){overflow:hidden}
+.shareSheet{padding:16px 22px 22px}
+.shareTop{display:flex;align-items:center;justify-content:space-between}
+#shareTitle{font-size:20px}
+#closeShare{border:none;width:44px;margin-right:-10px;color:var(--sub)}
+#closeShare svg{width:20px;height:20px}
+#issueName{margin:3px 0 18px;font-size:14px}
+.shareOptions{display:grid;gap:10px}
+#chatCopy,#textShare{display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:700;min-height:48px;border:0;border-radius:12px;text-decoration:none}
+#chatCopy{background:#fee500;color:#241e08}
+#textShare{background:var(--teal);color:white}
+.shareOptions svg{width:20px;height:20px}
+#shareTip{margin-top:14px}
+#externalShare{margin-top:8px;width:100%;color:var(--tt)}
+#sheetLink{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--bg);color:var(--ink)}
+#shareHelp{color:var(--tt)}
+@media(max-width:380px){#pushDialog .sheet{padding:20px 16px 16px}#pushTitle{font-size:19px}}
+#manualLink{width:100%;box-sizing:border-box;padding:10px;font:inherit;font-size:14px;border-radius:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+@media(max-width:420px){.push .tools{gap:5px}.push button{font-size:13px;padding:7px 9px;gap:4px}.push svg{width:15px;height:15px}}
+@media(max-width:355px){.push button{font-size:12.5px;padding:7px 8px}.push .secondary svg{display:none}}
+@media(max-width:520px){
+ .push .in>.tools{gap:5px}
+ .push .in>.tools button{padding-inline:8px;letter-spacing:-.03em}
+ #copyIssue svg{display:none}
+}
+@media(max-width:430px){#pushBtn svg{display:none}}
+@media(max-width:379px){#shareIssue svg{display:none}.push .in>.tools button{padding-inline:6px}}
+@media(max-width:345px){.push .in>.tools{gap:4px}.push .in>.tools button{font-size:12px;padding-inline:4px}}
+</style>
+<section class="band push" id="push" data-app="56bc7003-098f-4cc8-bd9c-2ea3afdd8e53" data-safari="web.onesignal.auto.30826c80-9a56-405a-b53d-a917475ecc5b" aria-label="공유와 알림">
+ <div class="in">
+  <div class="tools">
+   <button id="shareIssue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>동료 원장님께 추천</button>
+   <button id="copyIssue" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2m2 5a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>링크 복사</button>
+   <button id="pushBtn" class="primary" type="button" aria-controls="pushDialog" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg><span id="pushLabel">알림 신청</span></button>
+   <button type="button" id="pushRenew" aria-haspopup="dialog" hidden>동의 갱신</button>
+  </div>
+  <p id="shareRules" style="font-size:12px;line-height:1.55;margin:10px 0 0;color:var(--sub)">관심있으신 동료 원장님께 추천해주세요. 연락처를 수집하지 않습니다.</p>
+  <p role="status" id="shareHelp" hidden></p>
+  <input id="manualLink" aria-label="이 호의 링크" readonly hidden>
+  <dialog id="shareDialog" aria-labelledby="shareTitle">
+   <div class="shareSheet">
+    <div class="shareTop">
+     <h2 id="shareTitle">아침노트 공유하기</h2>
+     <button id="closeShare" type="button" aria-label="공유 닫기" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p id="issueName"></p>
+    <div class="shareOptions">
+     <button type="button" id="chatCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a8 8 0 0 1-9 8 11 11 0 0 1-3-.4L4 21l1.3-4.6A7.7 7.7 0 0 1 3 11a9 8 0 0 1 18 0Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/></svg>카카오톡용 링크 복사</button>
+     <a id="textShare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>문자 메시지 작성</a>
+    </div>
+    <p id="shareTip" role="status">복사한 링크를 카카오톡 대화방에 붙여넣으세요. 문자는 메시지 앱에서 직접 전송합니다.</p>
+    <input id="sheetLink" aria-label="공유할 아침노트 주소" readonly hidden>
+    <button id="externalShare" type="button" hidden>외부 브라우저에서 열기</button>
+   </div>
+  </dialog>
+  <dialog id="pushDialog" aria-labelledby="pushTitle" aria-describedby="pushDetail">
+   <div class="sheet">
+    <div class="brand">에디핀의 아침노트</div>
+    <h2 id="pushTitle" tabindex="-1">아침 알림 신청</h2>
+    <p id="pushDetail"></p>
+    <div id="enrol" hidden>
+     <p id="pushTerms">알림은 선택 사항입니다. 취소해도 기사를 읽을 수 있고 하단 ‘알림 해지’에서 무료로 철회할 수 있습니다.</p>
+     <details class="info" id="pushPrivacy">
+      <summary>개인정보 수집·이용 및 국외 이전 안내</summary>
+      <p><b>이용 목적과 항목</b><br>알림 발송과 수신 설정 관리를 위해 브라우저·기기 정보, 푸시 구독 식별자와 토큰, IP 주소와 추정 지역, 접속·알림 이용 기록, 동의·해지 시각을 처리합니다.</p>
+      <p><b>국외 이전</b><br>신청 시와 서비스 이용 중 위 정보를 암호화된 통신으로 OneSignal, Inc.에 전송합니다. 네덜란드에 보관하며 미국 등에서 운영·지원 목적으로 접근할 수 있습니다. 문의는 privacy@onesignal.com으로 하실 수 있습니다.</p>
+      <p><b>보관 및 이용 기간</b><br>해지하거나 동의 후 730일이 지나면 알림이 중단됩니다. 해지해도 기록이 즉시 삭제되지는 않습니다. OneSignal 무료 플랜에서 18개월간 활동이 없는 구독은 삭제 대상입니다. 이 브라우저에는 최근 신청·해지 내역을 저장합니다.</p>
+      <p>동의를 거부하면 알림만 신청할 수 없습니다. ‘알림 해지’로 무료로 철회할 수 있습니다. <a href="https://onesignal.com/privacy_policy" target="_blank" rel="noopener noreferrer">OneSignal 개인정보 처리방침</a></p>
+     </details>
+     <p><a style="color:var(--tt);font-weight:700" href="/privacy/#push" target="_blank" rel="noopener noreferrer">에디핀 개인정보 처리방침</a></p>
+     <label class="selectAll"><input type="checkbox" id="pushAll" autocomplete="off" aria-controls="agreeData agreeTransfer agreeAd"><span><b>아침 알림 전체 동의</b><small>개인정보 수집·이용, 국외 이전, 광고성 웹 푸시 수신</small></span></label>
+     <label><input id="agreeData" type="checkbox" autocomplete="off" required><span class="required">필수</span><span>개인정보 수집·이용 동의</span></label>
+     <label><input id="agreeTransfer" type="checkbox" autocomplete="off" required><span class="required">필수</span><span>개인정보 국외 이전 동의</span></label>
+     <label><input id="agreeAd" type="checkbox" autocomplete="off" required><span class="required">필수</span><span><strong>에이치메디톡 광고성 정보 수신 동의 (웹 푸시)</strong></span></label>
+    </div>
+    <p id="pushHelp" role="status" hidden></p>
+    <div class="tools" id="applyActions" hidden><button id="closePush" type="button">취소</button><button id="confirmPush" type="button" class="primary">동의하고 신청하기</button></div>
+    <div class="tools" id="stopActions" hidden><button type="button" class="primary" id="keepPush">알림 유지</button><button type="button" id="confirmStop">해지하기</button></div>
+    <div class="tools" id="doneActions" hidden><button type="button" class="primary" id="donePush">확인</button></div>
+   </div>
+  </dialog>
+  <noscript>공유와 웹 푸시 설정을 이용하려면 자바스크립트를 허용해 주세요.</noscript>
+ </div>
+</section>
+<script src="/edipin-controls-v3.js?v=entry22b" defer></script>
+<script src="/edipin-introduction.js?v=entry9b" defer></script>
+
+
+<style>
+.dec{background:var(--card);border-bottom:1px solid var(--line)}
+.dec h2{font-size:clamp(22px,5.4vw,28px);font-weight:700}
+.dec p{margin:10px 0 16px;color:var(--sub)}
+.go{display:flex;justify-content:space-between;align-items:center;min-height:52px;border:1px solid var(--navy);border-radius:10px;padding:0 18px;font-weight:700;text-decoration:none}
+:root[data-theme=dark] .go{border-color:#5cc7bf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{border-color:#5cc7bf}}
+</style>
+<section class="band dec">
+ <div class="in"><div class="k">오늘의 결정</div><h2 class="serif">1월 도수치료 예약 전, 환자별 횟수와 청구 화면부터 확인하세요</h2><p>오늘 원무팀과 함께 1월 진료분 청구 화면에서 ‘도수치료 횟수 추가 산정 사유(JS023)’ 입력란을 확인하세요. 예약 전에는 올해와 내년 치료 횟수를 나누고, 새 수술·골절 여부와 6세 미만 사경 환자의 추가 치료 필요성을 진료실에서 확인해 주세요.</p><div class="src"><a href="https://www.hitnews.co.kr/news/articleView.html?idxno=82191">히트뉴스 · 2026-12-30</a> · <a href="https://www.etoday.co.kr/news/view/2666860">이투데이 · 2026-12-30</a></div></div>
+</section>
+
+<style>
+.pay h2{margin-bottom:16px}
+.br{margin-bottom:14px}
+.br .t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-bottom:6px}
+.br .t b{font-weight:700}
+.stk{display:flex;height:22px;border-radius:3px;overflow:hidden;font-size:12px;font-weight:700;color:#fff;background:var(--line)}
+.stk span{display:flex;align-items:center;justify-content:center}
+.a{background:var(--teal)}.b{background:var(--navy)}
+:root[data-theme=dark] .b{background:#3d5b7a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .b{background:#3d5b7a}}
+.ah{background:repeating-linear-gradient(135deg,#087f78 0 5px,#6fb8b2 5px 8px)}
+.bh{background:repeating-linear-gradient(135deg,#102438 0 5px,#5b7088 5px 8px)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--sub);margin:2px 0 6px}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:18px}
+.nums div{padding:14px 6px;text-align:center;border-right:1px solid var(--line)}
+.nums div:last-child{border-right:0}
+.nums b{display:block;font-size:18px;font-weight:800;white-space:nowrap}
+.nums span{font-size:12px;color:var(--sub);line-height:1.4;display:block;margin-top:2px}
+.note{display:flex;gap:14px;align-items:center;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.note img{border-radius:18px;flex:none;width:68px;height:auto}
+.note p{margin:0;font-size:14.5px;color:var(--sub)}
+.note b{display:block;color:var(--tt);font-size:13px;margin-bottom:2px}
+</style>
+<section class="band pay">
+ <div class="in"><div class="k">진료 전 확인</div><h2>새 수술·골절과 소아 사경은 추가 횟수를 다르게 셉니다</h2><p>도수치료는 주 2회 이내, 연 15회가 기본입니다. 관절 구축이나 강직이 뚜렷하고 의사가 더 필요하다고 판단하면 9회를 더해 연 24회까지 인정합니다. 같은 해에 새로 수술을 받거나 골절이 생겨 추가 치료가 필요하면 연 1회에 한해 기존 횟수와 별도로 15회를 더 인정합니다. 추가분도 관절 구축·강직 기준을 충족하면 의사 판단에 따라 9회를 더해 최대 24회까지 산정할 수 있습니다. 6세 미만 사경 환자는 의사가 기존 24회를 넘어 치료가 더 필요하다고 판단하면 최대 24회를 추가로 인정받을 수 있습니다. 연령은 출생 연도로 따져 2027년에는 2021년생도 포함됩니다. 사경으로 이미 35회를 받은 뒤 새로 수술을 받아도 그해에는 최대 13회만 더 인정됩니다.</p><div class="src"><a href="https://www.hitnews.co.kr/news/articleView.html?idxno=82191">히트뉴스 · 2026-12-30</a> · <a href="https://www.etoday.co.kr/news/view/2666860">이투데이 · 2026-12-30</a></div><div class="note"><img src="/edipin.webp?v=c1" width="68" height="68" alt="에디핀"><p><b>에디핀의 핵심노트</b>새 수술·골절로 횟수를 추가할 때는 JS023에 추가 산정 사유, 수술코드 또는 상병코드, 수술일 또는 진단일을 적습니다. 마비 환자 등이 근골격계 통증이나 관절 구축·강직으로 이동과 보행에 어려움이 있다면 도수치료와 재활기능치료를 함께 산정할 수 있습니다.</p></div></div>
+</section>
+
+<style>
+.news{background:var(--card);border-top:1px solid var(--line)}
+.it{padding:16px 0;border-bottom:1px solid var(--line)}
+.it .c{font-size:12.5px;font-weight:700;color:var(--tt)}
+.it h3{font-size:17px;font-weight:700;margin:4px 0 6px}
+.it p{margin:0 0 6px;font-size:15px;color:var(--sub)}
+.more{background:var(--bg);border-top:1px solid var(--line)}
+.more h2{margin-bottom:14px}
+.mi{padding:16px 0;border-top:2px solid var(--ink)}
+.mi:last-child{padding-bottom:0}
+.mi .c{font-size:12.5px;font-weight:700;color:var(--tt)}
+.mi h3{font-size:16.5px;font-weight:800;margin:3px 0 4px}
+.mi p{margin:0;font-size:14.5px;color:var(--sub)}
+.mi p a{color:var(--sub)}
+</style>
+<section class="band news">
+ <div class="in"><div class="k">분야별 핵심</div><h2>함께 보실 소식 4건</h2><div class="it"><div class="c">실손보험</div><h3>비급여 도수치료 특약, 한도는 계약해당일부터 다시 계산합니다</h3><p>4세대 실손의 비급여 도수치료·체외충격파·증식치료 특약의 연간 보장 한도는 세 치료를 합쳐 350만 원, 최대 50회입니다. 최초 10회 이후에는 객관적인 검사 결과 등으로 증상 개선이 확인돼야 10회 단위로 보장합니다. 건강보험 관리급여 횟수와 실손 특약 한도는 세는 기간이 다를 수 있습니다.</p><div class="src"><a href="https://www.insjournal.co.kr/news/articleView.html?idxno=34760">보험저널 · 2026-12-30</a></div></div><div class="it"><div class="c">자동차보험</div><h3>도수치료, 새해 자동차보험 집중심사에 포함</h3><p>심평원이 2027년 자동차보험 선별집중심사 8개 항목에 도수치료를 새로 넣었습니다. 도수치료와 척추 MRI는 입원·외래 모두, 신경차단술은 외래가 대상입니다. 심평원은 항목별 심사기준에 따라 집중심사와 모니터링을 진행할 예정입니다.</p><div class="src"><a href="https://www.bosa.co.kr/news/articleView.html?idxno=3020093">의학신문 · 2026-12-30</a></div></div><div class="it"><div class="c">건강보험</div><h3>희귀질환 산정특례 77개 추가, 본인부담 인하는 이미 시행</h3><p>1월 1일부터 77개 질환이 산정특례에 추가됩니다. 이 중 하나는 기존 질환과 통합돼 실제로 늘어나는 건 76개입니다. 새 등록기준은 원칙적으로 1월 1일 이후 확진받고 등록을 신청하는 경우부터 적용됩니다. 등록 환자의 해당 급여 진료 본인부담률은 올해 12월 1일에 이미 10%에서 7%로 낮아졌습니다.</p><div class="src"><a href="https://www.medipana.com/news/articleView.html?idxno=425530">메디파나뉴스 · 2026-12-30</a></div></div><div class="it"><div class="c">의료수가</div><h3>의원 10분·종합병원 15분 심층진료는 2월 시범사업</h3><p>1월에 본사업으로 바뀌는 건 상급종합병원과 아동 일차의료 심층진료입니다. 2월부터 추진하는 새 시범사업에서는 의원의 내과·가정의학과·산부인과 전문의가 10분 이상 진료하면 별도 수가를 산정할 수 있습니다. 종합병원에서는 의사가 필요하다고 판단한 환자를 전문의가 15분 이상 진료해야 합니다. 두 경우 모두 환자당 연 4회까지입니다.</p><div class="src"><a href="https://www.bosa.co.kr/news/articleView.html?idxno=3020071">의학신문 · 2026-12-30</a> · <a href="https://www.hitnews.co.kr/news/articleView.html?idxno=82202">히트뉴스 · 2026-12-30</a></div></div></div>
+</section>
+
+<section class="band more">
+ <div class="in"><h2>그 밖의 브리핑 6건</h2><div class="mi"><div class="c">만성질환관리</div><h3>고혈압·당뇨병 환자 등록 전, 지자체 의료비 지원부터 확인하세요</h3><p>기존 19개 시군구 등록관리사업에서 65세 이상 환자에게 주던 국비 의료비 지원이 새해부터 끝납니다. 지자체가 자체 예산으로 지원을 이어가면 해당 사업 참여 환자는 일차의료 만성질환관리 사업과 건강생활실천지원금 관리형에 중복 참여할 수 없습니다. 참여 대상자는 나이와 관계없이 교육 이수, 걷기, 혈압·혈당 자가측정 등으로 연 최대 8만 원을 적립해 진료비 등에 쓸 수 있습니다.</p><div class="src"><a href="https://www.kpanews.co.kr/news/articleView.html?idxno=552336">약사공론 · 2026-12-30</a> · <a href="https://biz.newdaily.co.kr/site/data/html/2026/12/30/2026123050302.html">뉴데일리 · 2026-12-30</a></div></div><div class="mi"><div class="c">국가건강검진</div><h3>66세 이상 의료급여 수급권자, 검진 항목 5개 추가</h3><p>1월 1일부터 66세 이상 의료급여 수급권자의 건강검진에 흉부방사선 검사, 소변검사, 혈액검사, 혈압 측정, 구강검진이 추가됩니다. 검진 예약 안내문에 기존 검진 항목만 남아 있는지 확인하세요.</p><div class="src"><a href="https://biz.heraldcorp.com/article/10983756">헤럴드경제 · 2026-12-30</a></div></div><div class="mi"><div class="c">의약품 안전</div><h3>항우울제 과다 처방, 심평원이 환자 1,430명 진료 내역 분석</h3><p>심평원이 스타브론정 등 항우울제를 과다하게 처방받은 환자 1,430명의 진료 내역을 분석했습니다. 이상 처방이 확인된 환자와 의료기관을 대상으로 사후관리를 실시했고, 분석 결과에 따라 추가 조치할 예정입니다. 하루에 여러 병원에서 중복 처방받은 사례도 있어 재처방 전 다른 병원 처방과 남은 약을 확인하세요.</p><div class="src"><a href="https://www.hitnews.co.kr/news/articleView.html?idxno=82181">히트뉴스 · 2026-12-30</a> · <a href="https://biz.newdaily.co.kr/site/data/html/2026/12/30/2026123050281.html">뉴데일리 · 2026-12-30</a></div></div><div class="mi"><div class="c">의료질평가</div><h3>2027년 진료실적부터 상급종합병원과 종합병원 따로 평가</h3><p>2027년 진료실적을 보는 2028년 의료질평가부터 상급종합병원과 종합병원을 나눠 평가합니다. 종합병원은 의약품 중복처방 예방률 목표가 90%에서 100%로 올라갑니다. 지표별 가중치와 등급별 수가는 2027년 1분기에 별도로 논의합니다.</p><div class="src"><a href="https://www.hitnews.co.kr/news/articleView.html?idxno=82196">히트뉴스 · 2026-12-30</a> · <a href="https://www.docdocdoc.co.kr/news/articleView.html?idxno=3045964">청년의사 · 2026-12-30</a></div></div><div class="mi"><div class="c">재활치료</div><h3>중환자실 재활치료 시범사업, 기능평가 거쳐 대상 선정</h3><p>시범사업안에 따르면 중환자실에 72시간 입원한 환자 중 기능평가에서 재활이 필요하다고 판단된 환자가 대상입니다. 전담팀이 치료계획을 세우고, 재활치료는 15분을 한 단위로 하루 최대 8단위, 전체 80단위까지 인정합니다.</p><div class="src"><a href="https://www.hitnews.co.kr/news/articleView.html?idxno=82202">히트뉴스 · 2026-12-30</a></div></div><div class="mi"><div class="c">적정성 평가</div><h3>성인 중환자실 평가, 316곳 중 54곳이 1등급</h3><p>심평원이 2025년 7~12월 성인 중환자실 진료를 평가한 결과, 종합병원 이상 316곳 중 54곳(17.1%)이 1등급을 받았습니다. 상급종합병원 33곳, 종합병원 21곳입니다.</p><div class="src"><a href="https://www.medifonews.com/news/article.html?no=221790">메디포뉴스 · 2026-12-30</a> · <a href="https://biz.newdaily.co.kr/site/data/html/2026/12/30/2026123050225.html">뉴데일리 · 2026-12-30</a></div></div></div>
+</section>
+
+<style>
+.dd{background:var(--navy);color:#e8edf2}
+.dd .k{color:#5cc7bf}
+.ds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2b3f55}
+.ds div{padding:14px 6px 4px 10px;font-size:12.5px;color:#a9b7c6;border-right:1px solid #2b3f55}
+.ds div:last-child{border-right:0}
+.ds b{display:block;font-size:20px;color:#fff;font-weight:800}
+@media(max-width:440px){.ds{grid-template-columns:repeat(2,minmax(0,1fr))}.ds div:nth-child(2){border-right:0}.ds div:nth-child(-n+2){border-bottom:1px solid #2b3f55}}
+</style>
+<section class="band dd">
+ <div class="in"><div class="k">주요 일정</div><div class="ds"><div style="overflow-wrap:anywhere"><b>D-1</b>2027-01-01 검체검사료 구분지급 시행: 맡긴 병의원이 위탁관리료·수탁검사료를 함께 청구하면 공단이 두 기관에 나눠 지급<br><a href="https://www.doctorsnews.co.kr/news/articleView.html?idxno=200754">의협신문 · 2026-12-24</a> · <a href="https://www.monews.co.kr/news/articleView.html?idxno=416753">메디칼업저버 · 2026-12-24</a></div><div style="overflow-wrap:anywhere"><b>D-1</b>2027-01-01 간세포암 1차 니볼루맙·이필리무맙 병용 급여: 수술·국소치료 불가, 3기 이상, Child-Pugh A, ECOG 0~1<br><a href="https://www.bosa.co.kr/news/articleView.html?idxno=3019920">의학신문 · 2026-12-29</a> · <a href="https://www.hira.or.kr/bbsDummy.do?brdBltNo=45664&amp;brdScnBltNo=4&amp;pageIndex=1&amp;pageIndex2=1&amp;pgmid=HIRAA030023010000">심평원 공고 제2026-290호 · 2026-12-29</a></div></div></div>
+</section>
+
+<style>
+.cl{list-style:none;margin:12px 0 0;padding:0}
+.cl label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15.5px;cursor:pointer}
+.cl input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:#087f78}
+</style>
+<section class="band chk">
+ <div class="in"><div class="k">병원 체크포인트</div><h2>오늘 원내에서 확인할 것</h2><ul class="cl"><li><label><input type="checkbox"><span>새 수술·골절로 도수치료를 추가할 때는 수술일 또는 골절 진단일과 청구 명세서의 날짜를 대조하세요.</span></label></li><li><label><input type="checkbox"><span>검체검사를 맡기는 병의원은 1월 진료분 청구 화면에서 위탁관리료와 수탁검사료가 함께 잡히는지 대조하세요.</span></label></li><li><label><input type="checkbox"><span>고혈압·당뇨병 등록관리사업 참여 환자는 지자체 의료비 지원이 계속되는지 먼저 확인하세요.</span></label></li></ul></div>
+</section>
+
+<style>
+.talk{background:var(--navy);color:#f3f5f2}
+.th{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.th img{flex:none;width:118px;height:118px;border-radius:20px;background:#fff;box-shadow:0 0 0 3px #1f3a52}
+.th .k{color:#5cc7bf;margin:0 0 2px;font-size:13px}
+.th h2{font-size:22px;color:#fff;font-weight:800}
+.th small{display:block;font-size:12.5px;color:#a9b7c6;font-weight:500;margin-top:4px}
+.qa{padding:14px 0;border-top:1px solid #2b3f55}
+.qa .w{display:block;font-size:12.5px;font-weight:700;color:#a9b7c6;margin-top:6px}
+.qa .w:first-child{margin-top:0}
+.qa p{margin:2px 0 0;font-size:16px;line-height:1.6}
+</style>
+<section class="band talk">
+ <div class="in"><div class="th"><img src="/nurse.webp?v=c2" width="118" height="118" alt="데스크 응대를 안내하는 분홍색 간호사 에디핀"><div><div class="k">데스크 응대 가이드</div><h2>직원 응대 한마디</h2></div></div><div class="qa"><span class="w">환자</span><p>지난번에 여기서 맞은 수액이요. 실비로 좀 돌려받았는데, 연말정산할 때는 영수증 금액 그대로 넣어요?</p><span class="w">데스크</span><p>아니요, 실비로 받으신 금액은 빼고 넣으셔야 해요. 10만 원 내고 7만 원 받으셨으면 3만 원만요. 실비 받으신 내역은 홈택스 연말정산 간소화에서 확인하실 수 있어요. 수액이 공제 대상인지는 국세청 126에 확인해 보시면 정확해요.</p></div></div>
+</section>
+
+<style>
+.foot{font-size:13px;color:var(--sub);border-top:1px solid var(--line)}
+.foot .ct{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.foot .ct b{font-size:15px;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none;font-size:14.5px}
+.foot p{margin:4px 0}
+.arc{display:flex;justify-content:space-between;align-items:center;min-height:52px;margin:0 0 16px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.arc span:last-child{color:var(--tt)}
+</style>
+<footer class="band foot">
+ <div class="in">
+  <p data-edipin-notice="2026-12-31" style="margin:0 0 20px;color:var(--ink);font-size:16px;font-weight:600;line-height:1.7;word-break:keep-all;text-wrap:pretty">원장님, 1월 1일(금)은 신정으로 하루 쉬고 1월 4일(월) 아침에 다시 찾아뵙겠습니다. 새해 복 많이 받으세요!</p>
+  <a class="arc" href="/archive/"><span>지난 아침노트 모아보기</span><span aria-hidden="true">→</span></a>
+  <div class="ct consulting"><a class="btn" href="/consulting/">HMediTalk 컨설팅 알아보기</a></div>
+  <p>에이치메디톡 · 치료적 비급여 실손보험 컨설팅 (IVNT 수액 중심) · hmeditalk.com</p>
+  <p>모든 기사는 원문 확인 후 요약했으며 날짜는 보도일 기준입니다. 에디핀의 핵심노트와 직원 응대 예시는 회사 의견이며, 실손 지급 여부는 각 보험사 약관과 심사에 따릅니다.</p>
+  <p>에디핀의 아침노트 · 에이치메디톡</p><p><a style="color:inherit;font-weight:700" href="/privacy/">개인정보 처리방침</a></p>
+  <div id="pushHealth" hidden style="text-align:center;margin-top:20px;font-size:14px;line-height:1.6">
+   <span id="pushHealthText" role="status"></span>
+   <button type="button" id="pushRecheck" style="background:none;color:var(--tt);text-decoration:underline;border:0;min-height:44px;font:inherit">다시 확인</button>
+   <button type="button" id="pushRepair" aria-haspopup="dialog" hidden style="background:none;color:var(--tt);text-decoration:underline;border:0;min-height:44px;font:inherit">다시 신청</button>
+  </div>
+  <button type="button" id="stopExisting" aria-haspopup="dialog" hidden>기존 알림 해지</button>
+ </div>
+</footer>
+
+</body>
+</html>
