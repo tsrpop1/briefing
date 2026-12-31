@@ -673,6 +673,102 @@ function resolveOpening(receipt,state){
   openingReceipt={ts:receipt.ts,state};
   updateEntry();
 }
+// Local, user-initiated diagnostic. Never ask permission, write tags or send a push.
+const receiptCheck=(()=>{
+  if(!android||!window.MessageChannel||!stopLink.after)return null;
+  try{if(!window.caches)return null;}catch{return null;}
+  const name='edipin-push-check-v1',key='/__edipin_local_push_check__',week=7*86400000;
+  const panel=document.createElement('details'),summary=document.createElement('summary');
+  const status=document.createElement('div'),action=document.createElement('button');
+  panel.hidden=true;
+  panel.style.cssText='text-align:center;font-size:14px;line-height:1.65;word-break:keep-all';
+  summary.textContent='알림이 안 오나요?';
+  summary.style.cssText='cursor:pointer;line-height:44px;color:var(--tt)';
+  status.setAttribute('role','status');
+  status.style.whiteSpace='pre-line';
+  action.type='button';
+  action.style.cssText='background:none;border:0;text-decoration:underline;min-height:44px;color:var(--tt);font:inherit';
+  panel.append(summary,status,action);
+  stopLink.after(panel);
+  let version=0,clear=false;
+  function eligible(){
+    const saved=read();
+    return saved?.on===true&&saved.collection===true&&saved.transfer===true&&saved.webAd===true&&
+      saved.ts>0&&saved.ts<=Date.now()&&day(Date.now())-day(saved.ts)<730&&
+      Notification.permission==='granted'&&!withdrawalPending();
+  }
+  async function ready(){
+    const reg=await bounded(navigator.serviceWorker.getRegistration('/'),3000,'worker');
+    if(!reg?.active)return false;
+    const channel=new MessageChannel();
+    try{
+      const response=new Promise(resolve=>{channel.port1.onmessage=e=>resolve(e.data===name);});
+      reg.active.postMessage(name+'?',[channel.port2]);
+      return await bounded(response,2500,'update');
+    }finally{channel.port1.close();}
+  }
+  const time=t=>dateStr(t)+' '+new Date(t+32400000).toISOString().slice(11,16)+' (한국 시간)';
+  const erase=async()=>{try{await caches.delete(name);}catch{}};
+  async function show(command){
+    const seq=++version;
+    action.hidden=true;
+    status.textContent='이 브라우저의 수신 기록을 확인하고 있습니다.';
+    try{
+      if(command==='clear')await caches.delete(name);
+      if(seq!==version||!panel.open||!eligible())return;
+      if(command==='start'){
+        const active=await ready();
+        if(seq!==version||!panel.open)return;
+        if(!active){
+          status.textContent='점검을 준비하지 못했습니다. 앱을 닫았다가 다시 열어 주세요.';
+          return;
+        }
+        const cache=await caches.open(name);
+        if(seq!==version||!panel.open||!eligible())return;
+        await cache.put(key,new Response(JSON.stringify({start:Date.now(),last:0})));
+        if(!eligible()){await erase();return;}
+      }
+      const entry=await caches.match(key,{cacheName:name});
+      const {start,last}=entry?await entry.json():{};
+      if(seq!==version||!eligible())return;
+      const now=Date.now();
+      clear=Number.isSafeInteger(start)&&start>=read().ts&&start<=now&&now-start<week;
+      let note;
+      if(!clear){
+        if(entry)await caches.delete(name);
+        note='점검을 시작하면 7일 안에 이 브라우저에 처음 도착한 푸시 시각과 점검 시작 시각만 이 기기에 저장합니다. 7일 뒤 다시 열면 기록을 지웁니다. 외부로 보내지 않습니다. 시험 알림 없이 다음 정규 알림을 기다려 주세요.';
+      }else if(Number.isSafeInteger(last)&&last>=start&&last<=now){
+        note='브라우저가 푸시를 받은 시각\n'+time(last)+'\n휴대폰 화면에 표시됐는지는 별도로 확인해야 합니다.';
+      }else{
+        note='점검 시작 '+time(start)+'\n아직 도착 기록이 없습니다. 다음 정규 발송 후 다시 열어 주세요. 기록만으로 미수신을 단정할 수 없습니다.';
+      }
+      if(seq!==version)return;
+      status.textContent=browserName+'\n'+note;
+      action.textContent=clear?'점검 종료 및 기록 삭제':'이 기기에서 점검 시작';
+      action.hidden=false;
+    }catch{
+      if(seq===version)status.textContent='점검 상태를 확인하지 못했습니다. 앱을 닫았다가 다시 열어 주세요. 알림 신청 상태는 바뀌지 않습니다.';
+    }
+  }
+  action.onclick=()=>void show(clear?'clear':'start');
+  panel.ontoggle=()=>{if(panel.open)void show();else version++;};
+  return ()=>{
+    version++;
+    try{panel.hidden=!eligible();}catch{panel.hidden=true;}
+    if(panel.hidden){panel.open=false;status.textContent='';void erase();}
+    else{
+      // Storage does not expire automatically. Clean stale checks on the next visit.
+      const seq=version;
+      void caches.match(key,{cacheName:name}).then(async entry=>{
+        if(!entry)return;
+        const {start}=await entry.json();
+        if(seq===version&&(!Number.isSafeInteger(start)||start<read()?.ts||Date.now()-start>=week))
+          await erase();
+      }).catch(()=>{});
+      if(panel.open)void show();
+    }
+  };
+})();
 function render(){
   const r=read(),permitted=Notification.permission==='granted';
   const known=r&&Number.isFinite(r.ts)&&r.ts>0&&r.ts<=Date.now();
@@ -681,6 +777,7 @@ function render(){
   btn.hidden=unsub;
   renew.hidden=!(unsub&&(age>=700||!permitted));
   renew.textContent=age>=730||!permitted?'다시 신청':'동의 갱신';
+  try{receiptCheck?.();}catch{}
   stopLink.hidden=!unsub&&(!!known||!permitted);
   stopLink.textContent=unsub?'알림 해지':'기존 알림 해지';
   // Only the installer's Open link waits briefly for the existing local
