@@ -1430,7 +1430,7 @@ async function checkConnection(manual=false){
     if(!reg){
       resolveOpening(r,'welcome');
       localStorage.removeItem(proofKey);
-      return show('이 기기에 알림이 등록되어 있지 않습니다.',true);
+      return show('기기에 알림 등록이 없습니다. 기존 동의를 확인하고 연결 복구를 시도할 수 있어요. [R9]',true,false,true);
     }
     if(!reg.active||!reg.pushManager)throw Error('worker unavailable');
     const push=await bounded(reg.pushManager.getSubscription(),5000,'browser');
@@ -1438,7 +1438,7 @@ async function checkConnection(manual=false){
     resolveOpening(r,push?.endpoint&&!expired(push)?'article':'welcome');
     if(!push){
       localStorage.removeItem(proofKey);
-      return show('브라우저 알림이 연결되지 않았습니다.',true,false,true);
+      return show('브라우저 알림이 연결되지 않았습니다. [R7]',true,false,true);
     }
     if(expired(push)){
       if(manual)show('만료된 알림 연결을 확인하고 있습니다.',false,true);
@@ -1450,15 +1450,29 @@ async function checkConnection(manual=false){
     if(Notification.permission!=='granted')throw Error('permission changed');
     const os=await sdk();
     if(!current())return;
-    const tags=await bounded(os.User.getTags(),5000,'tags');
-    const actual=await browserPush();
-    if(!current())return;
-    if(!matches(os,actual,r,tags)){
-      localStorage.removeItem(proofKey);
-      return show('알림 등록 정보를 확인할 수 없습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
+    // Registration and consent tags can become available in separate SDK events.
+    // Retry reads only; never opt in or change a tag during a health check.
+    for(let attempt=0;attempt<2;attempt++){
+      if(!current())return;
+      const tags=await bounded(os.User.getTags(),5000,'tags');
+      if(!current())return;
+      const actual=await browserPush();
+      if(!current())return;
+      if(matches(os,actual,r,tags)){
+        rememberExpiry(r,actual);
+        hideHealth();
+        return;
+      }
+      if(attempt===0){
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        if(!current())return;
+        if(Notification.permission!=='granted'||withdrawalPending()||navigator.onLine===false)break;
+      }
     }
-    rememberExpiry(r,actual);
-    hideHealth();
+    localStorage.removeItem(proofKey);
+    if(Notification.permission!=='granted'||withdrawalPending()||navigator.onLine===false)
+      return show('알림 설정이 변경됐거나 연결이 끊겼어요. 다시 확인해 주세요.');
+    return show('브라우저와 알림 서비스의 연결 또는 동의 정보가 일치하지 않습니다. [R8/C1]',true,false,true);
   }catch(e){show('현재 알림 연결을 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.');}
 }
 if(health){
