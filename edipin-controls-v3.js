@@ -1396,8 +1396,7 @@ async function checkConnection(manual=false){
   hideHealth();
   if(!r||r.on!==true||!Number.isFinite(r.ts)||r.ts<=0||r.ts>Date.now()||needsIcon)return;
   const age=day(Date.now())-day(r.ts);
-  function current(){
-    const saved=read();
+  function current(saved=read()){
     return seq===generation&&!busy&&saved?.on===true&&saved.ts===r.ts;
   }
   function show(message,again=false,waiting=false,restore=false){
@@ -1424,42 +1423,83 @@ async function checkConnection(manual=false){
     return show('알림 동의 내역을 다시 확인해 주세요.',true);
   if(navigator.onLine===false)return show('인터넷에 연결한 뒤 다시 확인해 주세요.');
   if(manual)show('알림 연결 확인 중…',false,true);
+  // Storage events may arrive after an in-flight read resolves in this tab.
+  // Check the latest consent before accepting results or offering a repair.
+  function canContinue(){
+    const saved=read();
+    if(!current(saved))return false;
+    try{
+      if(localStorage.getItem(stopKey)===String(r.ts)){
+        localStorage.removeItem(proofKey);
+        show('알림 해지 처리를 확인해 주세요. 자동 복구는 중단됐습니다.');
+        return false;
+      }
+      if(Notification.permission!=='granted'||saved.collection!==true||
+         saved.transfer!==true||saved.webAd!==true||day(Date.now())-day(r.ts)>=730){
+        localStorage.removeItem(proofKey);
+        show('알림 권한이나 동의 상태가 바뀌었습니다. 다시 확인해 주세요.');
+        return false;
+      }
+    }catch{show('기기 저장 설정을 확인해 주세요.');return false;}
+    if(navigator.onLine===false){
+      show('인터넷에 연결한 뒤 다시 확인해 주세요.');
+      return false;
+    }
+    return true;
+  }
   try{
     const reg=await bounded(navigator.serviceWorker.getRegistration('/'),5000,'worker');
-    if(!current())return;
+    if(!canContinue())return;
     if(!reg){
       resolveOpening(r,'welcome');
       localStorage.removeItem(proofKey);
-      return show('이 기기에 알림이 등록되어 있지 않습니다.',true);
+      return show('기기에 알림 등록이 없습니다. 기존 동의를 확인하고 연결 복구를 시도할 수 있어요. [R9]',true,false,true);
     }
     if(!reg.active||!reg.pushManager)throw Error('worker unavailable');
     const push=await bounded(reg.pushManager.getSubscription(),5000,'browser');
-    if(!current())return;
+    if(!canContinue())return;
     resolveOpening(r,push?.endpoint&&!expired(push)?'article':'welcome');
     if(!push){
       localStorage.removeItem(proofKey);
-      return show('브라우저 알림이 연결되지 않았습니다.',true,false,true);
+      return show('브라우저 알림이 연결되지 않았습니다. [R7]',true,false,true);
     }
     if(expired(push)){
       if(manual)show('만료된 알림 연결을 확인하고 있습니다.',false,true);
       const ok=await recoverExpired(reg,push,r).catch(()=>false);
-      if(!current())return;
+      if(!canContinue())return;
       if(ok)return hideHealth();
       return show('알림 연결이 만료됐습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
     }
     if(Notification.permission!=='granted')throw Error('permission changed');
     const os=await sdk();
-    if(!current())return;
-    const tags=await bounded(os.User.getTags(),5000,'tags');
-    const actual=await browserPush();
-    if(!current())return;
-    if(!matches(os,actual,r,tags)){
-      localStorage.removeItem(proofKey);
-      return show('알림 등록 정보를 확인할 수 없습니다. 다시 확인한 뒤 필요하면 신청해 주세요.',true);
+    if(!canContinue())return;
+    // Registration and consent tags can become available in separate SDK events.
+    // Retry reads only; never opt in or change a tag during a health check.
+    let tags;
+    for(let attempt=0;attempt<2;attempt++){
+      tags=await bounded(os.User.getTags(),5000,'tags');
+      if(!canContinue())return;
+      const actual=await browserPush();
+      if(!canContinue())return;
+      if(matches(os,actual,r,tags)){
+        rememberExpiry(r,actual);
+        hideHealth();
+        return;
+      }
+      if(attempt===0){
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        if(!canContinue())return;
+      }
     }
-    rememberExpiry(r,actual);
-    hideHealth();
-  }catch(e){show('현재 알림 연결을 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.');}
+    localStorage.removeItem(proofKey);
+    if(String(tags?.[tag])!==String(Math.floor(r.ts/1000)))
+      return show('알림 서비스의 수신동의 기록이 일치하지 않습니다. 동의 내역을 확인해 주세요. [C1]',true);
+    if(!isRegistered(os.User.PushSubscription))
+      return show('알림 서비스에서 활성 구독을 확인하지 못했습니다. 다시 확인해 주세요. [R6]',true);
+    return show('브라우저와 알림 서비스의 연결 정보가 다릅니다. [R8]',true,false,true);
+  }catch(e){
+    if(canContinue())show('현재 알림 연결을 확인할 수 없습니다. 잠시 후 다시 확인해 주세요.');
+  }
 }
 if(health){
   recheck.onclick=()=>checkConnection(true);

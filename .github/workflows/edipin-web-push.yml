@@ -149,7 +149,9 @@ jobs:
                           headings={"en": label, "ko": label}, contents={"en": body, "ko": body},
                           web_url=landing, web_buttons=[{"id": "manage", "text": "무료 수신거부", "url": landing + "#push"}],
                           chrome_web_icon=SITE + "/icon-192.png",
-                          send_after=send_at.astimezone(dt.timezone.utc).isoformat(), ttl=14400,
+                          # Request alert priority; actual web transport urgency is provider-controlled.
+                          # 12 hours from either morning slot, no new send or next-day carryover.
+                          send_after=send_at.astimezone(dt.timezone.utc).isoformat(), priority=10, ttl=43200,
                           idempotency_key=str(uuid.uuid5(uuid.UUID(APP), f"morning-note:{day}")))
 
 
